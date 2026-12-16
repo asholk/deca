@@ -190,7 +190,7 @@ func (b *Bridge) handleProjectMessage(ctx context.Context, m *Message) bool {
 	}
 	switch command {
 	case "/history":
-		b.postTopicHistory(ctx, token, project)
+		announce(project.Thread, b.tr("Messages and replies are available in this Telegram topic."))
 	case "/project_new", "/project_resume", "/project_rename":
 		b.nexusCommand(ctx, m, command, strings.TrimSpace(args), project, announce)
 	case "/project", "/project_manager":
@@ -261,9 +261,6 @@ func (b *Bridge) handleProjectMessage(ctx context.Context, m *Message) bool {
 			label = manager.ID
 		}
 		announce(project.Thread, "Manager linked · "+label)
-		if command == "/project" {
-			b.postTopicHistory(ctx, token, project)
-		}
 	case "/project_worker", "/project_unworker":
 		if project.Binding == "" {
 			announce(m.ThreadID, "Link a project manager in this topic first with /project_manager.")

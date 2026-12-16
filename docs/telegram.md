@@ -95,174 +95,24 @@ switch to a paired chat.
   `/unmute` undoes it.
 - **`/help`** lists all of this.
 
-## Use the session picker
+## Choose a session in Telegram
 
-On a self-hosted holder with live loading enabled,
-`CAPROCK_TELEGRAM_MINIAPP_MENU_ONLY=1` leaves one native **Console** button
-beside the message field. The bot removes an existing custom reply
-keyboard when switching modes. The button is called *Pult* in Russian.
+Send **/open** in the paired private chat to list owned, live sessions, including
+sessions on linked computers. Choose one with an inline button, then add text,
+voice notes or files in the same chat and press **Confirm**. **Cancel** clears
+the selection or draft. **/status** reports on the most recently selected session.
+The normal Alfred conversation remains available by sending a message without
+selecting a work session.
 
-When the holder uses `CAPROCK_TELEGRAM_PERSISTENT_MENU=1`, the menu
-appears automatically as a native reply keyboard in the paired chat.
-Telegram shows it when its normal typing keyboard is hidden. Picking a
-session opens the normal composer for text, dictation and attachments.
-The bot restores the menu when the task is accepted, cancelled or expires.
-Use **/start** to bring it back at any time.
+The bot uses Telegram's command menu. It replaces a legacy persistent keyboard
+on upgrade. With `CAPROCK_TELEGRAM_PERSISTENT_MENU=1`, the optional persistent
+keyboard sends ordinary text shortcuts for the same chat flow.
 
-In persistent keyboard mode with live loading, **Choose a session** on
-the keyboard and **Sessions** beside the message field both open the
-Mini App directly. Fullscreen is available from the picker button on supported Telegram clients.
-In the fallback setup, send
-**/open** in your paired private chat to request a picker button. Pick a
-running session and send the task as text, dictation or attachments.
-**Cancel** on the selection card clears an accidental choice. While you
-add material, the bot keeps the session and computer above your task and
-moves the collection card below your latest addition. The card tallies text,
-files and voice notes. **Confirm** sends them together. **Cancel** on the
-collection card clears the task being collected. Commands
-stay separate from the task. You can add up to 24 messages, including up to
-16 files, with 10 MiB per file and 20 MiB in total. The selection and card
-expire after ten minutes without further input. Replies to the confirmation
-or a result can also start a task for the same session.
-
-Attachments confirmed for a selected work session are saved under
-`telegram-materials/private-…/` in its working directory on that session's
-computer. The prompt includes each saved file's path. This also applies when
-the private forwarded-message picker chooses an existing work session. The
-default Alfred conversation and standalone chats use the daemon's paste
-folder.
-
-**Status** beside the Mini App chat composer asks that session for a brief
-progress report. **/status** asks the most recently selected session.
-Caprock returns the report to the paired Telegram chat. The grayscale
-picker groups sessions in expanded sections by computer and shows a badge for
-the main agent, the count of active subagents and the longest
-observed duration among them, when available.
-Use **Previous sessions** and **Next sessions** to browse the live picker.
-If the next page fails to load, the current list stays visible and you can retry.
-When browsing a conversation, **Latest messages** returns to the recent page.
-Draft text is kept while you return to the same entry in the open picker.
-
-After confirmation, the bot replaces the collection card with a receipt
-that names the session and computer, distinguishes dispatch from queueing,
-and replies to the latest item. It adds a thumbs-up to that item. If sending
-fails, the error appears on the collection card. Your messages and files
-remain in the chat.
-
-The selection identifies the session to the bot. On **Confirm**, Caprock
-queues the message if the agent is busy. The daemon tracks the paired
-reply destination outside the prompt for Claude Code and Codex. The agent's
-final response comes back with its original wording, split across Telegram
-messages if needed. [Telegram Rich HTML](https://core.telegram.org/bots/api#rich-html-style)
-formats supported headings, code blocks and lists. Each reply
-names the session and its computer and replies to the first message of the
-task. If that message is gone, the result still arrives. If the agent
-asks for permission, the bot shows the question in that thread. Supported
-Claude questions include answer buttons. A question shown only in Codex's
-terminal can be answered in the session. To get a
-file, ask for it in your request and the agent can use
-`send_telegram_file` with the Caprock MCP server connected.
-
-The daemon waits for the main Claude Code or Codex turn to complete before
-forwarding its answer. Progress updates, continuing Stop hooks and interrupted
-turns with no final answer do not produce a final reply. A session attached to
-a Nexus topic can also post its completed answer there when the turn was
-started in its terminal.
-
-Turn on **Let my paired chat talk to sessions** in Caprock Settings →
-Telegram. The picker only accepts selections from the paired Telegram user
-in their private chat. A fresh **/open** replaces the previous picker. The
-page at `m.caprock.dev` is static. Its short-lived snapshot of session titles,
-projects and states comes from the bot button's URL fragment on the
-legacy picker. The web
-host receives the page request without that fragment. The bot keeps the
-actual session IDs on the computer running its daemon.
-
-The picker also lists sessions on linked computers that reach the bot holder,
-send through it, and have two-way chat enabled. The holder must be able to
-reach them in return. A session's computer name appears in the picker. The
-prompt, any attached audio, and the result travel through the encrypted
-Caprock link. A computer that is offline cannot receive a new request.
-Files requested from an agent on a linked computer go through the holder.
-The link accepts files up to 32 MiB. Direct uploads use Telegram's 50 MB limit.
-
-To serve the picker yourself, publish the page, scripts, styles and icon assets from
-`ui/public-remote/telegram-sessions/` together over HTTPS and set
-`CAPROCK_TELEGRAM_MINI_APP_URL` on the holder to the page's full HTTPS URL.
-Set `CAPROCK_TELEGRAM_LANGUAGE=ru` on the holder for Russian picker text,
-command descriptions and bot controls in the paired chat.
-
-For direct launch from the permanent keyboard, set
-`CAPROCK_TELEGRAM_MINI_APP_LIVE=1` on the holder. Proxy
-`POST /telegram-sessions/launch` and `GET` and `HEAD` on
-`/telegram-sessions/media` from the Mini App's HTTPS origin to the daemon's
-loopback listener, preserving the public Host. Serve the static
-page at `/telegram-sessions/`. The keyboard carries a signed read grant
-in the URL fragment. It is valid for up to 24 hours, is replaced with
-the keyboard and is invalidated on re-pairing. The page uses it to read
-session labels and states. The keyboard's selection arrives as a Telegram
-service message. The chat menu instead authenticates with signed Telegram
-launch data so the paired user can submit directly. The holder verifies that
-signature, the paired user and its age before accepting a selection nonce.
-Set `CAPROCK_TELEGRAM_SESSION_ICON` to a custom emoji identifier for the
-keyboard's session button when the bot can use custom emoji in keyboards.
-
-Tap a running session's row to read its conversation. The framed checkmark
-beside the row and **Choose session** inside the chat open the task composer.
-Older messages are available above the latest prompts and replies.
-
-**Session files** separates a media gallery from the list of documents.
-Tap a supported file to preview it inside the Mini App. The viewer supports
-images, video, audio, text, and previews of Word document text. PDF preview
-uses the viewer available in the Telegram client's web view. The image
-viewer supports zoom buttons, double-tap and pinch.
-**Download** opens Telegram's download confirmation on supported clients.
-Older clients offer **Save through browser**, with a note about the browser's
-downloads. A preview never starts a download.
-Clients that support file sharing can use **Open in app** to choose an
-application in the operating system. Browsers with a native save picker also
-offer **Save to folder**. Open an existing source file or reveal its folder
-from the DECA desktop app on the computer that holds the file.
-During a staged upgrade, older source daemons can still list and preview
-recent images and videos. Documents and file sizes require the updated
-source daemon.
-
-Files go over the encrypted computer link to the user's self-hosted holder.
-The holder keeps a private copy for preview and download and clears it after
-the session has been closed for 24 hours.
-Turning off the source computer alone does not count as closing a session.
-The list and chat show the session's current state in a colored English
-badge. The surface colors follow the Telegram light or dark theme.
-The chat also has a text field. Sending from the keyboard Mini
-App closes it, and Telegram's paired service message delivers the task.
-The bot posts a receipt naming the session and computer and showing whether
-the task was sent or queued. Receipts and results can be copied in Telegram.
-Reply-keyboard buttons with private launch grants use Telegram's protection.
-The text field works with dictation from the device's keyboard. Recorded local
-paths and attachment references are grouped under technical details.
-Codex file citations have a card with the file name and a **Copy path**
-action. Files already available to the session can be downloaded from their
-attachments. Ordinary web links open on tap. Loopback and private-network
-addresses have a copy action and a note about where they are reachable.
-Browse previews in the gallery with the arrows or a swipe.
-
-**Copy message text** puts readable message text on the clipboard. Use the
-reference or technical details to copy a path or local address individually.
-When the client blocks clipboard access, the Mini App opens a selectable field.
-
-**Forward message** prepares the displayed text for the paired Telegram
-user. Telegram's share dialog lets that user choose a chat and confirm.
-The message includes its source session and attachment names. Private media
-URLs and the technical details are kept out of the prepared message. When
-a reply includes a Codex file citation or a local address, the Mini App offers
-a cleaned copy rather than including those references in a prepared share.
-Older clients can copy the same text.
-
-Set `CAPROCK_TELEGRAM_TECHNICAL_VOICE=alfred` on a self-hosted holder to
-sign bot notices as Alfred. The holder seeds its SQLite database with 25
-variants per configured event and language and picks one for each notice.
-It preserves existing variants on restart. Session answers retain their
-session attribution.
+The bot posts results and files back to the chat or topic, and shows supported
+interactive questions with Telegram buttons. Private attachments for a selected
+work session are saved under `telegram-materials/private-…/` in that session's
+working directory. Files requested from a linked computer travel through the
+holder.
 
 ## Use a group topic for a project
 
@@ -311,10 +161,7 @@ also the first reply appears once.
   in its SQLite database. DECA reads them through the linked daemon and
   can start a manager or explicitly publish a message to its topic.
 
-- `/history` posts a **Session history** link for the current manager. The
-  Mini App shows only that session after verifying the paired Telegram
-  account. A bot with a Main Mini App opens it through `startapp`. Otherwise
-  the button opens the private bot chat, which supplies the history button.
+- `/history` points users to the messages and replies in the Telegram topic.
 
 An authorized request in a linked topic can continue its existing manager
 after the agent exits normally, keeping the session ID and conversation.
@@ -365,7 +212,7 @@ During an active Claude Code turn, an owner message can go straight to an
 empty Claude composer using its immediate-send shortcut. Claude may move
 backgroundable work aside or interrupt generation to receive the new text.
 Permission dialogs, unanswered questions and occupied composers still hold
-the message in the queue. Codex and Mini App drafts keep their usual flow.
+the message in the queue. Codex and Telegram drafts keep their usual flow.
 
 ## Keep a Nexus backlog
 
@@ -434,8 +281,6 @@ parent folder> | <name>` creates and registers a folder, and `/project_rename
 <ID> | <name>` changes a project's displayed name. These commands use the
 same project service as the desktop and work without starting a model.
 
-With private Alfred enabled, the Console is read-only. History and file
-downloads are available there, and tasks are sent in the private chat.
 
 ## Set a Nexus group photo
 

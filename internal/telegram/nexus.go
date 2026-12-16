@@ -299,9 +299,6 @@ func (b *Bridge) saveNexusManager(ctx context.Context, machine string, req Nexus
 	}); err != nil {
 		return NexusTopic{}, err
 	}
-	if req.Thread == 0 {
-		b.postTopicHistory(ctx, token, project)
-	}
 	return NexusTopic{Chat: fmt.Sprint(project.Chat), Thread: project.Thread, Name: project.Name, Session: project.Manager}, nil
 }
 

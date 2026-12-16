@@ -764,14 +764,10 @@ func (b *Bridge) handle(ctx context.Context, u Update) {
 	if !alfredShared(m) && b.handleAlfredCardEdit(ctx, m) {
 		return
 	}
-	if (!b.historyOnly() || !alfredShared(m)) && (b.handlePrivateQuestionText(ctx, m) || b.handleHistoryStart(ctx, m)) {
-		return
-	}
-	if b.handleAlfredPrivate(ctx, m) {
-		return
-	}
 	if m.WebAppData != nil {
-		b.selectMiniSession(ctx, m)
+		return
+	}
+	if (!b.historyOnly() || !alfredShared(m)) && (b.handlePrivateQuestionText(ctx, m) || b.handleHistoryStart(ctx, m)) {
 		return
 	}
 	text := strings.TrimSpace(m.Text)
@@ -780,6 +776,9 @@ func (b *Bridge) handle(ctx context.Context, u Update) {
 		return
 	}
 	if (!strings.HasPrefix(text, "/") || forwarded(m)) && b.addMiniInput(ctx, m) {
+		return
+	}
+	if b.handleAlfredPrivate(ctx, m) {
 		return
 	}
 	if forwarded(m) {
@@ -883,7 +882,9 @@ func (b *Bridge) tryPair(ctx context.Context, u Update) bool {
 
 // Commands is the bot's menu.
 var Commands = []Command{
-	{"start", "Show the session keyboard"},
+	{"start", "Start a chat"},
+	{"open", "Choose a session"},
+	{"menu", "Show the session menu"},
 	{"stop", "Stop a session"},
 }
 
@@ -895,7 +896,7 @@ func (b *Bridge) helpText() string {
 		"<b>Talking to your agents</b> (turn on two-way chat in Caprock → Settings → Telegram):\n",
 		"• Reply to a session's message to type into it and press Enter.\n",
 		"• /sessions — the live ones, numbered.\n",
-		"• /start opens the session keyboard. Add text or files, then confirm the task.\n",
+		"• /open opens a list of sessions in this chat. Add text or files, then confirm the task.\n",
 		"• <code>/new caprock fix the flaky test</code> — start Claude Code in a project.\n",
 		"• <code>/stop 2</code> — stop one Caprock started.\n",
 		"• Approve and Deny under a question answer it.\n",
@@ -937,7 +938,7 @@ func (b *Bridge) command(ctx context.Context, m *Message, text string) {
 	args = strings.TrimSpace(args)
 	switch name {
 	case "start":
-		if b.PersistentMenu || b.menuOnly() {
+		if b.PersistentMenu {
 			b.showMenu(ctx, m)
 		} else {
 			b.Out.Queue(Out{Text: b.helpText(), ParseMode: "HTML"})
@@ -1077,7 +1078,7 @@ func (b *Bridge) sessions(ctx context.Context) {
 	if len(row) > 0 {
 		rows = append(rows, row)
 	}
-	s.WriteString(b.tr("\nTap a number to talk to a session. Send /open to use the Mini App, or <code>/stop 2</code> to end a session."))
+	s.WriteString(b.tr("\nTap a number to talk to a session, or use <code>/stop 2</code> to end a session."))
 	b.mu.Lock()
 	b.lastList = ids
 	b.mu.Unlock()
@@ -1350,6 +1351,10 @@ func (b *Bridge) handleCallback(ctx context.Context, q *CallbackQuery) {
 	}
 	if q.Data == "pick:cancel" {
 		b.cancelMiniSelection(ctx, q, toast)
+		return
+	}
+	if strings.HasPrefix(q.Data, "pick:") {
+		b.nativeSessionChoice(ctx, q, toast)
 		return
 	}
 	if strings.HasPrefix(q.Data, "menu:") {

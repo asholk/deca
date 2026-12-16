@@ -12,17 +12,11 @@ type menuAction struct {
 var chooseSession = menuAction{"📂 Choose a session", "open", "primary"}
 var sessionStatus = menuAction{"📊 Status", "status", ""}
 
-const replyMenuLayout = 5
-
-func (b *Bridge) menuOnly() bool { return b.MenuOnly && b.liveMiniPageURL() != nil }
+const replyMenuLayout = 6
 
 func (b *Bridge) showMenu(ctx context.Context, m *Message) {
 	target, ok := b.privateTarget(m)
 	if !ok || !b.gate(m) {
-		return
-	}
-	if b.menuOnly() {
-		b.consoleHint(target)
 		return
 	}
 	if b.PersistentMenu {
@@ -37,11 +31,6 @@ func (b *Bridge) showMenu(ctx context.Context, m *Message) {
 			{Text: b.tr(chooseSession.label), CallbackData: "menu:" + chooseSession.command, Style: chooseSession.style},
 		}}},
 	})
-}
-
-func (b *Bridge) consoleHint(target PrivateTarget) {
-	b.Out.Queue(Out{Text: b.technicalCard("Open Console beside the message field."),
-		ParseMode: "HTML", Target: &target, Silent: true})
 }
 
 func (b *Bridge) keyboardCommand(m *Message, text string) string {
@@ -60,12 +49,9 @@ func (b *Bridge) keyboardCommand(m *Message, text string) string {
 }
 
 func (b *Bridge) restoreIdleMenu(ctx context.Context) {
-	if b.menuOnly() {
+	if !b.PersistentMenu {
 		token, chat := b.Host.Bot()
 		b.retireReplyMenu(ctx, PrivateTarget{token: token, chat: chat})
-		return
-	}
-	if !b.PersistentMenu {
 		return
 	}
 	b.mu.Lock()
@@ -89,7 +75,7 @@ func (b *Bridge) retireReplyMenu(ctx context.Context, target PrivateTarget) {
 	b.menuPending = true
 	b.menuMu.Unlock()
 	b.Out.Queue(Out{
-		Text: b.technicalCard("Open Console beside the message field."), ParseMode: "HTML",
+		Text: b.technicalCard("Choose a session in this chat with /open."), ParseMode: "HTML",
 		Silent: true, RemoveKeyboard: true, Target: &target,
 		Sent: func(m Message, err error) {
 			b.menuMu.Lock()
@@ -116,34 +102,15 @@ func (b *Bridge) sendReplyMenu(ctx context.Context, target PrivateTarget, force 
 	}
 	b.menuMu.Lock()
 	state := b.Store.Get()
-	now := b.now()
-	page := b.liveMiniPageURL()
-	renew := page != nil && time.Unix(state.ReplyMenuUntil, 0).Before(now.Add(menuRenewBefore))
 	if state.ChatID != target.chat || b.menuPending ||
-		(!force && state.ReplyMenu != 0 && state.ReplyMenuLayout == replyMenuLayout && state.ReplyMenuIcon == b.ChooseIcon && !state.ReplyMenuSuspended && !renew) {
+		(!force && state.ReplyMenu != 0 && state.ReplyMenuLayout == replyMenuLayout && state.ReplyMenuIcon == b.ChooseIcon && !state.ReplyMenuSuspended) {
 		b.menuMu.Unlock()
 		return
 	}
-	var until int64
-	if page != nil {
-		until = state.ReplyMenuUntil
-		if renew {
-			until = now.Add(menuGrantTTL).Unix()
-		}
-	}
 	b.menuPending = true
-	b.menuGrantUntil = until
 	b.menuMu.Unlock()
 
 	choose := KeyboardButton{Text: b.tr(chooseSession.label), Style: chooseSession.style}
-	if page != nil {
-		page.Fragment = "live=" + liveMiniGrant(target, state.PairedAt, until)
-		choose.WebApp = &WebAppInfo{URL: page.String()}
-		if b.ChooseIcon != "" {
-			choose.Text = b.tr("Choose a session")
-			choose.Icon = b.ChooseIcon
-		}
-	}
 	b.Out.Queue(Out{
 		Text:      b.menuText("<b>Caprock</b>\nChoose a session to send a task."),
 		ParseMode: "HTML", Target: &target, Silent: true, Expires: b.now().Add(time.Minute),
@@ -165,7 +132,7 @@ func (b *Bridge) sendReplyMenu(ctx context.Context, target PrivateTarget, force 
 					return
 				}
 				old = s.ReplyMenu
-				s.ReplyMenu, s.ReplyMenuSuspended, s.ReplyMenuUntil = m.MessageID, false, until
+				s.ReplyMenu, s.ReplyMenuSuspended, s.ReplyMenuUntil = m.MessageID, false, 0
 				s.ReplyMenuLayout = replyMenuLayout
 				s.ReplyMenuIcon = b.ChooseIcon
 			})

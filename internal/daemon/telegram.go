@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"runtime"
 	"strconv"
@@ -40,10 +39,6 @@ func (d *Daemon) newTelegram() *telegram.Bridge {
 	cancel()
 	b.BaseFrom = d.telegramBase
 	b.PersistentMenu = os.Getenv("CAPROCK_TELEGRAM_PERSISTENT_MENU") == "1"
-	b.MenuOnly = os.Getenv("CAPROCK_TELEGRAM_MINIAPP_MENU_ONLY") == "1" || b.AlfredComputer != ""
-	if b.MenuOnly {
-		b.PersistentMenu = false
-	}
 	b.ChooseIcon = strings.TrimSpace(os.Getenv("CAPROCK_TELEGRAM_SESSION_ICON"))
 	b.LocalMachine = machineName()
 	if strings.EqualFold(strings.TrimSpace(os.Getenv("CAPROCK_TELEGRAM_LANGUAGE")), "ru") {
@@ -80,11 +75,6 @@ func (d *Daemon) newTelegram() *telegram.Bridge {
 	b.Route = d.viaRoute
 	b.ViaStatus = d.viaStatus
 	b.OnMoved = d.telegramMoved
-	if u, err := url.Parse(os.Getenv("CAPROCK_TELEGRAM_MINI_APP_URL")); err == nil &&
-		u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.Fragment == "" {
-		b.MiniURL = u.String() + "#caprock="
-		b.LiveMini = os.Getenv("CAPROCK_TELEGRAM_MINI_APP_LIVE") == "1"
-	}
 	b.MiniPeers = d.telegramMiniPeers
 	b.MiniForward = d.telegramMiniForward
 	b.MiniStop = d.telegramMiniStop
@@ -161,8 +151,6 @@ func (d *Daemon) newTelegram() *telegram.Bridge {
 	b.ForwardMini = func(ctx context.Context, id, text, request string) (int64, error) {
 		return (&tgHost{d: d}).forwardVia(ctx, id, text, miniViaPrefix+request)
 	}
-	b.MiniHistory = d.telegramMiniHistory
-	b.MiniMedia = d.telegramMiniMedia
 	b.FileVia = d.telegramFileVia
 	b.ReplyFileVia = d.telegramReplyFileVia
 	b.TerminalView = func(ctx context.Context, machine string, input telegram.TerminalInput) (telegram.TerminalView, error) {

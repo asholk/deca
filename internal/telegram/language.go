@@ -21,9 +21,6 @@ func (b *Bridge) registerMenu(ctx context.Context, token, chat string) error {
 		return err
 	}
 	commands := slices.Clone(Commands)
-	if b.menuOnly() {
-		commands[0].Description = "Show how to open Console"
-	}
 	if b.historyOnly() {
 		commands = append(commands,
 			Command{Command: "status", Description: b.alfredStatusText("Show Alfred's status")},
@@ -40,39 +37,35 @@ func (b *Bridge) registerMenu(ctx context.Context, token, chat string) error {
 	if err := client.SetCommands(ctx, id, commands); err != nil {
 		return err
 	}
-	if page := b.liveMiniPageURL(); page != nil && (b.PersistentMenu || b.MenuOnly) {
-		query := page.Query()
-		query.Set("view", "menu")
-		if b.Language != "" {
-			query.Set("lang", b.Language)
-		}
-		page.RawQuery = query.Encode()
-		label := "Sessions"
-		if b.MenuOnly {
-			label = "Console"
-		}
-		return client.UseMiniAppMenu(ctx, id, b.tr(label), page.String())
+	if err := client.UseCommandMenu(ctx, 0); err != nil {
+		return err
 	}
-	if b.Language == "ru" {
-		return client.UseCommandMenu(ctx, id)
-	}
-	return nil
+	return client.UseCommandMenu(ctx, id)
 }
 
 // Russian translations for the bot's own interface. Session content and
 // user-provided text are kept intact.
 var russian = map[string]string{
-	"Task stopped before it finished.":       "\u0417\u0430\u0434\u0430\u0447\u0430 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u043b\u0430\u0441\u044c \u0434\u043e \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f.",
-	"Edit task":                              "\u0418\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0437\u0430\u0434\u0430\u0447\u0443",
-	"Remove task":                            "\u0423\u0431\u0440\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u0447\u0443",
-	"Retry":                                  "\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c",
-	"The task is queued.":                    "\u0417\u0430\u0434\u0430\u0447\u0430 \u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438.",
-	"Task complete.":                         "\u0417\u0430\u0434\u0430\u0447\u0430 \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0430.",
-	"Task":                                   "\u0417\u0430\u0434\u0430\u0447\u0430",
-	"Open in Telegram":                       "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432 Telegram",
-	"Use a separate session for this topic.": "\u0414\u043b\u044f \u044d\u0442\u043e\u0439 \u0442\u0435\u043c\u044b \u0432\u044b\u0431\u0435\u0440\u0438 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u0443\u044e \u0441\u0435\u0441\u0441\u0438\u044e.",
-	"I updated the task.":                    "\u041e\u0431\u043d\u043e\u0432\u0438\u043b \u0437\u0430\u0434\u0430\u0447\u0443.",
-	"Task removed from the queue.":           "\u0417\u0430\u0434\u0430\u0447\u0430 \u0443\u0434\u0430\u043b\u0435\u043d\u0430 \u0438\u0437 \u043e\u0447\u0435\u0440\u0435\u0434\u0438.",
+	"Messages and replies are available in this Telegram topic.": "Сообщения и ответы доступны прямо в этой теме Telegram.",
+	"Start a chat":          "Начать разговор",
+	"Show the session menu": "Показать меню сессий",
+	"• /open opens a list of sessions in this chat. Add text or files, then confirm the task.\n": "• /open открывает список сессий. Добавьте текст или файлы и подтвердите отправку.\n",
+	"More sessions": "Ещё сессии",
+	"Choose a session in this chat with /open.":                                          "Выберите сессию прямо в этом чате через /open.",
+	"Tell Alfred what to do and name a session if the task belongs there.":               "Напишите Альфреду поручение и укажите сессию, если оно относится к ней.",
+	"Open the Telegram topic":                                                            "Открыть тему в Telegram",
+	"\nTap a number to talk to a session, or use <code>/stop 2</code> to end a session.": "\nНажмите на номер сессии. Команда <code>/stop 2</code> завершит сессию.",
+	"Task stopped before it finished.":                                                   "\u0417\u0430\u0434\u0430\u0447\u0430 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u043b\u0430\u0441\u044c \u0434\u043e \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f.",
+	"Edit task":                                                                          "\u0418\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0437\u0430\u0434\u0430\u0447\u0443",
+	"Remove task":                                                                        "\u0423\u0431\u0440\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u0447\u0443",
+	"Retry":                                                                              "\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c",
+	"The task is queued.":                                                                "\u0417\u0430\u0434\u0430\u0447\u0430 \u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438.",
+	"Task complete.":                                                                     "\u0417\u0430\u0434\u0430\u0447\u0430 \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0430.",
+	"Task":                                                                               "\u0417\u0430\u0434\u0430\u0447\u0430",
+	"Open in Telegram":                                                                   "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432 Telegram",
+	"Use a separate session for this topic.":                                             "\u0414\u043b\u044f \u044d\u0442\u043e\u0439 \u0442\u0435\u043c\u044b \u0432\u044b\u0431\u0435\u0440\u0438 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u0443\u044e \u0441\u0435\u0441\u0441\u0438\u044e.",
+	"I updated the task.":                                                                "\u041e\u0431\u043d\u043e\u0432\u0438\u043b \u0437\u0430\u0434\u0430\u0447\u0443.",
+	"Task removed from the queue.":                                                       "\u0417\u0430\u0434\u0430\u0447\u0430 \u0443\u0434\u0430\u043b\u0435\u043d\u0430 \u0438\u0437 \u043e\u0447\u0435\u0440\u0435\u0434\u0438.",
 	"The task may have started. Check Console for its status.":                "\u0412\u043e\u0437\u043c\u043e\u0436\u043d\u043e, \u0437\u0430\u0434\u0430\u0447\u0430 \u0443\u0436\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0435\u0451 \u0441\u0442\u0430\u0442\u0443\u0441 \u0432 \u043a\u043e\u043d\u0441\u043e\u043b\u0438.",
 	"Task delivery is unconfirmed. Tap Retry to check and send it if needed.": "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0443. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u00ab\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c\u00bb, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441 \u0438 \u043f\u0440\u0438 \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e\u0441\u0442\u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0437\u0430\u0434\u0430\u0447\u0443.",
 	"The time to retry this task has expired.":                                "\u0412\u0440\u0435\u043c\u044f \u0434\u043b\u044f \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0439 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438 \u0437\u0430\u0434\u0430\u0447\u0438 \u0438\u0441\u0442\u0435\u043a\u043b\u043e.",

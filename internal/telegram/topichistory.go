@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 )
@@ -39,47 +38,21 @@ func (b *Bridge) serveTopicLaunch(w http.ResponseWriter, target PrivateTarget, s
 	_ = json.NewEncoder(w).Encode(map[string]any{"grant": grant, "read_only": true, "session": miniSession{Title: project.Name, History: history}})
 }
 
-func (b *Bridge) handleHistoryStart(ctx context.Context, m *Message) bool {
+func (b *Bridge) handleHistoryStart(_ context.Context, m *Message) bool {
 	command, selector, ok := strings.Cut(strings.TrimSpace(m.Text), " ")
 	command, _, _ = strings.Cut(command, "@")
 	if !ok || command != "/start" || !strings.HasPrefix(selector, "nexus_") {
 		return false
 	}
 	target, auth := b.privateTarget(m)
-	page := b.liveMiniPageURL()
-	if !auth || page == nil || !b.gate(m) {
+	if !auth || !b.gate(m) {
 		return true
 	}
-	st := b.Store.Get()
-	if _, ok := b.historyTopic(st, miniCacheOwner(target.token, target.chat, st.PairedAt), selector); !ok {
-		return true
+	state := b.Store.Get()
+	project, ok := b.historyTopic(state, miniCacheOwner(target.token, target.chat, state.PairedAt), selector)
+	if ok {
+		link := fmt.Sprintf("https://t.me/c/%d/%d", -project.Chat-1000000000000, project.Thread)
+		b.alfredReply(target, b.tr("Open the Telegram topic"), &Markup{InlineKeyboard: [][]InlineButton{{{Text: b.tr("Open the Telegram topic"), URL: link}}}})
 	}
-	query := page.Query()
-	query.Set("view", "menu")
-	query.Set("topic", selector)
-	query.Set("lang", b.Language)
-	page.RawQuery = query.Encode()
-	label := b.tr("Session history")
-	b.alfredReply(target, label, &Markup{InlineKeyboard: [][]InlineButton{{{Text: label, WebApp: &WebAppInfo{URL: page.String()}}}}})
 	return true
-}
-
-func (b *Bridge) postTopicHistory(ctx context.Context, token string, project projectTopic) {
-	if b.liveMiniPageURL() == nil || b.MiniHistory == nil || project.Binding == "" || b.Store.Get().privateAlfredSession(project.Owner, project.Manager) {
-		return
-	}
-	me, err := b.client(token).GetMe(ctx)
-	if err != nil || me.Username == "" {
-		return
-	}
-	query := url.Values{"start": []string{topicSelector(project.Chat, project.Thread)}}
-	if me.HasMainWebApp {
-		query = url.Values{"startapp": []string{topicSelector(project.Chat, project.Thread)}}
-	}
-	link := (&url.URL{Scheme: "https", Host: "t.me", Path: "/" + me.Username, RawQuery: query.Encode()}).String()
-	label := b.tr("Session history")
-	if _, err := b.client(token).SendMessage(ctx, Send{ChatID: strconv.FormatInt(project.Chat, 10), ThreadID: projectSendThread(project.Thread), Text: label,
-		Markup: &Markup{InlineKeyboard: [][]InlineButton{{{Text: label, URL: link}}}}}); err != nil {
-		b.Log.Warn("telegram: could not post history link", "err", err)
-	}
 }

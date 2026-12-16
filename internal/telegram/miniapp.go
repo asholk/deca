@@ -13,7 +13,6 @@ import (
 
 const (
 	miniPageSize   = 8
-	miniPageURL    = "https://m.caprock.dev/telegram-sessions/#caprock="
 	miniPromptKind = "mini_reply"
 	miniWebAppMax  = 4096 // Telegram's sendData byte limit.
 )
@@ -113,10 +112,6 @@ func (b *Bridge) openMini(ctx context.Context, m *Message, offset int) {
 	if !ok || !b.gate(m) {
 		return
 	}
-	if b.menuOnly() {
-		b.consoleHint(target)
-		return
-	}
 	b.clearExpiredMiniCards(ctx)
 	if b.hasMiniDraft(target) {
 		b.say(m, "Confirm or cancel the current task first.")
@@ -131,8 +126,6 @@ func (b *Bridge) openMini(ctx context.Context, m *Message, offset int) {
 		b.say(m, "There are no more running sessions here. Open one in Caprock and send /open.")
 		return
 	}
-	data, _ := json.Marshal(payload)
-
 	b.mu.Lock()
 	var previous []int64
 	if b.mini != nil && b.mini.target.token == target.token && b.mini.target.chat == target.chat {
@@ -144,16 +137,23 @@ func (b *Bridge) openMini(ctx context.Context, m *Message, offset int) {
 	b.mini = launch
 	b.miniNext = nil
 	b.mu.Unlock()
-	page := b.MiniURL
-	if page == "" {
-		page = miniPageURL
+	rows := make([][]InlineButton, 0, len(payload.Sessions)+1)
+	for i, session := range payload.Sessions {
+		label := session.Title
+		if session.Detail != "" {
+			label += " · " + session.Detail
+		}
+		rows = append(rows, []InlineButton{{Text: clipRunes(label, 64),
+			CallbackData: "pick:" + launch.nonce + ":" + strconv.Itoa(i)}})
+	}
+	if payload.More {
+		rows = append(rows, []InlineButton{{Text: b.tr("More sessions"), CallbackData: "pick:" + launch.nonce + ":-1"}})
 	}
 	b.Out.Queue(Out{
-		Text: b.technical("Choose a session, then send your request here."),
-		Keyboard: &ReplyKeyboard{OneTime: true, Resize: true, Keyboard: [][]KeyboardButton{{
-			{Text: b.tr(chooseSession.label), WebApp: &WebAppInfo{URL: page + base64.RawURLEncoding.EncodeToString(data)}, Style: chooseSession.style},
-		}}},
-		Expires: launch.expires, Target: &target,
+		Text:           b.technical("Choose a session, then send your request here."),
+		Markup:         &Markup{InlineKeyboard: rows},
+		ProtectContent: true,
+		Expires:        launch.expires, Target: &target,
 		Sent: func(m Message, err error) {
 			if err != nil {
 				return
@@ -169,6 +169,23 @@ func (b *Bridge) openMini(ctx context.Context, m *Message, offset int) {
 			go b.removeMiniCards(ctx, target, previous...)
 		},
 	})
+}
+
+func (b *Bridge) nativeSessionChoice(ctx context.Context, q *CallbackQuery, toast func(string)) {
+	m := *q.Message
+	m.From = &q.From
+	target, ok := b.privateTarget(&m)
+	if !ok || !b.Host.ChatOn() {
+		toast("")
+		return
+	}
+	nonce, value, ok := strings.Cut(strings.TrimPrefix(q.Data, "pick:"), ":")
+	choice, err := strconv.Atoi(value)
+	if !ok || err != nil || !b.pickMiniSession(ctx, target, miniChoice{Nonce: nonce, Choice: &choice}, &m) {
+		toast("This picker is out of date. Send /open again.")
+		return
+	}
+	toast("")
 }
 
 func (b *Bridge) miniPage(ctx context.Context, target PrivateTarget, offset int) (*miniLaunch, miniPage, error) {

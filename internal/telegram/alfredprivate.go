@@ -129,6 +129,10 @@ func (b *Bridge) handleAlfredPrivate(ctx context.Context, m *Message) bool {
 	var project *AlfredProjectRequest
 	switch command {
 	case "/cancel":
+		if b.hasMiniDraft(target) {
+			b.cancelMiniDraft(ctx, m)
+			return true
+		}
 		b.alfredInputMu.Lock()
 		b.alfredDraft = nil
 		b.cancelAlfredAlbums(owner)
@@ -151,7 +155,7 @@ func (b *Bridge) handleAlfredPrivate(ctx context.Context, m *Message) bool {
 		b.showAlfredMissed(target, 0)
 		return true
 	case "/help":
-		b.alfredReply(target, b.tr("Tell Alfred what to do and name a session if the task belongs there. Open Console to read history."), nil)
+		b.alfredReply(target, b.tr("Tell Alfred what to do and name a session if the task belongs there."), nil)
 		return true
 	default:
 		return false
@@ -225,7 +229,7 @@ func (b *Bridge) sendAlfredTask(ctx context.Context, draft *alfredDraft, session
 		return false
 	}
 	if len(draft.items) == 0 {
-		b.alfredReply(draft.target, b.tr("Tell Alfred what to do and name a session if the task belongs there. Open Console to read history."), nil)
+		b.alfredReply(draft.target, b.tr("Tell Alfred what to do and name a session if the task belongs there."), nil)
 		return true
 	}
 	return b.openAlfredCard(ctx, draft, session, true)

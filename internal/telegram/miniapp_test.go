@@ -4,9 +4,7 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -20,7 +18,7 @@ import (
 	"github.com/dspv/caprock/internal/telegram/telegramtest"
 )
 
-func TestMiniAppRoutesOnlyThePairedOwnersBoundReply(t *testing.T) {
+func TestNativePickerRoutesOnlyThePairedOwnersBoundReply(t *testing.T) {
 	const owner = 777
 	s := talking(t, func(h *host) {
 		h.order = []string{"mine", "watched", "ended"}
@@ -30,44 +28,18 @@ func TestMiniAppRoutesOnlyThePairedOwnersBoundReply(t *testing.T) {
 	})
 	requests := observeMiniDispatch(s.b, s.h)
 	s.bot.Say(owner, "Owner", "/open")
-	var button telegramtest.Sent
-	eventually(t, "private Mini App keyboard", func() bool {
-		for _, m := range s.bot.Messages() {
-			if m.WebAppURL != "" {
-				button = m
-				return true
-			}
-		}
-		return false
-	})
-	if !button.Protected || button.ChatID != "777" {
-		t.Fatalf("picker destination or protection: %+v", button)
+	button := awaitNativePicker(t, s.bot)
+	if !button.Protected || button.ChatID != "777" || len(button.Buttons) != 1 {
+		t.Fatalf("picker destination, protection or owned session count: %+v", button)
 	}
-	u, err := url.Parse(button.WebAppURL)
-	if err != nil {
-		t.Fatal(err)
+	callback := button.Buttons[0]
+	if strings.Contains(callback, "mine") || len(callback) > 64 {
+		t.Fatalf("picker callback contained internal data: %q", callback)
 	}
-	raw, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(u.Fragment, "caprock="))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var picker struct {
-		Nonce    string
-		Sessions []struct{ Title string }
-	}
-	if err := json.Unmarshal(raw, &picker); err != nil {
-		t.Fatal(err)
-	}
-	if u.Host != "m.caprock.dev" || u.RawQuery != "" || picker.Nonce == "" ||
-		len(picker.Sessions) != 1 || picker.Sessions[0].Title != "Fix the build" ||
-		strings.Contains(string(raw), `"mine"`) {
-		t.Fatalf("unexpected picker: %+v", picker)
-	}
-	data, _ := json.Marshal(map[string]any{"nonce": picker.Nonce, "choice": 0})
-	selection := telegram.Message{WebAppData: &telegram.WebAppData{Data: string(data)}}
-	s.bot.Send(778, selection)
-	s.bot.Send(owner, selection)
-	s.bot.Send(owner, selection) // A replay must not prompt again.
+	s.bot.Send(owner, telegram.Message{WebAppData: &telegram.WebAppData{Data: "{}"}})
+	s.bot.Press(778, button.MessageID, callback)
+	s.bot.Press(owner, button.MessageID, callback)
+	s.bot.Press(owner, button.MessageID, callback)
 
 	var prompt telegramtest.Sent
 	eventually(t, "confirmation releases the normal Telegram composer", func() bool {
@@ -194,7 +166,7 @@ func TestMiniAppRoutesOnlyThePairedOwnersBoundReply(t *testing.T) {
 	}
 }
 
-func TestMiniAppReturnsTheSelectedComputersReply(t *testing.T) {
+func TestNativePickerReturnsTheSelectedComputersReply(t *testing.T) {
 	workerHost := newHost()
 	workerHost.token, workerHost.chat, workerHost.chatOn = "", "", true
 	worker := telegram.New(workerHost, t.TempDir(), nil)
@@ -269,75 +241,19 @@ func TestMiniAppReturnsTheSelectedComputersReply(t *testing.T) {
 	defer func() { cancel(); <-done }()
 	eventually(t, "holder polling", func() bool { return holder.Status().Polling })
 	var menu telegramtest.Sent
-	eventually(t, "persistent menu appears automatically in the paired chat", func() bool {
+	eventually(t, "native reply keyboard appears in paired chat", func() bool {
 		for _, m := range bot.Messages() {
-			if m.KeyboardPersistent {
+			if m.KeyboardPersistent && m.WebAppURL == "" && len(m.KeyboardLabels) == 1 {
 				menu = m
-				return m.Protected && m.Silent && !m.KeyboardOneTime && len(m.KeyboardLabels) == 1 &&
-					m.Styles[0] == "primary" && m.WebAppURL != ""
+				return true
 			}
 		}
 		return false
 	})
-	u, err := url.Parse(menu.WebAppURL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	grant := strings.TrimPrefix(u.Fragment, "live=")
-	if !strings.HasPrefix(u.Fragment, "live=") || u.RawQuery != "" || strings.Contains(u.Fragment, "Work PC") {
-		t.Fatal("the persistent button must carry only a private launch grant in its fragment")
-	}
-	load := func(grant, origin string, prepare ...string) *httptest.ResponseRecorder {
-		data := map[string]string{"grant": grant}
-		if len(prepare) > 0 {
-			data["prepare"] = prepare[0]
-		}
-		body, _ := json.Marshal(data)
-		req := httptest.NewRequest(http.MethodPost, "https://mini.example"+telegram.MiniLaunchPath, strings.NewReader(string(body)))
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Origin", origin)
-		w := httptest.NewRecorder()
-		holder.ServeMiniLaunch(w, req)
-		return w
-	}
-	if w := load(grant+"0", "https://mini.example"); w.Code != http.StatusUnauthorized {
-		t.Fatalf("changed grant received status %d", w.Code)
-	}
-	if w := load(grant, "https://unrelated.example"); w.Code != http.StatusForbidden {
-		t.Fatalf("foreign origin received status %d", w.Code)
-	}
-	w := load(grant, "https://mini.example")
-	if w.Code != http.StatusOK || w.Header().Get("Cache-Control") != "no-store" {
-		t.Fatalf("picker load returned %d: %s", w.Code, w.Body)
-	}
-	raw := w.Body.Bytes()
-	var picker struct {
-		Nonce    string
-		Sessions []struct{ State, Detail, History string }
-		Language string
-	}
-	if err := json.Unmarshal(raw, &picker); err != nil || len(picker.Sessions) != 1 ||
-		picker.Language != "ru" || !strings.Contains(picker.Sessions[0].State, "Work PC") ||
-		!strings.Contains(picker.Sessions[0].Detail, "Work PC") || picker.Sessions[0].History == "" ||
-		strings.Contains(string(raw), workerDevice.Key) {
-		t.Fatalf("picker got %s (%v)", raw, err)
-	}
-	if count := len(bot.Messages()); count != 1 {
-		t.Fatalf("opening the picker emitted a chat message; got %d messages including the keyboard", count)
-	}
-	if w := load(grant, "https://mini.example", "invalid-ticket"); w.Code != http.StatusUnauthorized {
-		t.Fatalf("changed selection ticket received status %d", w.Code)
-	}
-	prepared := load(grant, "https://mini.example", picker.Sessions[0].History)
-	if prepared.Code != http.StatusOK || strings.Contains(prepared.Body.String(), picker.Nonce) {
-		t.Fatalf("prepare selection returned %d: %s", prepared.Code, prepared.Body)
-	}
-	if w := load(grant, "https://mini.example"); w.Code != http.StatusOK {
-		t.Fatalf("reopened picker returned %d: %s", w.Code, w.Body)
-	}
-	selection := telegram.Message{WebAppData: &telegram.WebAppData{Data: prepared.Body.String()}}
-	bot.Send(778, selection)
-	bot.Send(owner, selection)
+	bot.Say(owner, "Owner", "/open")
+	button := awaitNativePicker(t, bot)
+	bot.Press(778, button.MessageID, button.Buttons[0])
+	bot.Press(owner, button.MessageID, button.Buttons[0])
 	var prompt telegramtest.Sent
 	eventually(t, "reply card for the worker", func() bool {
 		for _, m := range bot.Messages() {
@@ -502,134 +418,20 @@ func TestMiniAppReturnsTheSelectedComputersReply(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("confirmed stop did not reach the selected computer")
 	}
-	composed := load(grant, "https://mini.example", picker.Sessions[0].History)
-	var command map[string]any
-	if composed.Code != http.StatusOK || json.Unmarshal(composed.Body.Bytes(), &command) != nil {
-		t.Fatalf("compose preparation: %d %s", composed.Code, composed.Body)
+	if !slices.Contains(bot.Calls(), "setChatMenuButton") {
+		t.Fatal("the bot did not register its command menu")
 	}
-	command["prompt"] = "Message written in the session chat"
-	data, _ := json.Marshal(command)
-	appMessage := telegram.Message{WebAppData: &telegram.WebAppData{Data: string(data)}}
-	bot.Send(778, appMessage)
-	bot.Send(owner, appMessage)
-	eventually(t, "composed text reaches the selected worker", func() bool {
-		got := workerHost.forwarded()
-		return len(got) == 3 && got[2] == "own|Message written in the session chat"
-	})
-	eventually(t, "the composed message has a private receipt with the selected session", func() bool {
-		for _, msg := range bot.Messages() {
-			if strings.Contains(msg.Text, "Fix the cache test") && strings.Contains(msg.Text, "\u0420\u0430\u0431\u043e\u0442\u0430 \u043d\u0430\u0447\u0438\u043d\u0430\u0435\u0442\u0441\u044f") {
-				return !msg.Protected && msg.ReplyTo != 0 && msg.AllowMissingReply
-			}
-		}
-		return false
-	})
-	workerHost.mu.Lock()
-	workerHost.busy = map[string]bool{"own": true}
-	workerHost.mu.Unlock()
-	queued := load(grant, "https://mini.example", picker.Sessions[0].History)
-	if queued.Code != http.StatusOK || json.Unmarshal(queued.Body.Bytes(), &command) != nil {
-		t.Fatalf("queued compose preparation: %d %s", queued.Code, queued.Body)
-	}
-	command["prompt"] = "Next task from the session chat"
-	data, _ = json.Marshal(command)
-	bot.Send(owner, telegram.Message{WebAppData: &telegram.WebAppData{Data: string(data)}})
-	eventually(t, "the next receipt reports the queue instead of claiming the task has started", func() bool {
-		for _, msg := range bot.Messages() {
-			if strings.Contains(msg.Text, "Fix the cache test") && strings.Contains(msg.Text, "\u043f\u043e\u0441\u043b\u0435 \u0442\u0435\u043a\u0443\u0449\u0435\u0433\u043e \u043e\u0442\u0432\u0435\u0442\u0430") {
-				return !msg.Protected && msg.ReplyTo != 0 && msg.AllowMissingReply
-			}
-		}
-		return false
-	})
-	if !strings.Contains(strings.Join(bot.Calls(), " "), "setChatMenuButton") {
-		t.Fatal("the bot did not register its menu button")
-	}
-	launchMenu := func(fields map[string]any) *httptest.ResponseRecorder {
-		t.Helper()
-		data, _ := json.Marshal(fields)
-		r := httptest.NewRequest(http.MethodPost, "https://mini.example"+telegram.MiniLaunchPath, strings.NewReader(string(data)))
-		r.Header.Set("Content-Type", "application/json")
-		r.Header.Set("Origin", "https://mini.example")
-		w := httptest.NewRecorder()
-		holder.ServeMiniLaunch(w, r)
-		return w
-	}
-	valid := signedMiniMenu(t, owner, time.Now())
-	for _, invalid := range []string{valid + "0", valid + "&user=duplicate", signedMiniMenu(t, 778, time.Now()), signedMiniMenu(t, owner, time.Now().Add(-time.Hour))} {
-		if w := launchMenu(map[string]any{"init_data": invalid}); w.Code != http.StatusUnauthorized {
-			t.Fatalf("unauthorized menu login received %d", w.Code)
-		}
-	}
-	opened := launchMenu(map[string]any{"init_data": valid})
-	var auth struct{ Grant string }
-	if opened.Code != http.StatusOK || json.Unmarshal(opened.Body.Bytes(), &auth) != nil || !strings.HasPrefix(auth.Grant, "menu.") {
-		t.Fatalf("menu login failed: %d %s", opened.Code, opened.Body)
-	}
-	menuPage := load(auth.Grant, "https://mini.example")
-	if menuPage.Code != http.StatusOK || json.Unmarshal(menuPage.Body.Bytes(), &picker) != nil || len(picker.Sessions) != 1 {
-		t.Fatalf("the menu grant could not read sessions: %d", menuPage.Code)
-	}
-	prepared = load(auth.Grant, "https://mini.example", picker.Sessions[0].History)
-	if prepared.Code != http.StatusOK || json.Unmarshal(prepared.Body.Bytes(), &command) != nil {
-		t.Fatalf("the menu grant could not prepare selection: %d", prepared.Code)
-	}
-	command["prompt"] = "Message from the menu button"
-	if w := launchMenu(map[string]any{"grant": auth.Grant, "submit": command}); w.Code != http.StatusUnauthorized {
-		t.Fatalf("a read grant alone submitted a prompt: %d", w.Code)
-	}
-	submit := map[string]any{"init_data": valid, "submit": command}
-	if w := launchMenu(submit); w.Code != http.StatusAccepted {
-		t.Fatalf("the paired menu could not submit: %d %s", w.Code, w.Body)
-	}
-	if w := launchMenu(submit); w.Code != http.StatusConflict {
-		t.Fatalf("the same selection nonce was accepted twice: %d", w.Code)
-	}
-	eventually(t, "the menu sent the exact task to the paired worker", func() bool {
-		got := workerHost.forwarded()
-		return len(got) == 5 && got[4] == "own|Message from the menu button"
-	})
-	eventually(t, "the holder finishes the preceding draft", func() bool {
-		prepared = load(auth.Grant, "https://mini.example", picker.Sessions[0].History)
-		return prepared.Code != http.StatusConflict
-	})
-	command = nil
-	if prepared.Code != http.StatusOK || json.Unmarshal(prepared.Body.Bytes(), &command) != nil {
-		t.Fatalf("status preparation: %d %s", prepared.Code, prepared.Body)
-	}
-	command["status"] = true
-	if w := launchMenu(map[string]any{"init_data": valid, "submit": command}); w.Code != http.StatusAccepted {
-		t.Fatalf("the paired menu could not request status: %d %s", w.Code, w.Body)
-	}
-	eventually(t, "the status request reached the session shown in chat", func() bool {
-		got := workerHost.forwarded()
-		return len(got) == 6 && got[5] == got[1]
-	})
 }
 
-func TestMiniAppCancelsAnAccidentalSessionChoice(t *testing.T) {
+func TestNativePickerCancelsAnAccidentalSessionChoice(t *testing.T) {
 	const owner = 777
 	s := talking(t, func(h *host) {
 		h.order = []string{"mine"}
 		h.sessions["mine"] = telegram.Live{ID: "mine", Owned: true, Alive: true, Title: "Test session"}
 	})
 	s.bot.Say(owner, "Owner", "/open")
-	var nonce string
-	eventually(t, "picker containing a nonce", func() bool {
-		for _, m := range s.bot.Messages() {
-			_, encoded, ok := strings.Cut(m.WebAppURL, "#caprock=")
-			if ok {
-				raw, _ := base64.RawURLEncoding.DecodeString(encoded)
-				var launch struct{ Nonce string }
-				if json.Unmarshal(raw, &launch) == nil {
-					nonce = launch.Nonce
-				}
-			}
-		}
-		return nonce != ""
-	})
-	data, _ := json.Marshal(map[string]any{"nonce": nonce, "choice": 0})
-	s.bot.Send(owner, telegram.Message{WebAppData: &telegram.WebAppData{Data: string(data)}})
+	button := awaitNativePicker(t, s.bot)
+	s.bot.Press(owner, button.MessageID, button.Buttons[0])
 	var card telegramtest.Sent
 	eventually(t, "session card with an inline cancellation button", func() bool {
 		for _, m := range s.bot.Messages() {
@@ -660,14 +462,13 @@ func TestMiniAppCancelsAnAccidentalSessionChoice(t *testing.T) {
 	})
 }
 
-func TestMiniAppMenuOnlyRetiresTheOldReplyKeyboard(t *testing.T) {
+func TestNativeMenuRetiresTheOldWebAppKeyboard(t *testing.T) {
 	h := newHost()
 	h.chat, h.chatOn = "777", true
 	bot := telegramtest.New(token, "mini_console_bot")
 	defer bot.Close()
 	b := telegram.New(h, t.TempDir(), nil)
-	b.Base, b.MenuOnly, b.LiveMini = bot.URL(), true, true
-	b.MiniURL = "https://mini.example/telegram-sessions/#caprock="
+	b.Base = bot.URL()
 	b.Out.Gap = time.Millisecond
 	if err := b.Store.Update(func(s *telegram.State) {
 		s.ChatID, s.PairedAt = "777", time.Now().UnixMilli()
@@ -687,21 +488,25 @@ func TestMiniAppMenuOnlyRetiresTheOldReplyKeyboard(t *testing.T) {
 		t.Fatalf("keyboard migration sent %+v", initial)
 	}
 	bot.Say(777, "Owner", "/open")
-	eventually(t, "open points to the native menu", func() bool { return len(bot.Messages()) > 1 })
-	for _, m := range bot.Messages()[1:] {
-		if m.KeyboardPersistent || m.KeyboardOneTime || m.WebAppURL != "" || len(m.Buttons) != 0 {
-			t.Fatalf("open recreated a separate menu: %+v", m)
+	button := awaitNativePicker(t, bot)
+	if button.KeyboardPersistent || button.KeyboardOneTime || button.WebAppURL != "" || len(button.Buttons) == 0 {
+		t.Fatalf("open recreated a Web App: %+v", button)
+	}
+}
+
+func awaitNativePicker(t *testing.T, bot *telegramtest.Bot) telegramtest.Sent {
+	t.Helper()
+	var picker telegramtest.Sent
+	eventually(t, "native session picker", func() bool {
+		for _, m := range bot.Messages() {
+			if m.WebAppURL == "" && len(m.Buttons) > 0 && strings.HasPrefix(m.Buttons[0], "pick:") && m.Buttons[0] != "pick:cancel" {
+				picker = m
+				return true
+			}
 		}
-	}
-	auth, _ := json.Marshal(map[string]string{"init_data": signedMiniMenu(t, 777, time.Now())})
-	req := httptest.NewRequest(http.MethodPost, "https://mini.example"+telegram.MiniLaunchPath, strings.NewReader(string(auth)))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Origin", "https://mini.example")
-	w := httptest.NewRecorder()
-	b.ServeMiniLaunch(w, req)
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "menu.") {
-		t.Fatalf("menu-only mode could not launch the Mini App: %d %s", w.Code, w.Body)
-	}
+		return false
+	})
+	return picker
 }
 
 func signedMiniMenu(t *testing.T, id int64, at time.Time) string {

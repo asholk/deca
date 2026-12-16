@@ -543,19 +543,11 @@ func (c *Client) SetCommands(ctx context.Context, chatID int64, cmds []Command) 
 }
 
 func (c *Client) UseCommandMenu(ctx context.Context, chatID int64) error {
-	return c.Call(ctx, "setChatMenuButton", map[string]any{
-		"chat_id":     chatID,
-		"menu_button": map[string]string{"type": "commands"},
-	}, nil)
-}
-
-func (c *Client) UseMiniAppMenu(ctx context.Context, chatID int64, text, page string) error {
-	return c.Call(ctx, "setChatMenuButton", map[string]any{
-		"chat_id": chatID,
-		"menu_button": map[string]any{
-			"type": "web_app", "text": text, "web_app": WebAppInfo{URL: page},
-		},
-	}, nil)
+	args := map[string]any{"menu_button": map[string]string{"type": "commands"}}
+	if chatID != 0 {
+		args["chat_id"] = chatID
+	}
+	return c.Call(ctx, "setChatMenuButton", args, nil)
 }
 
 // AnswerCallbackQuery stops a pressed button's spinner, with an optional toast.

@@ -55,7 +55,6 @@ import (
 	"github.com/dspv/caprock/internal/store"
 	"github.com/dspv/caprock/internal/subs"
 	"github.com/dspv/caprock/internal/team"
-	"github.com/dspv/caprock/internal/telegram"
 	"github.com/dspv/caprock/internal/templates"
 	"github.com/dspv/caprock/internal/update"
 )
@@ -1377,15 +1376,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
-	// The self-hosted Telegram page authenticates these reads against its
-	// paired keyboard grant. Leave every dashboard route on the normal gate.
-	if r.URL.Path == telegram.MiniLaunchPath || r.URL.Path == telegram.MiniMediaPath {
-		if launch, ok := s.d.Telegram.(interface {
-			ServeMiniLaunch(http.ResponseWriter, *http.Request)
-		}); ok && fromLoopback(r) {
-			launch.ServeMiniLaunch(w, r)
-			return
-		}
+	// Retired Telegram browser links must not fall through to the dashboard.
+	if r.URL.Path == "/telegram-sessions" || strings.HasPrefix(r.URL.Path, "/telegram-sessions/") {
 		http.NotFound(w, r)
 		return
 	}

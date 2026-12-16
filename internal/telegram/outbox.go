@@ -41,6 +41,7 @@ type Out struct {
 	ForceReply        *ForceReply
 	Keyboard          *ReplyKeyboard
 	RemoveKeyboard    bool
+	ProtectContent    bool
 	ReplyTo           int64
 	AllowMissingReply bool
 	Silent            bool
@@ -266,7 +267,7 @@ func (o *Outbox) deliver(ctx context.Context, m Out) (Message, error) {
 			return Message{}, errors.New("telegram: two-way chat is off")
 		}
 	}
-	send := Send{ChatID: chat, Text: clipText(m.Text), ParseMode: m.ParseMode, Markup: m.Markup, ForceReply: m.ForceReply, Keyboard: m.Keyboard, ReplyTo: m.ReplyTo, ProtectContent: hasLaunchButton(m.Keyboard)}
+	send := Send{ChatID: chat, Text: clipText(m.Text), ParseMode: m.ParseMode, Markup: m.Markup, ForceReply: m.ForceReply, Keyboard: m.Keyboard, ReplyTo: m.ReplyTo, ProtectContent: m.ProtectContent}
 	if m.Target != nil && m.Target.project != nil {
 		if o.projectValid == nil || !o.projectValid(m.Target) {
 			return Message{}, errors.New("telegram: the project topic is no longer linked")
@@ -317,22 +318,6 @@ func (o *Outbox) deliver(ctx context.Context, m Out) (Message, error) {
 		o.mu.Unlock()
 	}
 	return msg, err
-}
-
-// Reply-keyboard Web App buttons carry a private launch grant or nonce.
-// Apply Telegram's content protection to the grant, independently of routing.
-func hasLaunchButton(keyboard *ReplyKeyboard) bool {
-	if keyboard == nil {
-		return false
-	}
-	for _, row := range keyboard.Keyboard {
-		for _, button := range row {
-			if button.WebApp != nil {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func hasURL(mk *Markup) bool {
