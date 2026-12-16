@@ -1,0 +1,1 @@
+ALTER TABLE queued_messages ADD COLUMN steer_claude INTEGER NOT NULL DEFAULT 0;

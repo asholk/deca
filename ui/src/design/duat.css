@@ -1,0 +1,310 @@
+@font-face {
+  font-family: "Duat Roboto";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./duat/roboto-cyrillic-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Duat Roboto";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./duat/roboto-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: "Duat Roboto";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./duat/roboto-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Duat Roboto";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./duat/roboto-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:is([data-dark="duat"], [data-duat-layout]) {
+  --duat-canvas: #222222;
+  --duat-accent: #38bdff;
+  --duat-muted: #d2d9e8;
+  --duat-edge: rgb(255 255 255 / 20%);
+  --duat-radius: 14px;
+  --duat-controlRadius: 6px;
+  --duat-size: 28px;
+  --duat-inline: 14px;
+  --duat-block: 8px;
+  --duat-gap: 6px;
+  --duat-rowGap: 2px;
+  --duat-fontSize: 12.5px;
+  --duat-line: 14px;
+  --duat-icon: 16px;
+  --duat-disclosure: 16px;
+  --duat-lightFill: rgb(255 255 255 / 10%);
+  --duat-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2.5 5.5h15L10 15.5z' fill='white'/%3E%3C/svg%3E");
+  --duat-chevron-size: calc(var(--duat-disclosure) / 2);
+  --duat-glass: rgb(33 33 33 / 95%);
+}
+
+[data-theme="dark"][data-dark="duat"] {
+  --color-bg: var(--duat-canvas);
+  --color-panel: #212121;
+  --color-panel-2: #2b2c2f;
+  --color-border: #393b3e;
+  --color-border-strong: #51555a;
+  --color-fg: #f5f5f6;
+  --color-fg-muted: var(--duat-muted);
+  --color-fg-faint: #a4afbd;
+  --color-accent: var(--duat-accent);
+  --color-accent-strong: color-mix(in srgb, var(--color-accent) 72%, white);
+  --color-info: var(--color-accent);
+  --color-progress: var(--color-accent);
+  --color-selection: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  --color-term-bg: #1c1d1c;
+  --color-term-border: #41474e;
+  --shadow-panel: 0 0 30px 4px rgb(255 255 255 / 7%);
+  --duat-scene:
+    radial-gradient(ellipse at 29% 24%, rgb(40 122 142 / 61%), transparent 55%),
+    radial-gradient(ellipse at 54% 92%, rgb(58 85 168 / 53%), transparent 66%),
+    radial-gradient(ellipse at 82% 35%, rgb(106 67 148 / 61%), transparent 60%),
+    radial-gradient(ellipse at 89% 93%, rgb(150 74 112 / 38%), transparent 55%);
+}
+[data-duat-layout] {
+  --font-sans: "Duat Roboto", "Segoe UI", system-ui, sans-serif;
+  --radius-panel: var(--duat-radius);
+}
+
+html[data-dark="duat"] body,
+html[data-app][data-dark="duat"] body {
+  isolation: isolate;
+  background: var(--color-bg);
+}
+html[data-dark="duat"] body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -14%;
+  pointer-events: none;
+  background: var(--duat-scene);
+  animation: duat-scene-drift 48s ease-in-out infinite;
+}
+html[data-app][data-dark="duat"]:is([data-caprock-frame="custom"], [data-vibrancy]) {
+  background: transparent;
+}
+html[data-app][data-dark="duat"]:is([data-caprock-frame="custom"], [data-vibrancy]) body {
+  background: rgb(22 24 33 / 76%);
+}
+@keyframes duat-scene-drift {
+  0%, 100% { transform: translate(-2%, -1%) scale(1.02); }
+  33% { transform: translate(4%, 2%) scale(1.08); }
+  66% { transform: translate(-1%, 4%) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-dark="duat"] body::before { animation: none; }
+}
+
+html[data-app][data-dark="duat"] {
+  --app-sidebar-bg: rgb(23 24 30 / 48%);
+  --app-chrome-bg: rgb(23 24 30 / 44%);
+  --app-hairline: color-mix(in srgb, var(--color-fg) 10%, transparent);
+  --app-hairline-strong: var(--duat-edge);
+  --app-row-hover: rgb(255 255 255 / 8%);
+  --app-row-active: var(--duat-lightFill);
+}
+[data-app][data-dark="duat"] .app-workspace {
+  background-color: transparent;
+}
+[data-app][data-dark="duat"][data-term-match] [data-tab-panel].app-slab {
+  background: rgb(18 19 24 / 39%);
+}
+[data-app][data-dark="duat"][data-term-match] [data-terminal-surface] {
+  background: transparent;
+}
+[data-app][data-duat-layout] {
+  --tab-grid-gap: var(--duat-rowGap);
+  --tab-tile-heading-size: var(--duat-size);
+  --tab-compact-width: calc(var(--duat-size) - 4px);
+  --tab-compact-radius: var(--duat-controlRadius);
+}
+[data-app][data-dark="duat"] :is(.app-sidebar, .app-strip, [data-inspector-heading]) {
+  backdrop-filter: blur(32px);
+}
+[data-app][data-dark="duat"] [data-inspector-heading] {
+  background-color: var(--app-chrome-bg);
+}
+[data-duat-layout] [data-inspector-control] {
+  width: var(--duat-size);
+  height: var(--duat-size);
+  border-radius: var(--duat-controlRadius);
+}
+[data-duat-layout] [data-inspector-control] > svg {
+  width: var(--duat-icon);
+  height: var(--duat-icon);
+}
+[data-duat-layout] [data-sidebar-section-toggle] {
+  height: var(--duat-size);
+  gap: var(--duat-gap);
+  border-radius: var(--duat-controlRadius);
+}
+[data-duat-layout] [data-sidebar-section-chevron] {
+  width: var(--duat-disclosure);
+  height: var(--duat-disclosure);
+  background: var(--duat-chevron) center / var(--duat-chevron-size) no-repeat;
+  rotate: -90deg;
+}
+[data-duat-layout] [data-sidebar-section-chevron] > svg {
+  display: none;
+}
+[data-app][data-dark="duat"] :is([data-dashboard-view], [data-chat-tab-surface], [data-tab-chat], [data-tab-grid]) {
+  background-color: transparent;
+}
+[data-app][data-duat-layout] [data-tiled] {
+  border-radius: var(--duat-controlRadius);
+}
+[data-dark="duat"] [data-settings-section] {
+  background-color: rgb(33 33 33 / 86%);
+  border-color: var(--duat-edge);
+  backdrop-filter: blur(32px);
+}
+[data-duat-layout] [data-settings-section-header] {
+  gap: var(--duat-gap);
+  padding: var(--duat-block) var(--duat-inline);
+}
+[data-duat-layout] [data-settings-section-header] > button {
+  gap: var(--duat-gap);
+}
+[data-duat-layout] [data-settings-section-header] > button > svg {
+  width: var(--duat-icon);
+  height: var(--duat-icon);
+}
+[data-duat-layout] [data-settings-section-content] {
+  gap: var(--duat-block);
+  padding: var(--duat-block) var(--duat-inline);
+}
+[data-duat-layout] [data-section-disclosure] {
+  width: var(--duat-disclosure);
+  height: var(--duat-disclosure);
+  font-size: 0;
+  background: var(--duat-chevron) center / var(--duat-chevron-size) no-repeat;
+  rotate: none;
+}
+[data-duat-layout] button[aria-expanded="false"] > [data-section-disclosure] {
+  rotate: -90deg;
+}
+
+[data-duat-layout] :is(.app-sidebar-footer button, .app-strip button, .input, .compact-chat-composer button.chat-composer-action) {
+  border-radius: var(--duat-controlRadius);
+}
+[data-duat-layout] :is([data-footer-action] button, [data-tab-tools] > button, [data-tab-new] > button, [data-tab-group-marker], .compact-chat-composer .chat-composer-action) {
+  height: var(--duat-size);
+}
+[data-duat-layout] :is([data-tab-tools] > button, [data-tab-new] > button, [data-tab-group-marker], .compact-chat-composer .chat-composer-action) {
+  width: var(--duat-size);
+}
+[data-duat-layout] :is(.app-sidebar-footer button, [data-tab-tools] > button, [data-tab-new] > button, [data-tab-group-marker], [data-tab-index], [data-tab-shell-icon], [data-group-tab], .compact-chat-composer .chat-composer-action) > svg {
+  width: var(--duat-icon);
+  height: var(--duat-icon);
+}
+[data-duat-layout] :is([data-tab-row], [data-tab-tools]) {
+  gap: var(--duat-gap);
+}
+[data-duat-layout] :is([data-tab-index], [data-tab-tile-heading]) {
+  height: var(--duat-size);
+  font-size: var(--duat-fontSize);
+  line-height: var(--duat-line);
+}
+[data-duat-layout] [data-tab-index] {
+  border-radius: var(--duat-controlRadius);
+}
+[data-duat-layout] [data-tab-index]:is(:not([data-tab-compact]), [data-tab-reveal], :focus-visible, :has(:focus-visible)) {
+  gap: var(--duat-gap);
+  padding-inline: var(--duat-gap);
+}
+[data-duat-layout] :is([data-tab-tile-heading], [data-tab-group-divider]) {
+  padding-inline: var(--duat-inline);
+}
+
+[data-duat-layout] :is([role="menu"], [data-theme-menu], [data-popup-list]) {
+  border-color: var(--duat-edge);
+  border-radius: var(--duat-radius);
+  background-color: var(--duat-glass);
+  backdrop-filter: blur(32px);
+}
+[data-duat-layout] :is([role="menu"] [role^="menuitem"], [data-popup-list] [role="option"]) {
+  min-height: var(--duat-size);
+  gap: var(--duat-gap);
+  border-radius: var(--duat-controlRadius);
+  padding-inline: var(--duat-gap);
+  font-size: var(--duat-fontSize);
+  line-height: var(--duat-line);
+}
+[data-duat-layout] :is([role="menu"] [role^="menuitem"], [data-popup-list] [role="option"]):not(:disabled):is(:hover, :focus-visible, [aria-selected="true"]) {
+  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+[data-duat-layout] select:not([multiple], [size]) {
+  appearance: none;
+  min-height: var(--duat-size);
+  border: 1px solid transparent;
+  border-radius: var(--duat-controlRadius);
+  padding: 0 calc(var(--duat-disclosure) + var(--duat-gap)) 0 var(--duat-inline);
+  background: var(--duat-lightFill) var(--duat-chevron) right var(--duat-gap) center / var(--duat-chevron-size) no-repeat;
+  color: var(--color-fg);
+  font: 450 var(--duat-fontSize) / var(--duat-line) var(--font-sans);
+}
+[data-duat-layout] select > option {
+  background-color: var(--color-panel);
+  color: var(--color-fg);
+}
+[data-duat-layout] select:not([multiple], [size], :disabled):focus-visible {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  [data-duat-layout] select:not([multiple], [size]),
+  [data-duat-layout] select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+  [data-duat-layout] select:not([multiple], [size]) {
+    align-items: center;
+    background-image: none;
+    padding-inline: var(--duat-inline) var(--duat-gap);
+  }
+  [data-duat-layout] select::picker-icon {
+    content: "";
+    width: var(--duat-disclosure);
+    height: var(--duat-disclosure);
+    background: var(--duat-chevron) center / var(--duat-chevron-size) no-repeat;
+  }
+  [data-duat-layout] select:open::picker-icon {
+    rotate: 180deg;
+  }
+  [data-duat-layout] select::picker(select) {
+    max-height: min(210px, 40dvh);
+    padding: 4px;
+    border: 1px solid var(--duat-edge);
+    border-radius: var(--duat-radius);
+    background: var(--duat-glass);
+    backdrop-filter: blur(32px);
+  }
+  [data-duat-layout] select option {
+    min-height: var(--duat-size);
+    padding: 3px var(--duat-gap);
+    border-radius: var(--duat-controlRadius);
+    background: transparent;
+  }
+  [data-duat-layout] select option:checked {
+    background: var(--duat-lightFill);
+  }
+  [data-duat-layout] select option:not(:disabled):is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  [data-duat-layout] :is(select:not([multiple], [size]), [role="menu"] [role^="menuitem"], [data-popup-list] [role="option"]) {
+    min-height: 36px;
+    font-size: 16px;
+  }
+}

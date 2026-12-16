@@ -1,0 +1,142 @@
+[package]
+name = "caprock-app"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+license = "Apache-2.0"
+description = "Caprock desktop app: a thin Tauri shell around the daemon's dashboard (ADR-038)."
+
+[[bin]]
+name = "caprock-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+# >= 2.11.1: GHSA-7gmj-67g7-phm9 let remote origins call local-only commands.
+tauri = { version = "2.12", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-window-state = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+# Screenshots onto the clipboard for a feedback report (src/capture.rs);
+# its JavaScript commands are granted to no page.
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+tauri-plugin-updater = "2"
+# The voice model's download on Windows and Linux (src/voicemodel.rs,
+# ADR-104): one file from huggingface.co on the user's click, its SHA-256
+# checked against the hashes compiled in. All three are already in the tree
+# through the updater, with the same TLS choice (rustls on ring).
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+sha2 = "0.10"
+
+# Voice input on Windows and Linux (src/dictate_whisper.rs, ADR-104):
+# whisper.cpp in this process, CPU only, fed from the microphone through
+# cpal (WASAPI; ALSA, which PulseAudio and PipeWire serve). Pinned exactly:
+# whisper-rs 0.16.0 (codeberg.org/tazz4843/whisper-rs) bundles whisper.cpp
+# 1.8.3 through whisper-rs-sys 0.15.0. Building it needs CMake and libclang
+# (app/README.md); the ggml CPU flags are .cargo/config.toml's.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+whisper-rs = "=0.16.0"
+cpal = "=0.18.2"
+num_cpus = "1.17"
+
+# Linux notifications with a click and Approve/Deny over D-Bus
+# (src/notify_linux.rs); the notification plugin already pulls it in.
+[target.'cfg(target_os = "linux")'.dependencies]
+notify-rust = "4.11"
+# CloseNotification by id (src/notify_linux.rs); already in the tree through notify-rust.
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+# A browser tab's user agent in phone mode (src/browser.rs); already in the
+# tree through wry.
+webkit2gtk = { version = "2.0", features = ["v2_40"] }
+
+# SIGTERM quits through Tauri's exit (src/sigterm.rs); already in the tree.
+# The window's page as a PNG through WebView2's CapturePreview
+# (src/capture.rs); both already in the tree through wry.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+
+# Development aid, off in every shipped build: `--features snapshot` lets an
+# automated check capture the app's own window to PNG (CAPROCK_APP_SNAPSHOT_DIR)
+# on a machine where the terminal has no screen-recording permission.
+[features]
+snapshot = ["dep:objc2-core-graphics", "dep:objc2-core-foundation"]
+# Development aid, off in every shipped build: compiles the Windows/Linux
+# voice engine (whisper.cpp and cpal, src/dictate_whisper.rs) on a Mac too,
+# so `cargo clippy --features offline-voice` checks it there. The Mac app
+# never uses it: Apple's recogniser answers there (ADR-102).
+offline-voice = ["dep:whisper-rs", "dep:cpal", "dep:num_cpus"]
+
+# objc2, objc2-foundation, objc2-user-notifications and block2: notifications
+# with Approve and Deny through UNUserNotificationCenter (src/notify_macos.rs),
+# which the official notification plugin does not offer on desktop.
+[target.'cfg(target_os = "macos")'.dependencies]
+# `exception`: the tests raise an NSException (src/applog.rs); patched tao
+# catches them in its sendEvent: overrides. `log` (already in the tree)
+# carries tao's caught exceptions to app.log.
+objc2 = { version = "0.6", features = ["exception"] }
+log = "0.4"
+# NSPanel: the menu bar popover is a non-activating panel (src/popover.rs),
+# so opening it never activates the app or raises the main window.
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSPanel", "NSWindow", "NSResponder", "NSBitmapImageRep", "NSImageRep", "NSGraphics", "NSImage", "NSEvent", "block2"] }
+objc2-core-graphics = { version = "0.3", optional = true, features = ["CGWindow", "CGImage"] }
+objc2-foundation = { version = "0.3", features = ["NSData", "NSDictionary", "NSString", "NSBundle", "NSError", "NSSet", "NSArray", "NSLocale", "NSOperation"] }
+objc2-core-foundation = { version = "0.3", optional = true, features = ["CFCGTypes", "CFArray"] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "bitflags", "block2", "UNError", "UNNotification", "UNNotificationAction", "UNNotificationCategory", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter"] }
+block2 = "0.6"
+# Voice input in the chat (src/dictate_macos.rs, ADR-102): Apple's speech
+# recognition on this Mac only (requiresOnDeviceRecognition), fed from the
+# microphone through AVAudioEngine; AVCaptureDevice asks for the microphone.
+objc2-speech = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-avf-audio", "SFErrors", "SFSpeechRecognitionRequest", "SFSpeechRecognitionResult", "SFSpeechRecognitionTask", "SFSpeechRecognizer", "SFTranscription"] }
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "block2", "AVAudioEngine", "AVAudioNode", "AVAudioIONode", "AVAudioBuffer", "AVAudioFormat", "AVAudioTime", "AVAudioTypes"] }
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "AVCaptureDevice", "AVMediaFormat"] }
+# The offline-voice feature above: the Windows/Linux engine, compiled on a
+# Mac for checking only.
+whisper-rs = { version = "=0.16.0", optional = true }
+cpal = { version = "=0.18.2", optional = true }
+num_cpus = { version = "1.17", optional = true }
+
+[dev-dependencies]
+tauri = { version = "2.12", features = ["macos-private-api", "tray-icon", "image-png", "test"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+# Unwind, not abort: under "abort" an Objective-C exception cannot be caught
+# from Rust at all (objc2::exception::catch aborts instead), so an exception
+# AppKit raised and would itself have logged and survived killed the app
+# with "panic in a function that cannot unwind" (four times from 2026-10-31
+# to 0.195.0 on the owner's Mac). Unwinding also makes the catch_unwind guards around our own
+# callbacks effective. .ai/21-app.md § An exception in AppKit.
+panic = "unwind"
+
+# wry and tao with macOS drag handlers that cannot panic: upstream unwraps
+# the dragged file names, a Finder item in iCloud that is not downloaded can
+# yield none, and with panic = "abort" (and inside an Objective-C method in
+# any case) that panic killed the app (0.141.0 and 0.147.0). Tao's
+# sendEvent: overrides also catch an Objective-C exception AppKit raises
+# under an event (.ai/21-app.md § An exception in AppKit). Each patched
+# spot is marked CAPROCK PATCH; the shell's tests fail if one goes missing.
+# To bump either crate, copy the new release into app/patched and carry the
+# patch over, or drop this once upstream stops unwrapping. .ai/21-app.md §
+# Dropping a file. They live outside this crate's folder: CI's Rust cache
+# drops what it built for anything under it, and rebuilding them rebuilt
+# Tauri on every app build (.ai/10-infrastructure.md).
+[patch.crates-io]
+wry = { path = "../patched/wry" }
+tao = { path = "../patched/tao" }

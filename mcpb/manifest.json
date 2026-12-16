@@ -1,0 +1,144 @@
+{
+  "manifest_version": "0.3",
+  "name": "caprock",
+  "display_name": "Caprock",
+  "version": "0.0.0",
+  "description": "Ask Caprock about your coding agents' work: 2nd Brain memories and decisions, past sessions, spend, CI, and the other sessions in the same repository. Read-only but for a short message to one of them; local; needs Caprock installed and running.",
+  "long_description": "Caprock records every coding-agent session on your computer (Claude Code, Codex, Gemini CLI, OpenCode and more). This extension runs `caprock mcp`, an MCP server over that record (read-only but for a short message between sessions in one repository), so you can ask \"did we decide this before?\", \"which session explained the SSO change?\" or \"what has this repository cost this week?\".\n\nIt carries no Caprock of its own: it starts the caprock already installed on this computer and says where to get it if there is none (https://caprock.dev/install). Caprock has to be running (the desktop app, or `caprock up`). It opens no port and sends nothing anywhere. Outside a project folder, name the repository you mean; the tools take it as `repo`.",
+  "author": {
+    "name": "Dmitriy Solodukha",
+    "url": "https://caprock.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dspv/caprock"
+  },
+  "homepage": "https://caprock.dev",
+  "documentation": "https://github.com/dspv/caprock/blob/master/docs/mcp.md",
+  "support": "https://github.com/dspv/caprock/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "search_memories",
+      "description": "Up to 30 ranked 2nd Brain memories for some words, to judge by meaning"
+    },
+    {
+      "name": "current_decisions",
+      "description": "The decisions in force for a repository, newest first"
+    },
+    {
+      "name": "get_memory",
+      "description": "One memory in full, with what it links to"
+    },
+    {
+      "name": "memory_topics",
+      "description": "The topics 2nd Brain knows, and the memories per project"
+    },
+    {
+      "name": "next_session_handoff",
+      "description": "What a new session in a repository is handed: current decisions, then memories"
+    },
+    {
+      "name": "recent_sessions",
+      "description": "Recent sessions in a repository (or everywhere): status, branch, cost, loop alert"
+    },
+    {
+      "name": "session_summary",
+      "description": "One session: description, files touched, pull requests, cost"
+    },
+    {
+      "name": "session_prose",
+      "description": "What one session's agent wrote, newest first"
+    },
+    {
+      "name": "search_prose",
+      "description": "What agents wrote, searched across every session"
+    },
+    {
+      "name": "cost",
+      "description": "Spend and tokens per day and model, for a repository or all"
+    },
+    {
+      "name": "ci_status",
+      "description": "GitHub Actions on the default branch and the open pull request"
+    },
+    {
+      "name": "loop_alerts",
+      "description": "Running sessions repeating the same tool call"
+    },
+    {
+      "name": "whoami",
+      "description": "Which session the agent is, whether Caprock controls it, and what Caprock offers"
+    },
+    {
+      "name": "fleet",
+      "description": "Every live session across projects: what it is doing and what it waits on you for"
+    },
+    {
+      "name": "project_state",
+      "description": "One project: current decisions, open questions, newest passage, live sessions, CI"
+    },
+    {
+      "name": "limits",
+      "description": "The plan's usage windows: share used, reset times, forecast"
+    },
+    {
+      "name": "session_plan",
+      "description": "A session's own task list and how far it has got"
+    },
+    {
+      "name": "neighbours",
+      "description": "The other live sessions in this repository, on any subscription, and what they said"
+    },
+    {
+      "name": "tell_session",
+      "description": "Leave another live session a short message, in this repository or another on this computer"
+    },
+    {
+      "name": "inbox",
+      "description": "Messages other sessions left for this one"
+    },
+    {
+      "name": "module_docs",
+      "description": "What your Caprock modules publish to agents, and the ids in a published collection"
+    },
+    {
+      "name": "module_doc",
+      "description": "One document a Caprock module publishes to agents, as JSON"
+    }
+  ],
+  "keywords": [
+    "claude-code",
+    "codex",
+    "coding-agents",
+    "memory",
+    "session-history",
+    "cost",
+    "ci",
+    "local-first"
+  ],
+  "license": "Apache-2.0",
+  "privacy_policies": [
+    "https://caprock.dev/privacy"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}

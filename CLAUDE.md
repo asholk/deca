@@ -1,0 +1,182 @@
+# Caprock — Context for AI Agents
+
+## What this is
+
+Caprock is a local, open-source mission control for Claude Code: a single static Go binary runs a loopback daemon that captures every `claude` session on the machine (Claude Code hooks via a tiny shim + transcript tailing), normalizes it into one event stream in SQLite, and serves a dense React dashboard — live activity, per-repo cost, token burn, loop alerts, the prose Claude actually wrote (searchable across sessions), spawning/typing into sessions, and a verified multi-agent orchestrator. Local-first, zero servers, Apache-2.0, free for solo use.
+
+**Status: released.** All three phases are built and green on
+the 3-OS CI matrix; Orchestrate = hive, tasks board, Stop-loop, orchestrator
+agent, verification-before-done, approvals. The Phase 2 tag gate — a
+real-`claude` unattended run with hooks — passed. Caprock is free for one
+person, all of it, with no licence key; only cloud services are paid — the
+ready server and 2nd Brain Cloud — and the team tier
+([ADR-022](.ai/08-decisions.md), amended 2026-11-27 and 2026-11-30). Which version is current is what `git
+describe`, the releases page and `CHANGELOG.md` answer — rule 9 below is why
+this line does not. See `.ai/14-build-status.md`.
+
+## Repository structure
+
+- `.ai/` — full documentation, **source of truth**. Read before any task.
+- Go-to-market (`.gtm/`) and user feedback (`.fdck/`) live in the private site
+  repo `cybrixcc/caprock-web`, not here: this repo is public.
+- `cmd/`, `internal/` — Go daemon, CLI, hook shim (layout in `.ai/02-architecture.md`).
+- `ui/` — React + Vite dashboard, embedded into the binary via `go:embed`.
+- `app/` — the desktop app, a Tauri v2 shell around that dashboard (`app/README.md`).
+- `pricing/` — versioned model pricing table. `testdata/` — fixtures, fake `claude`.
+- `scripts/` — `align-tables.py`, `check-links.py` (docs gates); `shots.py`, `feature-shots.py`, `refresh-shots.sh` (the documented screenshots); `pace-chart.py` (the README's per-month chart).
+- `docs/` — human-facing docs; the spec-migration audit record.
+- `changes/unreleased/` — one changelog fragment per PR. **Never edit
+  `CHANGELOG.md`'s `[Unreleased]`**: add `changes/unreleased/<slug>.md`
+  (format in `changes/README.md`); the release assembles them with
+  `scripts/changelog.py`.
+
+## How to get context
+
+Read `.ai/00-index.md` first — its table maps every doc to when you'd read it
+(the one home for that map). Then read the one file your task needs, not the
+whole corpus. Contributing? See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Non-negotiable rules
+
+1. **Phase order is the product: Observe → Control → Orchestrate.** Phase 0 must be useful on sessions the user starts themselves; control and orchestration are additive. Skipping ahead builds a runtime nobody adopts.
+
+2. **No task is done with a red Windows CI job. No exceptions.** Cross-platform reliability is the moat.
+
+3. **The shim never breaks a user's Claude session.** Every error path is silent `exit 0` within 1s.
+
+4. **All data stays on the machine.** Loopback listeners only, no telemetry,
+   nothing readable ever sent to Caprock. The only outbound calls are the
+   release check and integrations the user turns on — Telegram, GitHub,
+   Gemini, and access from anywhere, whose relay carries only end-to-end
+   ciphertext ([ADR-058](.ai/08-decisions.md)): each off by default,
+   revocable, to a destination the user chose, and saying where it is
+   switched on what it sends ([ADR-047](.ai/08-decisions.md)). Three more,
+   each only on the user's click, to caprock.dev, after the screen names
+   what goes, and nothing sent automatically: a survey answer
+   ([ADR-062](.ai/08-decisions.md)); a bug report or message the user
+   wrote, with the screenshots they attached, an email or Telegram name if
+   given, the version and the OS — to Caprock support, never GitHub
+   ([ADR-073](.ai/08-decisions.md)); and
+   the share card the user chose, the picture alone, when they press X,
+   Threads or LinkedIn, so the post's link shows it — removable from
+   Settings ([ADR-086](.ai/08-decisions.md)). And one download, on the
+   user's click in Settings → Voice input on Windows and Linux: the voice
+   model from huggingface.co, its SHA-256 checked against hashes built into
+   the app, nothing sent with it ([ADR-104](.ai/08-decisions.md)). And
+   Talks, with a person the user invited or whose invitation they
+   accepted: their two Caprocks exchange, through the relay as end-to-end
+   ciphertext, only what the Talk lists as sent — the messages the user's
+   agent wrote, past redaction, what the user typed or sent from a hold, the
+   artifacts and outcome cards shared, and their side's cost total unless
+   switched off — never their Second Brain, sessions or files themselves;
+   Remove ends the link from either side ([ADR-110](.ai/08-decisions.md)).
+   And to the user's own linked computer only, through that link as
+   end-to-end ciphertext, while Settings → Computers says so (on by
+   default): the Git name and email and the GitHub and GitLab CLIs' sign-ins
+   on the computer they work on, handed to the same CLIs there, never
+   stored or logged by Caprock, removable from that computer's page
+   ([ADR-113](.ai/08-decisions.md)).
+   And a ready server, only on the user's click in Settings → Computers →
+   Get a ready server: caprock.dev receives the order's number, its size,
+   monthly or yearly, and the new server's setup script with a one-time key inside, keeps the
+   script encrypted until the server is created and deletes it then, and is
+   asked that order's progress while it is listed — never a session, file or
+   prompt ([ADR-114](.ai/08-decisions.md)). And, only when this computer is
+   overloaded and at most once a week, one question to caprock.dev — whether
+   ready servers are on sale — with nothing sent ([ADR-114](.ai/08-decisions.md)).
+   And 2nd Brain Cloud, the paid cloud service, once the user subscribes
+   and confirms they saved the recovery key made on the machine: 2nd
+   Brain's memories and links — a copy a day, kept 30 days, and the changes
+   each of the user's computers passes the others through it — encrypted on
+   the machine under that key, which never leaves it, go to caprock.dev,
+   which keeps only ciphertext, its size and time, and keeps it at least 30
+   days and at most 90 days after the subscription ends, then deletes it
+   from the cloud — never sessions, prose or Obsidian notes.
+   Each upload carries a random subscription token made on the machine:
+   caprock.dev checks by its hash that a subscription is paid and never
+   records which copies it pays for; Stripe knows the buyer's email for
+   billing, and the owner is told of each purchase and cancellation by plan
+   and price only. Delete from the cloud removes every copy
+   ([ADR-119](.ai/08-decisions.md)).
+   And a Caprock Teams server, once the user enrols this computer in it with
+   the address and token their team gave them: per session and hour, the
+   agent, model, tokens, cost, re-reads and loop alerts by tool name, with
+   the repository remote, branch, folder name, commit hashes, a random id
+   made for this team and the Git email — the branch and folder name sent
+   hashed, the email left out, or a repository excluded, when the user
+   chooses — sent directly to that server, never to caprock.dev; and, only
+   on the user's click for each one, a memory they chose to propose to the
+   team, after the screen shows its text. Never prompts, replies, tool input
+   or output, commands, files or commit messages. From the server come the
+   team's rules and approved memories, given to agents here while that
+   switch is on; `caprock team leave` stops both and removes them from this
+   computer ([ADR-120](.ai/08-decisions.md)).
+
+5. **English only, in every file.** Code, comments, docs, data, commits, PR
+   titles and descriptions: no Russian and no other language. A quote from a
+   user or the owner is translated, with a note that it was. Drafts in other
+   languages (a Habr article, a Telegram post) live outside the repo. Test
+   input whose point is non-English text (rune clipping, case folding, width)
+   uses Greek, Japanese, accented Latin or emoji — never Cyrillic, which
+   `make lang-check` (in `make check` and CI) rejects outside the generated
+   `internal/api/dist`. Conventional Commits with scope.
+
+6. **No invented numbers anywhere public** — prices, costs, forecasts, performance claims. Measured or sourced with a date; otherwise an open question in `.ai/12-risks.md`. Forecasts are labeled estimates.
+
+7. **We never signal or type into a process we did not start.** The one
+   exception is the doctor's stop: a direct, per-item, confirmed user action,
+   never automatic ([ADR-059](.ai/08-decisions.md)).
+
+8. **Contracts, DDL, and pricing change only together with `.ai/03-contracts.md`, a migration, or a `pricing_version` bump — in the same commit.**
+
+9. **Keep the docs current as you build.** A change to behaviour lands with its
+   documentation change in the same commit.
+
+   **Never write the current version into prose.** It was in three places, all
+   of them saying "v0.1.0–v0.15.1 are all tagged and published" three releases
+   after that stopped being true. A number that has to be synced is a number
+   that will be wrong; `git describe`, the releases page and `CHANGELOG.md`
+   already answer the question. Naming a version to date a decision — "the
+   v0.17.0 audit found" — is a historical fact and stays.
+
+10. **Every task ends green** (`go vet`, `go test`, lint, UI typecheck/tests, `make check`) locally before push and in CI on three OS. Ongoing changes are focused PRs to master (the T0–T25 build is complete; see [ADR-014](.ai/08-decisions.md)).
+
+11. **No public page says a paid tier is a pilot, unbuilt or coming soon.** The
+    team tier is presented as the product (owner decision, 2026-09-30). "Not
+    built" in `.ai/` is internal build status — it never travels to the site,
+    README, press kit or any copy. Rule 6 still holds: example figures are
+    labelled as examples; the product is not.
+
+12. **A shortcut change is checked on Windows and Linux in the same PR.** Every
+    key shown goes through `keys()` in `ui/src/lib/appkeys.ts`; the *every
+    listed shortcut, on every OS* test presses each `SHORTCUTS` row as
+    Windows and Linux spell it. A new chord that collides off macOS with the
+    terminal or another command gets its own spelling there, not a shrug
+    (owner, 2026-10-11).
+
+13. **Tests hold on a slow, loaded machine and in any order; PRs land one at a
+    time.** No wall-clock asserts, every e2e spec owns its state, one golden
+    file per item, small changes and small features in one batch PR, big features alone
+    — see `.ai/13-testing.md` § Tests and PRs that survive a parallel, loaded
+    pipeline.
+
+## Dev commands
+
+```bash
+make help        # list targets
+make dev         # daemon on :22776 + vite dev server on :5173
+make test lint   # go + ui tests and linters
+make smoke       # the Phase 0 DoD scenario with the fake claude
+make docs-fmt    # tight-align all markdown tables (run after editing any table)
+make check       # docs + lint + tests + smoke (the CI gate, minus the OS matrix)
+```
+
+## Tables
+
+All markdown tables must be tight-aligned (each column padded to its longest value, separator exactly that width, no trailing whitespace). **Never align manually** — run after editing:
+
+```bash
+make docs-fmt
+```
+
+**Tables are for short enumerable values only.** If a cell needs a full sentence or more, do not use a table — rewrite it as a bulleted list with a bold lead-in per item. Wide prose-in-cells tables are unreadable in diffs and terminals.

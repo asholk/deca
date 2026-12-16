@@ -1,0 +1,50 @@
+# Environment — never commit secrets
+.env
+.env.local
+.env*.local
+
+# Build output
+bin/
+/dist/
+build/
+out/
+coverage.out
+
+# DECA generates the embedded dashboard from ui/ at build time.
+/internal/api/dist/*
+!/internal/api/dist/.gitkeep
+*.test
+
+# Dependencies
+node_modules
+vendor/
+
+# Local Caprock data (dev)
+.caprock/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Python (docs tooling)
+__pycache__/
+*.pyc
+/caprock
+/caprock-hook
+/caprock-pty-host
+
+# Screenshot fixture — a copy of a real database, rebuilt on demand.
+scripts/shotdata/
+
+# TypeScript incremental build cache — a local artifact, never shared.
+*.tsbuildinfo
+/routing-spike
+ui/dist-remote/
+relay/node_modules/
+relay/.wrangler/
+relay/m/.wrangler/

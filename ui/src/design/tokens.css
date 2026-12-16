@@ -1,0 +1,1693 @@
+/*
+ * Caprock design tokens — the single source of truth (.ai/04-ui.md § Visual direction).
+ * ONE BRAND: these are the caprock.dev palette — warm charcoal surfaces, a single
+ * warm-amber accent, Hanken Grotesk + JetBrains Mono — so the dashboard and the
+ * site look like the same product. Color stays semantic: green = working/verified,
+ * amber = the brand accent AND waiting-on-you, red = loop/error/over-budget.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* The terminal's surface. Dark in EVERY theme, so never redefined below:
+   * TUIs draw for a dark ground, and Claude Code's dim text is unreadable on
+   * paper. Same values as TERMINAL_THEME in components/Terminal.tsx. */
+  --color-term-bg: #1b1b1a;
+  --color-term-border: #3a3835;
+  /* surfaces — warm charcoal strata (matches caprock.dev) */
+  --color-bg: #1b1b1a;
+  --color-panel: #211f1d;
+  --color-panel-2: #262422;
+  --color-border: #2b2927;
+  --color-border-strong: #3a3835;
+
+  /* text — warm whites. Faint ink clears 4.5:1 on every surface (it was
+   * #837f78, 3.9:1 on panel-2, until the contrast pass of 2026-10-11). */
+  --color-fg: #e8e6e2;
+  --color-fg-muted: #a9a59e;
+  --color-fg-faint: #8f8b84;
+
+  /* semantic */
+  --color-ok: #4fbf6b;      /* working / verified */
+  --color-warn: #e0a33c;    /* idle / waiting-on-you */
+  --color-danger: #ff8080;  /* loop / error / over budget */
+  /* The label on a filled danger button (SheetButton danger). Every dark
+   * palette's red is light, so its label is the dark ground: white on
+   * #e3a0a0 (Dark Pastel) was 2.1:1 and on #ff8080 2.4:1 (owner,
+   * 2026-11-20: "the text on the red button is hard to see"). The light
+   * palettes set white. 5:1 or more in every palette (.ai/04-ui.md § Themes). */
+  --color-on-danger: var(--color-bg);
+  --color-info: #feb157;    /* links — the brand amber, not a stray blue */
+  --color-merged: #a371f7;  /* a merged pull request, as GitHub draws it */
+  /* the release in progress right now (the Release section's colour
+   * language, owner 2026-11-20): blue, because the accent is amber in this
+   * theme and amber there means "waiting on something else" */
+  --color-progress: #6ea8fe;
+  /* a CI job GitHub never gave a machine: amber, muted toward the text so it
+   * reads as "not tested" beside red "failed" and bright amber "running";
+   * worked from each theme's own warn and muted ink */
+  --color-norunner: color-mix(in srgb, var(--color-warn) 68%, var(--color-fg-muted));
+
+  /* brand accent — warm amber, one hue for every interactive element */
+  --color-accent: #feb157;
+  --color-selection: rgba(254, 177, 87, 0.2);
+  --color-accent-strong: #ffcb85;
+
+  /* Ultramarine, a cool second hue against the warm accent. Its name is from
+   * the Premium surfaces it marked until 2026-11-27, when nothing for one
+   * person was sold any more; it stays as a palette hue (the cockpit's
+   * subagent chips use it) and is never used for an interactive control. */
+  --color-premium: #4d5cf0;
+  --color-premium-strong: #6f7bff;
+
+  /* type — same faces as the site */
+  --font-sans: "Hanken Grotesk Variable", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* elevation — the panel/background luminance step is 6 of 255, far too small
+   * to read as an edge on its own. The site's cards have carried a shadow from
+   * the start; the dashboard never had one, which is most of why its panels
+   * look drawn rather than placed. */
+  --shadow-panel: 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+
+  /* density */
+  --spacing-row: 0.375rem;
+  --radius-panel: 6px;
+
+  /* motion */
+  --animate-flash: flash 150ms ease-out;
+  @keyframes flash {
+    from { background-color: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+    to { background-color: transparent; }
+  }
+}
+
+/*
+ * Light theme — same semantic roles, redefined for a light ops-room. Surfaces
+ * near-white stepping up, text dark, semantic hues darkened for contrast on a
+ * light background. Applied when <html data-theme="light"> is set (see
+ * lib/theme.ts); the default (no attribute) stays dark.
+ */
+[data-theme="light"] {
+  --color-bg: #faf9f7;
+  --color-panel: #ffffff;
+  --color-panel-2: #f2f0ec;
+  --color-border: #e6e2db;
+  --color-border-strong: #c9c3b8;
+
+  /* Faint ink and the accent were 3.5:1 and 3.6:1 on white; darkened to
+   * clear 4.5:1 on every surface (contrast pass, 2026-10-11). */
+  --color-fg: #24211c;
+  --color-fg-muted: #5f5a51;
+  --color-fg-faint: #6c675e;
+
+  --color-ok: #2e9e4f;
+  --color-warn: #9a6700;
+  --color-progress: #1a62d1;
+  /* #d64545 until 2026-11-20: a white label on it was 4.38:1, under AA. */
+  --color-danger: #c93c3c;
+  --color-on-danger: #ffffff;
+  --color-info: #99600a;
+  --color-merged: #8250df;
+
+  --color-accent: #99600a;
+
+  --color-selection: rgba(153, 96, 10, 0.2);
+  --color-accent-strong: #7a4c06;
+
+  /* Darker on white, or ultramarine on a light panel is unreadable. */
+  --color-premium: #3341d8;
+  --color-premium-strong: #232fb0;
+
+  --shadow-panel: 0 8px 20px -14px rgba(60, 50, 30, 0.22);
+}
+
+/*
+ * The palettes (lib/themes.ts is the table): Dark Warm is the @theme block
+ * above (`data-dark="graphite"`) and the base every other palette overrides,
+ * Light the `[data-theme="light"]` block (`white`); each other palette is
+ * `data-theme` plus its own `data-dark` or `data-tone`. Dark Pastel is the
+ * default dark (owner, 2026-10-13): its block below also paints a dark <html>
+ * with no or an unknown `data-dark` — the first paint before any script, and
+ * any surface nothing has marked.
+ * Every one keeps body text, faint text included, at 4.5:1 or more on bg,
+ * panel and panel-2, and marks (ok, warn, danger, premium) at 3:1 or more —
+ * the numbers are in .ai/04-ui.md § Themes.
+ *
+ * Dark Cold (once Slate): a neutral dark with a soft blue accent (owner,
+ * 2026-10-11) — for whoever finds the warm charcoal and amber heavy; cooler
+ * and flatter, the way Orca reads. Same roles as the default; only the hues
+ * move. Its terminal is cool too (SLATE_TERMINAL_THEME in lib/termthemes.ts).
+ * Applied by <html data-theme="dark" data-dark="slate"> (lib/theme.ts).
+ */
+[data-theme="dark"][data-dark="slate"] {
+  --color-bg: #1a1b1e;
+  --color-panel: #1f2023;
+  --color-panel-2: #26272b;
+  --color-border: #2c2d31;
+  --color-border-strong: #3b3c41;
+
+  --color-fg: #e6e7ea;
+  --color-fg-muted: #a3a6ad;
+  --color-fg-faint: #8b8e96;
+
+  /* One step softer than the #6ea8fe it shipped with: testers who picked
+   * Dark Cold as the calmer dark still found it "a lot of colour"
+   * (2026-10-12). 6.2:1 on panel-2. */
+  --color-info: #86a9dc;
+  /* Dark Cold has no orange anywhere (its user asked for none): waiting and idle
+   * read as a cool yellow here instead of graphite's amber. */
+  --color-warn: #d9c76a;
+  --color-accent: #86a9dc;
+  --color-selection: rgba(134, 169, 220, 0.2);
+  --color-accent-strong: #a9c3e6;
+  /* Lifted a step: the default ultramarine is 2.9:1 on this panel-2. */
+  --color-premium: #5a68f6;
+
+  /* The dashboard and phone terminal's ground (components/Terminal.tsx). */
+  --color-term-bg: #1a1b1e;
+  --color-term-border: #33415a;
+
+  --shadow-panel: 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+}
+
+/*
+ * Dark Pastel: a neutral graphite ground, a dusty blue accent and low-chroma
+ * status colours (testers, 2026-10-12: "in dark the accent is very bright…
+ * I love everything neutral and pastel", translated). Body ink 11:1 on
+ * panel-2, muted 6.5:1, faint 4.8:1, accent 6.9:1, every mark over 6:1.
+ */
+/* The default: not light, and no other dark palette named. :where() so the
+ * fallback weighs nothing; unlayered, it still beats @theme's layer. */
+:where(:root:not([data-theme="light"]):not([data-dark="graphite"], [data-dark="slate"], [data-dark="side"], [data-dark="duat"])),
+[data-theme="dark"][data-dark="pastel"] {
+  --color-bg: #1c1d1c;
+  --color-panel: #212221;
+  --color-panel-2: #292a29;
+  --color-border: #2f302f;
+  --color-border-strong: #3e3f3e;
+
+  --color-fg: #e3e1db;
+  --color-fg-muted: #b0aea7;
+  --color-fg-faint: #97958e;
+
+  --color-ok: #8fbc98;
+  --color-warn: #d2bb88;
+  --color-danger: #e3a0a0;
+  --color-info: #a3b6c9;
+  --color-merged: #b8a8d6;
+
+  --color-accent: #a3b6c9;
+
+  --color-selection: rgba(163, 182, 201, 0.2);
+  --color-accent-strong: #c2cfdc;
+  --color-premium: #a9a6e3;
+  --color-premium-strong: #c6c4f0;
+
+  --color-term-bg: #1c1d1c;
+  --color-term-border: #3a4048;
+
+  --shadow-panel: 0 12px 32px -18px rgba(0, 0, 0, 0.6);
+}
+
+/*
+ * Dark Side: near-black with a hint of violet and a neon purple accent, a
+ * second neon (cyan) for premium (owner, 2026-10-12: the crimson of
+ * 2026-10-11 was too red — "neon, like the purple sabers"). Danger is a red
+ * of its own, apart from the accent, warn stays amber, and a destructive button is drawn as an outline here (below)
+ * while an accent one is filled and glows. Glow only on the focused field,
+ * the primary button and the tab in front ([data-glow], below).
+ */
+[data-theme="dark"][data-dark="side"] {
+  --color-bg: #0d0b14;
+  --color-panel: #15111d;
+  --color-panel-2: #1d1727;
+  --color-border: #2a2236;
+  --color-border-strong: #41345a;
+
+  --color-fg: #ece8f5;
+  --color-fg-muted: #b2aac4;
+  --color-fg-faint: #9087a6;
+
+  --color-ok: #4fbf6b;
+  --color-warn: #e8a03c;
+  --color-danger: #ff4d5e;
+  --color-info: #c79bff;
+
+  --color-accent: #b45cff;
+
+  --color-selection: rgba(180, 92, 255, 0.2);
+  --color-accent-strong: #d2a2ff;
+  --color-premium: #38d4ff;
+  --color-premium-strong: #8ae6ff;
+
+  --color-term-bg: #0d0b14;
+  --color-term-border: #3d2a5c;
+
+  --shadow-panel: 0 12px 32px -18px rgba(0, 0, 0, 0.8);
+}
+[data-theme="dark"][data-dark="side"] button.bg-danger {
+  background: transparent;
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+/* Its key chip is drawn in the outline's red too, not the filled label's dark ink. */
+[data-theme="dark"][data-dark="side"] button.bg-danger [data-key-chip] {
+  background: transparent;
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+}
+
+/*
+ * Light Cold: a cold white — blue-grey ground drifting into blue, blue-grey
+ * borders and an electric blue accent (owner, 2026-10-11). No orange
+ * anywhere, as in Dark Cold: warn is an olive yellow. Its dashboard terminal
+ * is Dark Cold's.
+ */
+[data-theme="light"][data-tone="cold"] {
+  --color-bg: #edf1f7;
+  --color-panel: #f5f8fc;
+  --color-panel-2: #e5ebf4;
+  --color-border: #d3dce9;
+  --color-border-strong: #a9b8cf;
+
+  --color-fg: #121b2a;
+  --color-fg-muted: #3c4a60;
+  --color-fg-faint: #56647b;
+
+  --color-ok: #16804a;
+  --color-warn: #7a6800;
+  --color-danger: #c8233f;
+  --color-info: #0057e0;
+
+  --color-accent: #0057e0;
+
+  --color-selection: rgba(0, 87, 224, 0.2);
+  --color-accent-strong: #0045b3;
+
+  --color-term-bg: #1a1b1e;
+  --color-term-border: #33415a;
+
+  --shadow-panel: 0 8px 20px -14px rgba(20, 40, 80, 0.22);
+}
+
+/*
+ * Light Side: a pale sand, like desert robes, with a calm blue accent and a
+ * green for success, both with a soft glow on the few accent elements
+ * ([data-glow], below). Its dashboard terminal is Dark Cold's.
+ */
+[data-theme="light"][data-tone="side"] {
+  --color-bg: #f2eee5;
+  --color-panel: #f9f6ef;
+  --color-panel-2: #ebe5d9;
+  --color-border: #ddd5c5;
+  --color-border-strong: #bfb39c;
+
+  --color-fg: #1d2127;
+  --color-fg-muted: #454a52;
+  --color-fg-faint: #5e636b;
+
+  --color-ok: #137a3f;
+  --color-warn: #8a6200;
+  --color-danger: #c03535;
+  --color-info: #1763cc;
+
+  --color-accent: #1763cc;
+
+  --color-selection: rgba(23, 99, 204, 0.2);
+  --color-accent-strong: #0f4fa8;
+
+  --color-term-bg: #1a1b1e;
+  --color-term-border: #33415a;
+
+  --shadow-panel: 0 8px 20px -14px rgba(60, 50, 30, 0.22);
+}
+
+/*
+ * Sunlight: for working in bright light (owner, 2026-10-15, translated: "a
+ * screen mode for when you sit in the sun"). Glare washes out everything that
+ * is not far from the ground, so there are no faint greys here: black ink on
+ * pure white, the faintest text 9.8:1 on the darkest surface, every status
+ * colour and the accent 7:1 or more as text on bg, panel and panel-2, dark
+ * hairlines, opaque chrome, and the text one weight heavier (below).
+ * theme.test.ts asserts the 7:1 floor for every text token.
+ */
+[data-theme="light"][data-tone="sun"] {
+  --color-bg: #ffffff;
+  --color-panel: #ffffff;
+  --color-panel-2: #f0f0f0;
+  --color-border: #767676;
+  --color-border-strong: #3b3b3b;
+
+  --color-fg: #000000;
+  --color-fg-muted: #1f1f1f;
+  --color-fg-faint: #3b3b3b;
+
+  --color-ok: #005c19;
+  --color-warn: #6b3d00;
+  --color-danger: #9e0010;
+  --color-info: #0038b8;
+  --color-merged: #6c1ab0;
+
+  --color-accent: #0038b8;
+
+  --color-selection: rgba(0, 56, 184, 0.22);
+  --color-accent-strong: #002a8c;
+  --color-premium: #3d16c4;
+  --color-premium-strong: #2a0e8f;
+
+  --color-term-bg: #1a1b1e;
+  --color-term-border: #33415a;
+
+  /* A shadow is lost in glare; the borders above do the work. */
+  --shadow-panel: 0 0 0 1px #767676;
+
+  /* One weight heavier, and no thinning: macOS's greyscale antialiasing
+   * draws dark-on-light text visibly lighter. The variable faces take 500. */
+  font-weight: 500;
+  -webkit-font-smoothing: auto;
+}
+/* The app's chrome: hairlines dark enough to see in the sun, and an opaque
+ * sidebar — a translucent one lets the desktop wash through it. */
+[data-app][data-tone="sun"] {
+  --app-sidebar-bg: var(--color-panel);
+  --app-hairline: #767676;
+  --app-hairline-strong: #3b3b3b;
+  --app-row-hover: rgba(0, 0, 0, 0.08);
+  --app-row-hover-strong: rgba(0, 0, 0, 0.14);
+  --app-row-active: rgba(0, 0, 0, 0.12);
+  --app-focus: var(--color-accent);
+}
+
+/*
+ * The glow (Dark Side and Light Side, `glow` in lib/themes.ts): a soft neon
+ * on three things only — the focused field, the primary (filled accent)
+ * button and the top edge of the tab in front. Never on text: a dense
+ * dashboard where everything shines is one where nothing does.
+ */
+[data-glow] {
+  --glow-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --glow-soft: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+[data-glow][data-theme="light"] {
+  --glow-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --glow-soft: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+[data-glow] .input:focus { box-shadow: 0 0 0 1px var(--glow-soft), 0 0 12px -2px var(--glow-color); }
+[data-glow] button.bg-accent, [data-glow] a.bg-accent { box-shadow: 0 0 14px -3px var(--glow-color); }
+
+:root {
+  color-scheme: dark;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  /* 16px, the browser default the site also uses. This was 14px, which
+   * silently rendered every rem-based Tailwind class 12.5% smaller than the
+   * identical class on the marketing site. */
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme="light"] { color-scheme: light; }
+
+/* Agent marks (components/AgentMarks.tsx): each brand colour mixed 70/30 with
+ * the muted ink. The mix lowers the saturation and follows the theme, and
+ * clears 3:1 (non-text contrast) on every surface of graphite, white and
+ * paper; the pure brand colours do not on the light grounds. Declared on the
+ * root, where data-theme lives, so the muted ink is the theme's own. */
+:root {
+  --agent-claude: color-mix(in srgb, #d97757 70%, var(--color-fg-muted));
+  --agent-gemini: color-mix(in srgb, #8e75b2 70%, var(--color-fg-muted));
+  --agent-deepseek: color-mix(in srgb, #5786fe 70%, var(--color-fg-muted));
+  /* Hermes Agent: a teal of our own — no brand colour of Nous Research's is
+   * used here, as no mark of theirs is (AgentMarks.tsx). */
+  --agent-hermes: color-mix(in srgb, #2f9e86 70%, var(--color-fg-muted));
+  /* ChatGPT: OpenAI's Blossom, which OpenAI's brand guidelines allow in black
+   * or white only ("DON'T add any colors", components/OpenAIBlossom.ts), so
+   * no mix: pure white on the dark palettes, pure black on the light ones
+   * (and on the terminal slab, by its own tone, further down). */
+  --agent-chatgpt: #ffffff;
+}
+:root[data-theme="light"] { --agent-chatgpt: #000000; }
+
+/* Second Brain's kinds (lib/brain.ts KIND_COLOR): the same 70/30-style mix
+ * with the muted ink, so each follows the theme. Memories take a hue each;
+ * the entities they hang off are ink: a topic muted, a project full. */
+:root {
+  --brain-idea: color-mix(in srgb, var(--color-accent) 85%, var(--color-fg-muted));
+  --brain-decision: color-mix(in srgb, var(--color-ok) 85%, var(--color-fg-muted));
+  --brain-finding: color-mix(in srgb, #4f9fe0 75%, var(--color-fg-muted));
+  --brain-question: color-mix(in srgb, var(--color-merged) 80%, var(--color-fg-muted));
+  --brain-topic: var(--color-fg-muted);
+  --brain-person: color-mix(in srgb, #d97757 65%, var(--color-fg-muted));
+  --brain-project: var(--color-fg);
+}
+
+/* Second Brain's spend by project (screens/brain/BrainSpend.tsx, *Last 14
+ * days*): the three projects that spent the most each take a hue, every
+ * other one the muted grey. The hues are the agent marks' bases (DeepSeek's
+ * blue, Claude's terracotta, Hermes' teal), stepped for each ground and
+ * checked as a set with the dataviz validator, all pairs: lightness band,
+ * chroma floor, colour-blind and normal-vision separation, 3:1 on the panel
+ * (graphite, white and paper). The warm warn is kept out: it marks a day
+ * over the limit. */
+:root {
+  --spend-1: #5786fe;
+  --spend-2: #d5714f;
+  --spend-3: #2f9e86;
+  --spend-other: color-mix(in srgb, var(--color-fg-muted) 50%, var(--color-panel));
+}
+:root[data-theme="light"] {
+  --spend-1: #4f7fe0;
+  --spend-2: #c8633f;
+  --spend-3: #1f8a72;
+}
+
+/* Subscription colours (lib/subcolor.ts): the sidebar's stripe on a session
+ * row and the dot beside a subscription's name. Violet, pink, teal,
+ * periwinkle and chartreuse: hues kept away from the status colours —
+ * working green, done blue, the amber of waiting and the red of failure —
+ * and from each other, a step darker on the light grounds so each still
+ * reads as a 3px stripe on white and paper. */
+:root {
+  --sub-1: #b48cff;
+  --sub-2: #f27ec2;
+  --sub-3: #3fc6bd;
+  --sub-4: #8b93ff;
+  --sub-5: #b5cf4f;
+}
+:root[data-theme="light"] {
+  --sub-1: #7a4fd6;
+  --sub-2: #c2388a;
+  --sub-3: #0f8a82;
+  --sub-4: #4a52d1;
+  --sub-5: #6b8500;
+}
+
+/* Second Brain's silver wisp (components/BrainArrivals.tsx, *Memories
+ * moving*): the thread's core, its glow and its bright head. Pale silver on
+ * every dark palette; on the light ones a slate that still reads on white. */
+:root {
+  --wisp-core: #e4e9ef;
+  --wisp-glow: rgba(196, 210, 226, 0.55);
+  --wisp-hi: #ffffff;
+}
+:root[data-theme="light"] {
+  --wisp-core: #5d6672;
+  --wisp-glow: rgba(110, 122, 140, 0.6);
+  --wisp-hi: #ffffff;
+}
+
+/* Edge to edge on a phone (viewport-fit=cover in index.html): keep content
+ * clear of the notch in landscape and of the home bar. The top inset is the
+ * sticky header's own padding (Shell), so its colour runs up under the status
+ * bar instead of the page scrolling there. All zero on a desktop. */
+body {
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Paper: caprock.dev's light palette, all of it (owner, 2026-10-10: the
+ * product and its screenshots on the site must read as one thing). Surfaces,
+ * ink and accent are the site's `:root[data-theme="light"]` values: a cream
+ * ground, cards a shade lighter, warm dark-brown ink rather than grey, and the
+ * deep amber the site uses for text (5.3:1 on this ground). A filled accent
+ * control is the site's button — #eb9a3e with dark ink — because the deep
+ * amber as a fill read as mud. White stays the palette above: Settings →
+ * Light theme, and DEFAULT_TONE in lib/theme.ts. */
+[data-theme="light"][data-tone="paper"] {
+  --color-bg: #efe7d6;
+  --color-panel: #f4ecdd;
+  --color-panel-2: #ebe2d0;
+  --color-border: #dccfb6;
+  --color-border-strong: #c2b293;
+  --shadow-panel: 0 8px 20px -14px rgba(60, 45, 20, 0.28);
+
+  --color-fg: #2b251c;
+  --color-fg-muted: #4f473b;
+  --color-fg-faint: #665d4f;
+
+  --color-accent: #8a4f0c;
+
+  --color-selection: rgba(138, 79, 12, 0.2);
+  --color-accent-strong: #7d4808;
+  --color-info: #8a4f0c;
+  --color-ok: #2a8a46;
+  --color-danger: #c23d3d;
+}
+/* The site's button, on paper only: orange fill, dark ink. Unlayered on
+ * purpose — it must beat the `text-bg`/`text-panel` utility a filled control
+ * carries, which on this orange would be cream on orange. */
+[data-theme="light"][data-tone="paper"] .bg-accent {
+  background-color: #eb9a3e;
+  color: #201c16;
+}
+[data-theme="light"][data-tone="paper"] .bg-accent:hover {
+  background-color: #f2a955;
+}
+
+
+/* Every number, cost, id, and terminal string is monospace with tabular numerals. */
+.num, .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* In `@layer base`, not unlayered. Unlayered styles beat every layered one in
+ * the cascade whatever their specificity, so as a bare `*` rule this silently
+ * overrode every `border-accent/NN` utility in the app — the "+ New session"
+ * button looked amber only because of its background, and its border had been
+ * grey all along. Inside the base layer it is the default it was meant to be,
+ * and a utility takes over. (`:where()` alone does not fix this: the layer,
+ * not the specificity, is what wins.) */
+@layer base {
+  * { border-color: var(--color-border); }
+}
+/* `:where()` so this sets a default without competing with utilities.
+ * At plain `a` it has the same specificity as `.text-panel` and wins on order,
+ * being declared after them — so a colour class on an <a> was silently
+ * ignored, and the header's active tab rendered amber text on its own amber
+ * pill. Inside :where() the specificity is zero and any class takes over. */
+a:where(:not([class*="text-"])) { color: var(--color-info); }
+a { text-decoration: none; }
+/* Underline only genuine inline text links on hover — never a card that happens
+ * to be an <a> (which used to underline every label and number inside it). A
+ * card opts out with .no-underline; inline links opt in with .link. */
+a.link:hover { text-decoration: underline; }
+/* Leaves the dashboard: a link that opens a new tab, or the system browser
+ * in the app, says so with ↗ (owner, 2026-10-16, translated: "pages that open
+ * in a new window should be marked somehow"). An `<a target="_blank">` draws
+ * it by itself; a button that calls openExternal carries `data-ext`
+ * (lib/externalLinks extProps). `data-ext="none"` opts out: an icon-only link
+ * whose glyph already is the arrow. Inside base, so a utility can still hide it. */
+@layer base {
+  a[target="_blank"]:not([data-ext="none"])::after,
+  [data-ext=""]::after {
+    content: "\2197";
+    display: inline-block;
+    margin-left: 0.25em;
+    font-size: 0.85em;
+    opacity: 0.75;
+    text-decoration: none;
+  }
+}
+/* Selected text keeps its own colour on a 20% wash of the accent: each
+ * palette's `--color-selection`, written out as rgba rather than a
+ * color-mix() of the accent, so no engine has to resolve a mix inside a
+ * highlight pseudo-element (a failed one falls back to the system highlight,
+ * an opaque fill); the literal first line is for an engine that cannot parse
+ * the second. At 20% body ink stays at 8:1 or more on the selection in every
+ * palette, muted ink at 4.3:1 or more (.ai/04-ui.md § Themes); at the old 35%
+ * Dark Pastel's body ink was 5.7:1 and its muted ink 3.4:1. */
+::selection {
+  background-color: rgba(163, 182, 201, 0.2);
+  background-color: var(--color-selection);
+}
+
+/* ── Orchestration graph — the "verified" money shot ──────────────────
+ * A task dot / verify gate transitions its color smoothly, and pops once when a
+ * task passes verification (verifying → done). The green comes from --color-ok
+ * ("working / verified"), so it's theme-aware for free. */
+.graph-dot { transition: fill 450ms ease; }
+.graph-gate { transition: fill 450ms ease, stroke 450ms ease; }
+.graph-verified { animation: verifyPop 550ms cubic-bezier(0.2, 0.7, 0.2, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes verifyPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.55); }
+  100% { transform: scale(1); }
+}
+/* Ambient: an active node breathes gently so the graph feels alive even at low
+ * session counts (a lone working session should not look static/sad). */
+.graph-breathe { animation: graphBreathe 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes graphBreathe {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-dot, .graph-gate { transition: none; }
+  .graph-verified, .graph-breathe { animation: none; }
+}
+
+/* A hidden window does no work (lib/visible.ts markPageVisibility): out of
+ * sight, every animation holds still. A pulsing dot nobody sees still asked
+ * the compositor for a frame sixty times a second. Paused, not removed, so
+ * nothing jumps when the window comes back. */
+html[data-page-hidden] *, html[data-page-hidden] *::before, html[data-page-hidden] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Scrollbars in the same gray family. */
+* { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+
+/* No spinners longer than 300ms — a staleness dot instead. */
+.stale-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-warn); display: inline-block; }
+
+/* The status strip's load group (StatusStrip.tsx): a short hairline before
+ * every segment that has one drawn before it, so a segment that draws
+ * nothing never leaves a stray divider (owner, 2026-11-30: the right side
+ * read as one run of text). */
+@layer components {
+  [data-strip-seg] ~ [data-strip-seg]::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 12px;
+    margin-right: 10px;
+    background: var(--app-hairline-strong);
+  }
+  /* The service marks' segment is empty most of the time (no awake, no
+   * update, no incident): drawn, its hairline would sit beside the version's
+   * with nothing between them. */
+  [data-strip-seg]:empty { display: none; }
+}
+
+/* In `@layer components`: unlayered, its width: 100% beat every width utility
+ * beside it (`input w-28` stretched the spend cap's field across the panel). */
+@layer components {
+  .input {
+    background: var(--color-panel-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 3px;
+    padding: 4px 8px;
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    width: 100%;
+  }
+  .input:focus { outline: 1px solid var(--color-accent); border-color: var(--color-accent); }
+}
+/* A phone's fields are at least 16px. iOS zooms the page in on focusing a
+ * field whose text is smaller and leaves it zoomed, and the zoomed page then
+ * scrolls sideways until pinched back: the Repository and Project pickers on
+ * the phone home (14px), the settings fields (12px) and Cost's cap (12px) all
+ * did it (2026-10-21). Unlayered on purpose, so it beats the text-[12px]
+ * utilities on those fields; only where the phone layout or a touch screen is. */
+@media (max-width: 639.98px), (pointer: coarse) {
+  /* One :is(), so the textarea and select take the input branch's
+   * specificity (0,1,1) and beat `.input`'s 12px as well. */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), textarea, select) { font-size: 16px; }
+}
+
+/* The chat composer's field (TerminalKeys): a calm glow while it has the
+ * focus, so it is plain where typing goes (owner, 2026-10-14, translated: "a
+ * light highlight on the chat input line so I understand I'm actively
+ * focused in it"). The accent at 60% and a faint 3px ring; a little stronger
+ * once there is text in it. Border and shadow only, so its size never
+ * changes; no animation beyond a short fade, none with reduced motion.
+ *
+ * At rest it carries a hint of the accent too (owner, 2026-10-15,
+ * translated: "a light, slight highlight of the chat input field, one that
+ * doesn't draw much attention"): 4% in its fill and 22% in its edge, found
+ * at the bottom of a long chat without pulling the eye to it; the fill goes
+ * to 7% with the focus. On the terminal slab (the app's Chat view) its
+ * ground is the slab's own, lifted as the composer's box is (.app-composer),
+ * so it sits right on every terminal palette, light or dark.
+ *
+ * The resting tint is the highlight where you type, with the terminal's band
+ * (lib/terminputbox): one switch, Settings → Terminal or ⌥⌘G (owner,
+ * 2026-10-17). `data-input-hl` on <html> (lib/termprefs) is `off` — no tint
+ * at rest, the focus glow stays, since it says where the keyboard is — or
+ * `stronger`: 8% fill, 40% edge, 12% with the focus. */
+:root {
+  --composer-tint: 4%;
+  --composer-edge: 22%;
+  --composer-focus-tint: 7%;
+}
+:root[data-input-hl="stronger"] {
+  --composer-tint: 8%;
+  --composer-edge: 40%;
+  --composer-focus-tint: 12%;
+}
+:root[data-input-hl="off"] {
+  --composer-tint: 0%;
+  --composer-edge: 0%;
+  --composer-focus-tint: 0%;
+}
+.input.composer-field {
+  --composer-ground: var(--color-panel-2);
+  background: color-mix(in srgb, var(--color-accent) var(--composer-tint), var(--composer-ground));
+  border-color: color-mix(in srgb, var(--color-accent) var(--composer-edge), var(--color-border-strong));
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+:where([data-app] .app-slab) .input.composer-field {
+  --composer-ground: color-mix(in srgb, var(--color-fg) 5%, var(--color-term-bg));
+  border-color: color-mix(in srgb, var(--color-accent) var(--composer-edge), var(--app-hairline-strong));
+}
+.input.composer-field:focus,
+[data-glow] .input.composer-field:focus {
+  outline: none;
+  background: color-mix(in srgb, var(--color-accent) var(--composer-focus-tint), var(--composer-ground));
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+.input.composer-field[data-filled]:focus,
+[data-glow] .input.composer-field[data-filled]:focus {
+  border-color: color-mix(in srgb, var(--color-accent) 85%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .input.composer-field { transition: none; }
+}
+/* The phone chat's field as a messenger's pill (components/TerminalKeys,
+ * `messenger`): the text's own face, not the terminal's mono, and round
+ * ends at one line's height. */
+.input.composer-field.composer-pill {
+  font-family: var(--font-sans);
+  border-radius: 22px;
+}
+.input.composer-field.composer-chat {
+  font-family: var(--font-sans);
+}
+.compact-chat-composer .chat-composer-action {
+  height: 32px;
+  width: 32px;
+}
+.compact-chat-composer .chat-composer-action > svg {
+  height: 16px;
+  width: 16px;
+}
+/* Send arrives as the first word is typed; a sent message rises into place
+ * (components/ChatView OutgoingBubble). Short, and none under reduced motion. */
+.composer-send-in { animation: composerSendIn 140ms ease-out; }
+@keyframes composerSendIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+.chat-sent-in { animation: chatSentIn 180ms ease-out; }
+@keyframes chatSentIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .composer-send-in, .chat-sent-in { animation: none; }
+}
+
+/* Loading placeholders: a slow, low-contrast pulse. Deliberately subtle — it
+ * should read as "not ready yet", never compete with real data for attention. */
+.skeleton-pulse { animation: skeletonPulse 1.4s ease-in-out infinite; }
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse { animation: none; opacity: 0.6; }
+}
+
+/* A session's page while its read is on the way (components/SessionSkeleton):
+ * grey message bubbles, the user's one faintly in the accent, and a soft
+ * light sweeping across them. No sweep under reduced motion. */
+.chat-skeleton-bubble {
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-border);
+}
+.chat-skeleton-bubble[data-me] {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-panel-2));
+  border-color: color-mix(in srgb, var(--color-accent) 22%, var(--color-border));
+}
+.chat-skeleton-line { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
+.chat-skeleton-bubble[data-me] .chat-skeleton-line { background: color-mix(in srgb, var(--color-accent) 28%, transparent); }
+.chat-shimmer { position: relative; overflow: hidden; }
+.chat-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-fg) 7%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: chatShimmer 1.3s ease-in-out infinite;
+}
+@keyframes chatShimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-shimmer::after { animation: none; display: none; }
+}
+
+/* The release plan's step under way (components/ReleasePlan.tsx: CI
+ * running, an agent at work) and a running OS's CI dot: a slow, shallow
+ * breath, so the one moving row is found without drawing the eye. */
+.release-step-pulse { animation: releaseStepPulse 2.4s ease-in-out infinite; }
+@keyframes releaseStepPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .release-step-pulse { animation: none; }
+}
+
+/* A check job GitHub never gave a machine, as a square beside the release's
+ * words (components/ReleaseStatus.tsx CheckSquares): grey stripes in a grey
+ * frame, neither passed nor failed. */
+.check-square-norunner {
+  border: 1px solid var(--color-border-strong);
+  background-image: repeating-linear-gradient(135deg, var(--color-fg-faint) 0 1px, transparent 1px 3px);
+}
+
+/* A release just out: small squares burst once from the folded line's
+ * green pill (components/ReleasePlan.tsx ReleasedPill), then are gone. */
+.release-burst i {
+  position: absolute; width: 4px; height: 4px; border-radius: 1px; opacity: 0;
+  animation: releaseBurst 1.1s ease-out forwards;
+}
+@keyframes releaseBurst {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(1) rotate(160deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .release-burst { display: none; }
+}
+
+/* ── The app workspace (WP-04, WP-06) ─────────────────────────────────
+ * Only under <html data-app>, set by screens/AppShell.tsx, so the browser
+ * dashboard and the phone never see any of it. The chrome around the
+ * terminal is the theme's (graphite or paper); the terminal and the tab in
+ * front of it are one slab, cut from --color-term-bg. Its default palette,
+ * Match app, puts that slab on the chrome's own panel colour, so the terminal
+ * is part of the window rather than a window on top of it.
+ * Hairlines are the ink at low alpha rather than a fixed grey, so they sit
+ * right on paper, on graphite and on a translucent sidebar alike. */
+[data-app] {
+  --app-sidebar-w: 260px;
+  --tab-grid-gap: 1px;
+  --tab-tile-heading-size: 28px;
+  --app-inspector-w: 324px;
+  --app-sidebar-bg: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  --app-chrome-bg: var(--color-panel);
+  --app-hairline: color-mix(in srgb, var(--color-fg) 9%, transparent);
+  --app-hairline-strong: color-mix(in srgb, var(--color-fg) 17%, transparent);
+  --app-row-hover: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  /* A button inside a hovered row: one step past the row's own hover. */
+  --app-row-hover-strong: color-mix(in srgb, var(--color-fg) 12%, transparent);
+  --app-row-active: color-mix(in srgb, var(--color-fg) 10%, transparent);
+  --app-focus: color-mix(in srgb, var(--color-accent) 70%, transparent);
+  --app-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-app], html[data-app] body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* Inside the macOS window its own material shows through the sidebar
+ * (vibrancy); the page itself is transparent there and nowhere else. On
+ * Windows frame can also show through Duat, whose backdrop is in duat.css. */
+html[data-app][data-vibrancy], html[data-app][data-vibrancy] body { background: transparent; }
+[data-app] .app-window-controls {
+  display: flex;
+  align-self: stretch;
+  flex: none;
+  margin-inline-start: 4px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--app-hairline);
+}
+[data-app] .app-window-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  color: var(--color-fg-muted);
+}
+[data-app] .app-window-controls button:hover {
+  background: var(--app-row-hover);
+  color: var(--color-fg);
+}
+[data-app] .app-window-controls [data-window-close]:hover { background: #c42b3b; color: white; }
+[data-app] .app-window-controls button:focus-visible { outline-offset: -2px; }
+[data-app] .app-window-controls svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-app] .app-sidebar {
+  background: var(--app-sidebar-bg);
+  -webkit-backdrop-filter: saturate(1.6) blur(24px);
+  backdrop-filter: saturate(1.6) blur(24px);
+}
+[data-app] .app-row { transition: background-color 120ms var(--app-ease), color 120ms var(--app-ease); }
+[data-app] .app-row:hover { background: var(--app-row-hover); }
+/* A row that waits on you has no fill and no edge: it says so with its amber
+ * dot and word (components/ProjectRow.tsx). A fill and an edge are the tab in
+ * front's alone — with both on a waiting row too, a user could not tell which
+ * tab she was in (2026-10-15, translated: "which tab am I working in?"). */
+[data-app] .app-row[aria-current="true"] { background: var(--app-row-active); }
+/* The tab in front: the one selected row in the sidebar — an accent tint, a
+ * solid 3px accent edge and a bold title, "what am I on" at a glance (owner,
+ * 2026-10-09). The project in front has no edge any more, only its bold name. */
+[data-app] .app-row.app-row-selected,
+[data-app] .app-row.app-row-selected:hover {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+/* A row with a subscription stripe (components/SubColor.tsx, owner,
+ * 2026-12-02): the left edge is the stripe's, so the tab in front trades its
+ * accent edge for a thin accent ring — still its tint and bold title, never
+ * two colours side by side at the edge. */
+[data-app] .app-row.app-row-selected[data-sub],
+[data-app] .app-row.app-row-selected[data-sub]:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+/* The Open rows' phase chip (lib/phase.ts; owner, 2026-11-05, mockup V1):
+ * the phase's colour as the word on a 16% tint of it. Done is blue, a colour
+ * no palette's tokens carry (--color-info is the brand amber), so it has its
+ * own, one step darker on a light ground. */
+[data-app] { --phase-done: #7fa9e3; }
+[data-app][data-theme="light"] { --phase-done: #2b62b8; }
+[data-app] .app-phase { --phase: var(--color-fg-faint); color: var(--phase); background: color-mix(in srgb, var(--phase) 16%, transparent); }
+[data-app] .app-phase[data-phase="working"] { --phase: var(--color-ok); }
+[data-app] .app-phase[data-phase="needs-you"] { --phase: var(--color-warn); }
+[data-app] .app-phase[data-phase="done"] { --phase: var(--phase-done); }
+[data-app] .app-phase[data-phase="failed"] { --phase: var(--color-danger); }
+[data-app] .app-phase[data-phase="idle"] { color: var(--color-fg-muted); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
+/* The actions block on top (components/Sidebar.tsx): a band of its own, as
+ * the footer is below, so New agent, Chat and Project read apart from the
+ * list (owner, 2026-11-05). */
+[data-app] .app-sidebar-actions {
+  background: color-mix(in srgb, var(--color-fg) 2.5%, transparent);
+  border-bottom: 1px solid var(--app-hairline);
+}
+/* A waiting dot (components/TerminalTabs.tsx) wears an amber halo. Sidebar
+ * session rows have no dot since 2026-12-02: their word says the state. */
+[data-app] .app-dot-waiting { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warn) 30%, transparent); }
+/* A tab's waiting dot (components/TerminalTabs.tsx) pulses, slowly, so a
+ * tab that waits on you is found without a bar of its own; still under
+ * reduced motion. */
+[data-app] .app-tab-dot-pulse { animation: appTabDotPulse 2.8s ease-in-out infinite; }
+@keyframes appTabDotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { [data-app] .app-tab-dot-pulse { animation: none; } }
+/* The status strip's database indicator (components/DbWork.tsx): where a phase of
+ * the pack has no reading on this OS, a third of the bar moves across it
+ * instead of a made-up percentage; still under reduced motion. */
+.app-work-stripe { animation: appWorkStripe 1.4s ease-in-out infinite; }
+@keyframes appWorkStripe { from { left: -33%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .app-work-stripe { animation: none; left: 33%; } }
+[data-app] :focus-visible:not(input, textarea, select) { outline: 2px solid var(--app-focus); outline-offset: -2px; border-radius: 6px; }
+[data-app] .xterm :focus-visible { outline: none; }
+[data-app] .app-chevron { transition: transform 120ms var(--app-ease); }
+[data-app] [aria-expanded="true"] > .app-chevron { transform: rotate(90deg); }
+[data-app] .app-fade-in { animation: appFadeIn 140ms var(--app-ease); }
+@keyframes appFadeIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+/* A waiting dot rings once when it appears: noticed, then quiet. */
+[data-app] .app-ring { animation: appRing 1.1s var(--app-ease) 1; }
+@keyframes appRing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 60%, transparent); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+[data-app] .app-scroll { scrollbar-width: thin; scrollbar-color: var(--app-hairline-strong) transparent; }
+/* The sidebar footer (components/SidebarFooter.tsx): a band of its own under
+ * the list, never over it. A solid fill one step off the panel, so the
+ * translucent sidebar does not run through it, and a hairline on top: the
+ * edge between the list and the tools reads at a glance in every palette
+ * (owner, 2026-10-15, translated: "there isn't a clear enough boundary between
+ * the tools and what's above"). */
+[data-app] .app-sidebar-footer {
+  position: relative;
+  background: color-mix(in srgb, var(--color-fg) 3.5%, var(--color-panel));
+  border-top: 1px solid var(--app-hairline);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app] .app-row, [data-app] .app-chevron { transition: none; }
+  [data-app] .app-fade-in, [data-app] .app-ring { animation: none; }
+}
+/* The sidebar's primary action: the accent as a border and label on the
+ * panel, not a fill (owner, 2026-10-09). Still the one accent-framed control. */
+[data-app] .app-primary {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 85%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+[data-app] .app-primary:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); border-color: var(--color-accent); }
+[data-app] .app-primary:active { background: color-mix(in srgb, var(--color-accent) 20%, transparent); }
+/* A key hint beside a sidebar label: the label's size, muted, right-aligned
+ * by its row (owner, same day: the 10.5px hints could not be read). */
+/* Every key hint is drawn as a key, large (owner, 2026-10-11: "shortcuts
+ * bigger — people should work from the keyboard, every key shown big").
+ * .app-kbd beside a menu row and .app-kbd-key on tabs are one look now; the
+ * faint grey text the row hints were went unseen. Off macOS the label is
+ * keys()'s Ctrl spelling, so the chip only grows. */
+[data-app] .app-kbd,
+[data-app] .app-kbd-key {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-fg);
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-fg) 28%, transparent);
+  border-bottom-width: 2px;
+  background: color-mix(in srgb, var(--color-fg) 10%, transparent);
+}
+/* The key on a tab: the same key, compact, so a tab keeps room for its
+ * session's name (owner, 2026-10-13: "move this badge closer to the ×",
+ * translated). It shares one slot with the tab's ×. */
+[data-app] .app-kbd-sm {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-fg) 22%, transparent);
+  background: color-mix(in srgb, var(--color-fg) 7%, transparent);
+}
+/* Off macOS a key chip is drawn on demand (lib/appkeys keyChipMode): the
+ * keys there are Ctrl+Shift+N and Ctrl+Alt+Shift+T, and drawn always they
+ * cut the labels beside them (a Windows user's screenshot, 2026-10-19).
+ * `.app-kbd-reveal` is a row's chip: out of the flow, so its label keeps the
+ * whole row, and shown while the keyboard focus is on the row, or while Ctrl
+ * is held alone (`data-show-keys`, lib/keyreveal.ts). Never on hover: the
+ * row's own tooltip names the key there, and the chip beside it was a second
+ * tooltip saying less (a Windows tester, 2026-10-20, translated: "showing
+ * both makes no sense — one is enough, the fuller one"). It floats just
+ * above the row's right end, as the folded footer's keys do, so it covers
+ * none of the row's own words or links.
+ * `.app-kbd-held` is a tab's: only while Ctrl is held, since hovering a tab
+ * puts its × in the key's place; it sits over the tab's end. Both are on
+ * the panel, opaque; a row's is a step smaller than a resting chip. On a Mac neither
+ * class is set and every chip is as it was. */
+[data-app] .app-kbd-reveal,
+[data-app] .app-kbd-held {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 20;
+  background: var(--color-panel);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.4);
+}
+[data-app] .app-kbd-reveal { bottom: calc(100% + 2px); right: 4px; font-size: 11.5px; padding: 2px 5px; }
+[data-app] .app-kbd-held { top: 50%; right: 2px; transform: translateY(-50%); }
+[data-app] .app-kbd-held.app-kbd-held-start { left: 2px; right: auto; }
+/* A header button's chip (Inspector) hangs under the button, over the pane. */
+[data-app] .app-kbd-reveal.app-kbd-below { bottom: auto; top: calc(100% + 4px); right: 0; }
+[data-app] .app-primary .app-kbd.app-kbd-reveal { background: var(--color-panel); }
+[data-app] :focus-visible > .app-kbd-reveal,
+[data-app] :has(> :focus-visible) > .app-kbd-reveal,
+[data-app][data-show-keys] .app-kbd-reveal,
+[data-app][data-show-keys] .app-kbd-held { visibility: visible; }
+/* A tab's project name when even a whole tab cannot hold it
+ * (components/TerminalTabs.tsx TabProject): cut with an ellipsis at rest; under
+ * the pointer the cut part slides into view inside the same box and back, so
+ * the tab never changes size (owner, 2026-10-14, translated: "at least scroll
+ * inside on hover"). The text turns inline-block only then, because a
+ * transform needs a box and an ellipsis hides a whole inline-block. */
+/* Its colour: the hue is the project's (lib/tabcolors.ts, ten of them, none
+ * repeated on the strip), the lightness and chroma the ground's, the same for
+ * all ten so none shouts. Checked on every palette's tab, at rest and behind:
+ * the dark pair clears 5.9:1, the light pair 4.6:1 (Paper is the tightest),
+ * and all ten stay inside sRGB at each (teal sets the chroma ceiling). The
+ * tab in front is the terminal slab, which takes its own pair below. */
+:root {
+  --tab-project-l: 0.74;
+  --tab-project-c: 0.125;
+}
+[data-theme="light"] {
+  --tab-project-l: 0.48;
+  --tab-project-c: 0.084;
+}
+[data-tab-project] { color: oklch(var(--tab-project-l) var(--tab-project-c) var(--tab-project-h, 80)); }
+@keyframes tab-project-scroll {
+  0%, 12% { transform: translateX(0); }
+  88%, 100% { transform: translateX(calc(-1 * var(--tab-project-shift, 0px))); }
+}
+[data-app] [role="tab"]:hover [data-tab-project][data-overflow] { text-overflow: clip; }
+[data-app] [role="tab"]:hover [data-tab-project][data-overflow] > span {
+  display: inline-block;
+  animation: tab-project-scroll var(--tab-project-time, 2s) linear 0.3s infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app] [role="tab"]:hover [data-tab-project][data-overflow] { text-overflow: ellipsis; }
+  [data-app] [role="tab"]:hover [data-tab-project][data-overflow] > span { display: inline; animation: none; }
+}
+[data-app] .app-primary .app-kbd {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+/* The agent cockpit (components/Cockpit.tsx): the inspector beside an agent.
+ * State is carried by data-state on the avatar, its dot and the "now" card,
+ * so one attribute moves the colour, the halo and the motion together. Motion
+ * only while the agent works or waits; an idle or ended agent is still. */
+/* The cockpit's hero (components/Cockpit.tsx Hero), at the top of the Agent
+ * panel: the agent's mark, its name and its state on one row; the headline
+ * figure beside the subagent chart; the configuration as small chips. The
+ * owner, 2026-10-29 (translated): "we lose half of this panel visually … it
+ * needs a super-efficient informer". Nothing in it is cut: rows wrap. The
+ * headline steps down in a narrow inspector, and a long figure (8
+ * characters or more, $1,197.22) one step further. */
+.cockpit-hero-num { font-size: 22px; }
+.cockpit-hero-num[data-long] { font-size: 18px; }
+/* The headline's name: its short word only beside a comparison in a narrow
+ * hero (*▼ 9 pts cache ▾*). */
+.cockpit-hero [data-label-short] { display: none; }
+.cockpit-hero [data-usual-on] [data-label-long] { display: none; }
+.cockpit-hero [data-usual-on] [data-label-short] { display: inline; }
+@container (min-width: 340px) {
+  .cockpit-hero-num { font-size: 26px; }
+  .cockpit-hero-num[data-long] { font-size: 21px; }
+  .cockpit-hero [data-usual-on] [data-label-long] { display: inline; }
+  .cockpit-hero [data-usual-on] [data-label-short] { display: none; }
+}
+/* The hero's subagents (SubagentFaces.tsx): the brand faces in three looks.
+ * The matrix's and the strip's working faces breathe, the finished fade to
+ * grey, one waiting on you has an accent ring; the bars and the strip's
+ * sparkline are the hour per minute. */
+[data-hero-matrix], [data-hero-strip], [data-hero-chipline] { --character-outline: transparent; }
+.cockpit-subface-breathe { display: block; transform-origin: 50% 85%; animation: cockpit-subface-breathe 3.2s ease-in-out infinite; }
+.cockpit-subface-done { display: block; opacity: .4; filter: grayscale(.7); }
+.cockpit-matrix-face[data-state="waiting"] { box-shadow: 0 0 0 1.5px var(--color-accent); }
+@keyframes cockpit-subface-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .cockpit-subface-breathe { animation: none; } }
+.cockpit-subbars .base, .cockpit-subspark .base { stroke: var(--app-hairline); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cockpit-subbars rect { fill: var(--color-ok); }
+.cockpit-subbars rect[data-old] { opacity: .5; }
+.cockpit-subspark polyline { fill: none; stroke: var(--color-ok); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* A face as a chip (Faces as chips): grey once its subagent finished. */
+[data-app] .cockpit-subchip[data-state="done"] .cockpit-subchip-face { filter: grayscale(1); opacity: .5; }
+/* The agent's mark, the face picker's button: a small tile tinted by state. */
+[data-app] .cockpit-avatar {
+  --cockpit-tint: var(--color-fg-faint);
+  background:
+    radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--cockpit-tint) 26%, transparent), transparent 70%),
+    color-mix(in srgb, var(--color-fg) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cockpit-tint) 30%, var(--app-hairline));
+  transition: box-shadow 300ms var(--app-ease), background 300ms var(--app-ease);
+}
+/* The matrix's portrait (Cockpit Hero): the session's face large, the
+ * agent's mark as a badge on the tile's corner, cut out of the panel. */
+[data-app] .cockpit-portrait-badge {
+  background: var(--color-panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cockpit-tint) 30%, var(--app-hairline));
+}
+/* A pale hat (the cream hard hat, the pompom) keeps an edge on a light ground. */
+[data-theme="light"] .cockpit-avatar, [data-theme="light"] [data-face-picker] { --character-outline: var(--color-border-strong); }
+/* "try a duck?" (SessionFace DuckHint): a speech line out of the portrait,
+ * its tail pointing back at it. Calm: panel ground, muted text, a fade. */
+.duck-hint { animation: duckHintIn 260ms var(--app-ease, ease-out) both; }
+.duck-hint::before {
+  content: ""; position: absolute; left: -4.5px; bottom: 6px; width: 8px; height: 8px;
+  background: var(--color-panel); border-left: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
+  transform: rotate(45deg);
+}
+@keyframes duckHintIn { from { opacity: 0; transform: translateX(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .duck-hint { animation: none; } }
+[data-app] .cockpit-avatar[data-state="working"] { --cockpit-tint: var(--color-ok); }
+[data-app] .cockpit-avatar[data-state="waiting"] { --cockpit-tint: var(--color-accent); }
+[data-app] .cockpit-avatar[data-state="waiting"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  animation: cockpitHalo 2.2s var(--app-ease) infinite;
+}
+[data-app] .cockpit-avatar[data-state="looping"] { --cockpit-tint: var(--color-danger); }
+[data-app] .cockpit-avatar[data-state="idle"] { --cockpit-tint: var(--color-accent); }
+/* Every infinite animation here moves only transform and opacity, which the
+ * compositor runs off the main thread. They used to animate box-shadow and
+ * background-position, which restyle and repaint on the main thread every
+ * frame: the Today strip's one working dot cost 7% of it, in the frames a
+ * keystroke's echo is drawn in (bench, 2026-10-09). */
+@keyframes cockpitHalo {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.17); opacity: 0; }
+}
+[data-app] .cockpit-dot { background: var(--color-fg-faint); }
+[data-app] .cockpit-dot[data-state="working"], [data-app] .cockpit-dot[data-state="waiting"] { position: relative; }
+[data-app] .cockpit-dot[data-state="working"] { background: var(--color-ok); }
+[data-app] .cockpit-dot[data-state="waiting"] { background: var(--color-accent); }
+[data-app] .cockpit-dot[data-state="working"]::after, [data-app] .cockpit-dot[data-state="waiting"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: inherit; opacity: 0; animation: cockpitPulseDot 1.6s var(--app-ease) infinite;
+}
+[data-app] .cockpit-dot[data-state="looping"] { background: var(--color-danger); }
+[data-app] .cockpit-dot[data-state="ended"] { background: transparent; box-shadow: inset 0 0 0 1px var(--color-fg-faint); }
+/* A ring 6px wide growing out of the dot and fading: the dot's own disc,
+ * scaled — 3 times for the Today strip's 6px dot, 2.7 for the cockpit's 7px. */
+@keyframes cockpitPulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(3); opacity: 0; }
+}
+@keyframes cockpitPulseDot {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.7); opacity: 0; }
+}
+[data-app] .cockpit-track { background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
+/* CI rows (the Pipeline page, the cockpit): a job or step that is running turns a small amber
+   ring (a state, not a load: it stops when the job does; still under
+   reduced motion); a failed step is tinted, and its error line in the log
+   tail is marked. */
+.ci-spin { border: 1.5px solid color-mix(in srgb, var(--color-warn) 30%, transparent); border-top-color: var(--color-warn); animation: ciSpin 900ms linear infinite; }
+@keyframes ciSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ci-spin { animation: none; border-color: var(--color-warn); } }
+.pipe-node { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 9999px; }
+.pipe-node[data-tone="pass"] { background: var(--color-ok); }
+.pipe-node[data-tone="fail"] { background: var(--color-danger); }
+.pipe-node[data-tone="queued"] { border: 1.5px solid var(--color-fg-faint); }
+.pipe-node[data-tone="norunner"] { border: 1.5px dashed var(--color-norunner); }
+.pipe-node[data-tone="skipped"] { border: 1.5px solid var(--color-fg-faint); background: linear-gradient(135deg, transparent 43%, var(--color-fg-faint) 43%, var(--color-fg-faint) 57%, transparent 57%); }
+/* A pull request's state: open green, merged violet, closed
+   grey, a draft a hollow ring. */
+.pr-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 9999px; }
+.pr-dot[data-state="open"] { background: var(--color-ok); }
+.pr-dot[data-state="merged"] { background: var(--color-merged); }
+.pr-dot[data-state="closed"] { background: var(--color-fg-faint); }
+.pr-dot[data-state="draft"] { border: 1.5px solid var(--color-fg-faint); }
+/* The cockpit draws the circles small: a filled circle per
+   check, coloured by its state, a running one pulsing (owner, 2026-10-13). */
+.pipe-node[data-size="sm"] { width: 8px; height: 8px; }
+.pipe-node[data-tone="running"] { background: var(--color-warn); animation: pipePulse 1200ms ease-in-out infinite; }
+@keyframes pipePulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pipe-node[data-tone="running"] { animation: none; } }
+/* The folded CI line's bar: a segment per check (CheckSummary CheckBarMark);
+   queued is the track, not started. */
+.check-bar-seg { display: block; min-width: 0; background: var(--color-border-strong); }
+.check-bar-seg[data-tone="pass"] { background: var(--color-ok); }
+.check-bar-seg[data-tone="fail"] { background: var(--color-danger); }
+.check-bar-seg[data-tone="norunner"] { background: var(--color-norunner); }
+.check-bar-seg[data-tone="running"] { background: var(--color-warn); }
+.pipe-link { display: inline-block; width: 4px; height: 1px; flex: none; background: var(--color-fg-faint); opacity: 0.6; }
+.ci-failed-step { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+.ci-failed-step:hover { background: color-mix(in srgb, var(--color-danger) 17%, transparent); }
+.ci-log { background: color-mix(in srgb, var(--color-fg) 4%, transparent); }
+.ci-error-line { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 14%, transparent); }
+[data-app] .cockpit-fill { transition: width 600ms var(--app-ease); }
+[data-app] .cockpit-fill[data-tone="ok"] { background: linear-gradient(90deg, color-mix(in srgb, var(--color-ok) 55%, transparent), var(--color-ok)); }
+[data-app] .cockpit-fill[data-tone="accent"] { background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 55%, transparent), var(--color-accent)); }
+[data-app] .cockpit-fill[data-tone="warn"] { background: linear-gradient(90deg, color-mix(in srgb, var(--color-warn) 55%, transparent), var(--color-warn)); }
+[data-app] .cockpit-fill[data-tone="danger"] { background: linear-gradient(90deg, color-mix(in srgb, var(--color-danger) 55%, transparent), var(--color-danger)); }
+/* The Context meter (CompactContext ContextBar). The empty track is tinted
+ * faintly where the fill turns warn (60%) and danger (85%), so where the
+ * colour changes shows before the fill gets there; the quarter marks are
+ * one ink over fill and track alike, not a cut in the fill that read as a
+ * step of its gradient. */
+[data-app] .cockpit-track.cockpit-ctx-track {
+  background-color: color-mix(in srgb, var(--color-fg) 8%, transparent);
+  background-image: linear-gradient(90deg, transparent 60%,
+    color-mix(in srgb, var(--color-warn) 16%, transparent) 60% 85%,
+    color-mix(in srgb, var(--color-danger) 20%, transparent) 85%);
+}
+[data-app] .cockpit-quarter { background: color-mix(in srgb, var(--color-fg) 24%, transparent); }
+/* While a compaction runs: stripes moving over the fill, one period a step,
+ * still under reduced motion. Nothing measures progress: they say "busy". */
+[data-app] .cockpit-stripes {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.38) 0 3px, transparent 3px 6px);
+  animation: cockpitStripes 700ms linear infinite;
+}
+@keyframes cockpitStripes { from { background-position: 0 0; } to { background-position: 8.485px 0; } }
+/* After a compaction: the fill before it, faint, shrinking once to the new one. */
+[data-app] .cockpit-ghost {
+  width: var(--ghost-to);
+  background: color-mix(in srgb, var(--color-fg) 22%, transparent);
+  animation: cockpitGhost 2400ms var(--app-ease) 1 both;
+}
+/* Held at the old size long enough to be seen, then shrunk onto the fill. */
+@keyframes cockpitGhost {
+  0%, 30% { width: var(--ghost-from); opacity: 1; }
+  92% { width: var(--ghost-to); opacity: 0.6; }
+  100% { width: var(--ghost-to); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-app] .cockpit-stripes { animation: none; }
+  [data-app] .cockpit-ghost { display: none; }
+}
+[data-app] .cockpit-now { border-color: var(--app-hairline); background: color-mix(in srgb, var(--color-fg) 3%, transparent); }
+[data-app] .cockpit-now[data-state="working"] {
+  border-color: color-mix(in srgb, var(--color-ok) 30%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-ok) 9%, transparent), transparent 80%);
+  color: var(--color-ok);
+}
+[data-app] .cockpit-now[data-state="waiting"] {
+  border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 80%);
+  color: var(--color-accent);
+}
+[data-app] .cockpit-now[data-state="looping"] { border-color: color-mix(in srgb, var(--color-danger) 38%, transparent); color: var(--color-danger); }
+[data-app] .cockpit-now[data-state="idle"], [data-app] .cockpit-now[data-state="ended"] { color: var(--color-fg-muted); }
+[data-app] .cockpit-now[data-running="true"] { position: relative; overflow: hidden; }
+[data-app] .cockpit-now[data-running="true"]::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--color-ok), transparent);
+  animation: cockpitScan 1.8s linear infinite;
+}
+/* The bar's left edge from -24% to 84% of the card, as the background-position sweep it replaces. */
+@keyframes cockpitScan { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
+/* A folded cockpit section (Cockpit.tsx Foldable): its label row alone. */
+[data-fold][data-folded] > * > :not([data-section-head]) { display: none; }
+[data-app] .cockpit-row + .cockpit-row { border-top: 1px solid color-mix(in srgb, var(--color-fg) 5%, transparent); }
+[data-app] .cockpit-row[data-live="true"] { animation: appFadeIn 220ms var(--app-ease); }
+@keyframes cockpitBreath { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+[data-app] .cockpit-spark-new { animation: cockpitBreath 2s ease-in-out 1; }
+/* The header's subagent strip: a tint per type, pulsing while it works. The
+ * ring in the panel's colour separates overlapping chips. */
+[data-app] .cockpit-subchip {
+  --chip: var(--color-ok);
+  color: var(--chip);
+  background: color-mix(in srgb, var(--chip) 16%, var(--app-chrome-bg));
+  box-shadow: 0 0 0 1.5px var(--app-chrome-bg), inset 0 0 0 1px color-mix(in srgb, var(--chip) 38%, transparent);
+}
+[data-app] .cockpit-subchip[data-tone="1"] { --chip: var(--color-premium); }
+[data-app] .cockpit-subchip[data-tone="2"] { --chip: var(--color-accent); }
+[data-app] .cockpit-subchip[data-tone="3"] { --chip: var(--color-fg-muted); }
+[data-app] .cockpit-subchip[data-state="working"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: 0 0 0 1.5px var(--chip); opacity: 0;
+  animation: cockpitChip 1.8s var(--app-ease) infinite;
+}
+[data-app] .cockpit-subchip[data-state="waiting"] {
+  --chip: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 30%, var(--app-chrome-bg));
+}
+[data-app] .cockpit-subchip[data-state="done"], [data-app] .cockpit-subchip[data-state="more"] {
+  --chip: var(--color-fg-faint);
+  background: var(--app-chrome-bg);
+}
+[data-app] .cockpit-subchip[data-state="more"] { color: var(--color-fg-muted); }
+@keyframes cockpitChip { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-app] .cockpit-subchip::after { animation: none !important; }
+  [data-app] .cockpit-avatar::after, [data-app] .cockpit-avatar .cockpit-character, [data-app] .cockpit-dot::after,
+  [data-app] .cockpit-now::after, [data-app] .cockpit-row, [data-app] .cockpit-spark-new { animation: none !important; }
+  [data-app] .cockpit-fill { transition: none; }
+}
+/* The terminal slab: the terminal palette's ground, so anything drawn on it
+ * (the tab in front, the terminal's own chips) reads on it. Under Match app
+ * (`data-term-match`, lib/termprefs.ts) the terminal is the app palette's own
+ * on its own panel, so the slab keeps that palette's ink — Dark Side's tab
+ * is Dark Side's. A named palette takes Dark Warm's ink, or Light's below. */
+[data-app] .app-slab {
+  /* The terminal palette's ground (Settings → Terminal, lib/termprefs.ts). */
+  --color-term-bg: var(--app-term-bg, var(--color-panel));
+  --color-term-border: var(--app-term-border, var(--color-border-strong));
+  background: var(--color-term-bg);
+  color: var(--color-fg);
+}
+[data-app]:not([data-term-match]) .app-slab {
+  --color-fg: #e8e6e2;
+  --color-fg-muted: #a9a59e;
+  --color-fg-faint: #8f8b84;
+  --agent-chatgpt: #ffffff;
+  --color-panel: #211f1d;
+  --app-hairline: rgba(232, 230, 226, 0.09);
+  --app-hairline-strong: rgba(232, 230, 226, 0.17);
+  --app-row-hover: rgba(232, 230, 226, 0.06);
+  --tab-project-l: 0.74;
+  --tab-project-c: 0.125;
+}
+/* The tab strip's hairline is painted under the tabs rather than as a border,
+ * so the tab in front, opaque, covers it and opens into what it shows. Its
+ * own hairline frames it: since the terminal took the strip's colour (Match
+ * app), a fill alone no longer tells the tab in front from the rest. */
+[data-app] .app-strip { background-image: linear-gradient(to top, var(--app-hairline) 1px, transparent 1px); }
+/* Tabs that can be told apart at a glance (owner, 2026-10-09: "tabs are
+ * barely noticeable", translated): the tab in front carries a 3px accent top
+ * edge over its hairline frame, the panel's fill and a bold label; the others
+ * are filled surfaces of their own with a hairline frame, so each reads as a
+ * tab and the gaps between them as separators, in both themes. The edge is
+ * the front tab's alone (2026-10-15, translated: "I don't understand where I
+ * am"): a tab waiting on you says so with an amber dot, never a bar. Its
+ * sides are drawn in the accent too, not a hairline (owner, 2026-10-28,
+ * translated: "make it more visible, e.g. with a border"), so the tab in
+ * front is framed in every palette, the light ones included. */
+[data-app] .app-tab-front {
+  --app-tab-front-side: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  box-shadow: inset 0 3px 0 var(--color-accent), inset 1px 0 0 var(--app-tab-front-side), inset -1px 0 0 var(--app-tab-front-side);
+}
+/* The Dashboard tab in front: its whole frame in the full accent, a step
+ * heavier, because it is the tab people go back to and look for. */
+[data-app] .app-tab-dash.app-tab-front { --app-tab-front-side: var(--color-accent); box-shadow: inset 0 3px 0 var(--color-accent), inset 1.5px 0 0 var(--app-tab-front-side), inset -1.5px 0 0 var(--app-tab-front-side); }
+/* The glowing palettes: the tab in front's edge throws a little light down
+ * into the tab, and the sidebar's primary action glows (see [data-glow]). */
+[data-app][data-glow] .app-tab-front { box-shadow: inset 0 3px 0 var(--color-accent), inset 0 6px 8px -6px var(--glow-color), inset 1px 0 0 var(--app-tab-front-side), inset -1px 0 0 var(--app-tab-front-side); }
+[data-app][data-glow] .app-primary { box-shadow: 0 0 12px -3px var(--glow-color); }
+[data-app] .app-tab-back {
+  background: color-mix(in srgb, var(--color-fg) 5%, transparent);
+  box-shadow: inset 0 1px 0 var(--app-hairline), inset 1px 0 0 var(--app-hairline), inset -1px 0 0 var(--app-hairline);
+}
+[data-app] .app-tab-back:hover { background: color-mix(in srgb, var(--color-fg) 9%, transparent); }
+[data-app] [data-tab-index][data-tab-group-drop] {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+[data-app] [data-tab-index][data-tab-group-target] {
+  background-color: color-mix(in srgb, var(--color-accent) 14%, var(--app-chrome-bg));
+}
+[data-app] [data-tab-tile-active]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+[data-app] [data-tab-tile-heading][aria-pressed="true"] {
+  background-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-panel));
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+[data-app] [data-tab-thumbnail] { display: none; }
+[data-app] [data-tab-compact]:not(:is([data-tab-reveal], :focus-visible, :has(:focus-visible))) {
+  flex: 0 0 var(--tab-compact-width, 24px);
+  min-width: var(--tab-compact-width, 24px);
+  max-width: var(--tab-compact-width, 24px);
+  justify-content: center;
+  padding-inline: 0;
+  border-radius: var(--tab-compact-radius, 6px 6px 0 0);
+}
+[data-app] [data-tab-compact]:not(:is([data-tab-reveal], :focus-visible, :has(:focus-visible))) > :not([data-tab-thumbnail]) {
+  display: none;
+}
+[data-app] [data-tab-compact]:not(:is([data-tab-reveal], :focus-visible, :has(:focus-visible))) > [data-tab-thumbnail] {
+  display: block;
+}
+/* The pinned Dashboard tab is not a session (owner, 2026-10-09: "highlight
+ * the Dashboard entry", translated): an amber grid icon, an amber-tinted fill
+ * of its own, and a divider after it that sets it apart from the sessions.
+ * Behind, its outline is three quarters of the accent, so it stays findable in a strip of
+ * session tabs (owner, 2026-10-28); the Pipeline and Mail tabs beside it are
+ * quiet (.app-tab-sys) so they no longer look like a second and third one. */
+[data-app] .app-tab-dash:not(.app-tab-front) {
+  --app-tab-dash-line: color-mix(in srgb, var(--color-accent) 75%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  box-shadow: inset 0 1px 0 var(--app-tab-dash-line), inset 1px 0 0 var(--app-tab-dash-line), inset -1px 0 0 var(--app-tab-dash-line);
+}
+[data-app] .app-tab-dash:not(.app-tab-front):hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+/* The Pipeline and Mail tabs: pinned like the Dashboard tab, drawn like a
+ * session tab behind (a faint fill, a hairline), their glyph muted until in front. */
+[data-app] .app-tab-sys:not(.app-tab-front) {
+  background: color-mix(in srgb, var(--color-fg) 5%, transparent);
+  box-shadow: inset 0 1px 0 var(--app-hairline), inset 1px 0 0 var(--app-hairline), inset -1px 0 0 var(--app-hairline);
+}
+[data-app] .app-tab-sys:not(.app-tab-front):hover { background: color-mix(in srgb, var(--color-fg) 9%, transparent); }
+[data-app] .app-tab-dash, [data-app] .app-tab-sys { margin-right: 9px; }
+[data-app] .app-tab-dash::after, [data-app] .app-tab-sys::after {
+  content: ""; position: absolute; right: -6px; top: 7px; bottom: 7px; width: 1px;
+  background: var(--app-hairline-strong); pointer-events: none;
+}
+/* A browser tab, a web page inside Caprock (ADR-075): outlined with a dashed
+ * hairline and never filled while behind, after a divider that keeps the
+ * pages apart from the agents, so it never reads as one of them. */
+[data-app] .app-tab-page:not(.app-tab-front) {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--app-hairline-strong);
+  border-bottom: 0;
+}
+[data-app] .app-tab-page:not(.app-tab-front):hover { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+[data-app] .app-tab-page-first { margin-left: 9px; }
+[data-app] .app-tab-page-first::before {
+  content: ""; position: absolute; left: -6px; top: 7px; bottom: 7px; width: 1px;
+  background: var(--app-hairline-strong); pointer-events: none;
+}
+/* A named light terminal palette (Book, Light Cold, Light Side): the slab takes the Light palette's ink. */
+[data-app][data-term-tone="light"]:not([data-term-match]) .app-slab {
+  --color-fg: #24211c;
+  --color-fg-muted: #5f5a51;
+  --color-fg-faint: #6c675e;
+  --agent-chatgpt: #000000;
+  --color-panel: #f4ecdd;
+  --app-hairline: rgba(36, 33, 28, 0.1);
+  --app-hairline-strong: rgba(36, 33, 28, 0.18);
+  --app-row-hover: rgba(36, 33, 28, 0.06);
+  --tab-project-l: 0.48;
+  --tab-project-c: 0.084;
+}
+
+/* The composer under an agent's terminal (components/Composer.tsx): a box
+ * lifted a step off the slab, in the slab's own ink so it reads on a dark or
+ * a light terminal palette, and an accent ring when it has the keyboard —
+ * where you type has to be found at a glance (owner, 2026-10-13). An open
+ * prompt in the terminal tints its edge amber. */
+[data-app] .app-composer {
+  background: color-mix(in srgb, var(--color-fg) 5%, var(--color-term-bg, var(--color-panel)));
+  box-shadow: inset 0 0 0 1px var(--app-hairline-strong);
+  transition: box-shadow 120ms var(--app-ease);
+}
+[data-app] .app-composer:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 26%, transparent); }
+[data-app] .app-composer[data-asking] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 55%, transparent); }
+[data-app] .app-composer:focus-within {
+  background: color-mix(in srgb, var(--color-fg) 7%, var(--color-term-bg, var(--color-panel)));
+  box-shadow: inset 0 0 0 1px var(--color-accent), 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { [data-app] .app-composer { transition: none; } }
+
+/* Every terminal (xterm.js): one rasterisation for every glyph, no ligatures.
+ *
+ * The WebGL renderer draws each glyph once onto a scratch canvas and keeps it.
+ * Some glyphs are drawn while that canvas is outside the document (xterm warms
+ * ASCII up in idle time before it attaches it), the rest once it sits inside
+ * the terminal and inherits :root's `antialiased`. WebKit — the macOS app, and
+ * Safari — rasterises the two differently, so digits, capitals and punctuation
+ * came out heavier and brighter than the letters beside them, at random, for
+ * the life of the terminal (2026-10-06). `auto` here is what a detached canvas
+ * gets anyway, so both draw alike.
+ *
+ * JetBrains Mono's `calt` turns `=>`, `!==` and `<=` into arrows and symbols.
+ * The DOM renderer, which draws until WebGL is swapped in, used them; the
+ * scratch canvas inherits font-feature-settings from here. A terminal shows
+ * the characters that were written, as JetBrains' own terminal does.
+ */
+.xterm {
+  -webkit-font-smoothing: auto;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* Find in a file tab (components/FileView.tsx): every match, and the one in
+ * focus, marked with the CSS Custom Highlight API — no extra elements. */
+::highlight(file-find) { background-color: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+::highlight(file-find-current) { background-color: color-mix(in srgb, var(--color-accent) 75%, transparent); color: var(--color-bg); }
+
+/* Settings: explanations on demand (owner, 2026-10-11). With the page's
+ * switch off, a section's prose — the muted and faint paragraphs and every
+ * [data-help] — is hidden unless that section's ? is pressed. A line that is
+ * a status rather than an explanation carries data-keep. */
+[data-settings-explain="off"] [data-settings-section]:not([data-explain="on"]) :is(p.text-fg-muted, p.text-fg-faint, [data-help]):not([data-keep]) {
+  display: none;
+}
+
+/* Settings, readable (owner, 2026-11-06, translated: "review the whole
+ * Settings menu and all its elements so they are all large and clear, the way
+ * it was done for the phone"). The page stays one long sheet; what changes is
+ * the size of everything on it, brought to the phone's own Settings
+ * (native/Settings.tsx: 15.5px rows, a 46px row, a switch, a 16px field).
+ *
+ * Section, Toggle, Choice and Details (SettingsParts) carry their own new
+ * sizes. The thirty-odd sections built from them also hand-set their own
+ * small type — 11 to 13.5px, a 28px button, a 12px mono field — and many of
+ * those pieces (the plan picker, the theme cards, the faces, the resource
+ * meter) are drawn on other screens too, where they must stay as they are.
+ * So the page carries `data-settings-page` and this one block lifts its type
+ * a step and its controls to a hand's size, there and nowhere else.
+ * Unlayered, so it beats the text-[…] utilities, as the phone's 16px fields
+ * rule above does. From `sm` only: under it the phone layout keeps what it
+ * had, its fields already 16px. */
+@media (min-width: 640px) {
+  /* One step up the type scale: the smallest print becomes a readable hint,
+   * a hint a body line, a body line a label. */
+  [data-settings-page] :is(.text-\[10px\], .text-\[10\.5px\], .text-\[11px\]) { font-size: 12.5px; }
+  [data-settings-page] :is(.text-\[11\.5px\], .text-\[12px\]) { font-size: 13.5px; }
+  [data-settings-page] .text-\[12\.5px\] { font-size: 14px; }
+  [data-settings-page] :is(.text-\[13px\], .text-\[13\.5px\]) { font-size: 14.5px; }
+  [data-settings-page] .text-\[14px\] { font-size: 15px; }
+  [data-settings-page] .text-\[14\.5px\] { font-size: 15.5px; }
+  /* An explanation in faint ink reads as muted: on a page of reading, the
+   * faintest grey was the one most of the words were in. */
+  [data-settings-page] [data-settings-section] p.text-fg-faint { color: var(--color-fg-muted); }
+
+  /* Fields: 14px, a 36px row, room around the text. */
+  [data-settings-page] [data-settings-section] :is(.input, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select, textarea) {
+    font-size: 14px;
+    min-height: 36px;
+  }
+  [data-settings-page] [data-settings-section] .input { padding: 7px 10px; }
+  [data-settings-page] [data-settings-section] :is(input, select).h-\[26px\],
+  [data-settings-page] [data-settings-section] :is(input, select).h-\[30px\] { height: 36px; }
+
+  /* Buttons: a framed or filled one is at least 34px tall (28px before) with
+   * room either side; a round icon button keeps its circle. */
+  [data-settings-page] [data-settings-section] button:is(.border, .bg-accent, .bg-panel-2):not(.rounded-full, [role="radio"], [role="tab"]) {
+    min-height: 34px;
+  }
+  [data-settings-page] [data-settings-section] button:is(.h-\[28px\], .h-\[30px\]) { height: 34px; padding-inline: 14px; }
+  [data-settings-page] [data-settings-section] button:is(.h-\[22px\], .h-\[26px\]).w-\[22px\],
+  [data-settings-page] [data-settings-section] button.h-\[26px\].w-\[26px\] { height: 30px; width: 30px; }
+  [data-settings-page] [data-settings-section] :is(button, label).rounded-full.h-6.w-6 { height: 28px; width: 28px; }
+
+  /* Every on/off is the phone's switch: a pill with a white knob, green when
+   * on. Still an <input type="checkbox">, so a label click, the space bar,
+   * screen readers and the tests all treat it as before. */
+  [data-settings-page] :is([data-settings-section] input[type="checkbox"], input[data-settings-switch]) {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    background-color: var(--color-border-strong);
+    background-image: radial-gradient(circle, #fff 0 9px, transparent 9.5px);
+    background-size: 24px 24px;
+    background-repeat: no-repeat;
+    background-position: left center;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 8%, transparent);
+    transition: background-color 150ms ease, background-position 150ms ease;
+  }
+  [data-settings-page] :is([data-settings-section] input[type="checkbox"], input[data-settings-switch]):checked {
+    background-color: var(--color-ok);
+    background-position: right center;
+  }
+  [data-settings-page] :is([data-settings-section] input[type="checkbox"], input[data-settings-switch]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  [data-settings-page] :is([data-settings-section] input[type="checkbox"], input[data-settings-switch]):disabled { opacity: 0.4; cursor: default; }
+  [data-settings-page] [data-settings-section] input[type="radio"] { width: 18px; height: 18px; flex-shrink: 0; }
+}
+
+/* Settings search (components/SettingsSearch.tsx): the words a query finds,
+ * marked through the CSS Custom Highlight API so the page's text is never
+ * rewritten, and the control a jump lands on, lit for a moment. */
+/* While a query is typed, whatever on the page is not a section and holds no
+ * section it finds steps aside too. */
+[data-settings-filtering] > :not([data-settings-section]):not([data-settings-keep]):not(:has([data-settings-section]:not([hidden]))) {
+  display: none;
+}
+::highlight(settings-search) {
+  background-color: rgba(214, 160, 60, 0.35);
+  color: inherit;
+}
+[data-settings-flash] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+  animation: settings-flash 1.6s ease-out forwards;
+}
+@keyframes settings-flash {
+  0%, 60% { outline-color: var(--color-accent); }
+  100% { outline-color: transparent; }
+}
+
+/* The update card gives way to the version panel, which offers the same
+ * update in the same corner (components/VersionPanel.tsx), and so does the
+ * "Updated to X · What's new" line, which the panel repeats (owner,
+ * 2026-11-12: the two drawn over each other). */
+html[data-version-open] [data-update-toast],
+html[data-version-open] [data-auto-updated] { display: none; }
+
+/* Jarvis (screens/Jarvis.tsx, .ai/04-ui.md § Jarvis): simple motion that
+ * shows processing (owner, 2026-11-15). A needs-you row that arrives slides
+ * in once; one that resolves collapses away; a plan segment fills when its
+ * step completes; the "now" line fades in when it changes; a working dot
+ * breathes. In `@layer components`, so a utility still wins. All of it
+ * holds still under reduced motion. */
+@layer components {
+  .jarvis-in { animation: jarvisIn 220ms cubic-bezier(0.2, 0, 0, 1) 1; }
+  @keyframes jarvisIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .jarvis-row-wrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease; }
+  .jarvis-row-wrap.jarvis-gone { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .jarvis-seg { transform: scaleX(0); transform-origin: left; transition: transform 420ms cubic-bezier(0.2, 0, 0, 1); }
+  .jarvis-seg[data-filled] { transform: scaleX(1); }
+  .jarvis-seg-run { transition: width 420ms cubic-bezier(0.2, 0, 0, 1); }
+  .jarvis-swap { animation: jarvisSwap 320ms ease 1; }
+  @keyframes jarvisSwap { from { opacity: 0; } to { opacity: 1; } }
+  .jarvis-dot-working { animation: jarvisBreathe 2.4s ease-in-out infinite; }
+  @keyframes jarvisBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  /* A row's actions show on hover or keyboard focus; always on a touch screen. */
+  .jarvis-actions { opacity: 0; transition: opacity 120ms ease; }
+  .jarvis-row:hover .jarvis-actions, .jarvis-row:focus-within .jarvis-actions { opacity: 1; }
+  @media (hover: none) { .jarvis-actions { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .jarvis-in, .jarvis-swap, .jarvis-dot-working { animation: none; }
+    .jarvis-row-wrap, .jarvis-seg, .jarvis-seg-run, .jarvis-actions { transition: none; }
+  }
+}

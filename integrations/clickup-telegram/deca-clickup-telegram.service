@@ -1,0 +1,25 @@
+[Unit]
+Description=DECA ClickUp to Telegram adapter
+Wants=network-online.target
+After=network-online.target telegram-bot-api.service
+
+[Service]
+ExecStart=/usr/bin/python3 -B /opt/deca-clickup-telegram/bridge.py
+DynamicUser=yes
+StateDirectory=deca-clickup-telegram
+StateDirectoryMode=0700
+UMask=0077
+LoadCredential=clickup.token:/etc/deca-clickup-telegram/clickup.token
+LoadCredential=telegram.token:/etc/deca-clickup-telegram/telegram.token
+LoadCredential=route.json:/etc/deca-clickup-telegram/route.json
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

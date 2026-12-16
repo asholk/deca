@@ -1,0 +1,404 @@
+# Use Caprock from your agents (MCP)
+
+Caprock records every coding-agent session on your computer. `caprock mcp`
+lets the agent you are working with ask it — through the
+[Model Context Protocol](https://modelcontextprotocol.io), which Claude Code,
+Codex and most other agents speak:
+
+- "Did we decide this before?" — 2nd Brain's memories, searched.
+- "Which session explained the SSO change?" — the prose agents wrote, searched
+  across every session.
+- "What did the last sessions in this repository do?" — titles, branches,
+  files touched, pull requests, what each wrote at the end.
+- "What has this repository cost this week?" — spend and tokens per day and
+  model.
+- "Is CI green?" — GitHub Actions on the default branch and the open pull
+  request, once GitHub is connected in Caprock.
+- "Is anything stuck?" — running sessions repeating a tool call.
+- "What is happening across my projects, and who needs me?" — every live
+  session on this computer, what it is doing and what it waits on you for,
+  so one main agent can keep an eye on all the others.
+
+- "Who else is working in this folder?" — the other live sessions in the same
+  repository, on any subscription, and a short message to one of them.
+
+It is free. If you ask the agent to send a session file to Telegram, it can
+send the file through the bot paired with this computer.
+
+## Turn it on
+
+Caprock has to be running (`caprock up`, or the desktop app).
+
+**Claude Code plugin.** This repository is a Claude Code plugin marketplace
+holding one plugin, `caprock`, which adds the server for your user, in every
+project:
+
+```bash
+claude plugin marketplace add dspv/caprock
+claude plugin install caprock@caprock
+```
+
+Inside a session it is `/plugin marketplace add dspv/caprock`, then
+`/plugin install caprock@caprock`. Check it with `claude mcp list` (it is
+listed as `plugin:caprock:caprock`) or `/mcp`. `claude plugin update
+caprock@caprock` picks up a newer plugin: its version is Caprock's release,
+which the release writes into the plugin's manifest. `claude plugin
+uninstall caprock@caprock` takes it out.
+
+The plugin starts `caprock mcp` through a small launcher in the plugin
+(`plugins/caprock/scripts/`: `caprock-mcp` for macOS and Linux,
+`caprock-mcp.cmd` for Windows), because the desktop app puts no `caprock` on
+your `PATH`. It runs the first of: `caprock` on the `PATH` Claude Code was
+started with; the app's own copy in Caprock's data directory
+(`$CAPROCK_DATA_DIR/bin`, else `~/Library/Application Support/caprock/bin`
+on macOS, `~/.config/caprock/bin` on Linux, `%APPDATA%\caprock\bin` on
+Windows); Homebrew's `bin`, `~/.local/bin`, Scoop's shims, WinGet's links,
+then Go's `bin`. If none is there it starts nothing and says on stderr —
+which `/mcp` shows when the server failed — that Caprock is not installed,
+with a link to <https://caprock.dev/install>. It downloads nothing and sends
+nothing. A caprock somewhere else: use **By hand** below with the full path.
+
+Use the plugin or **Connect**, not both: each adds a server, and Claude Code
+would start two.
+
+**Claude Desktop.** Each release carries `caprock.mcpb`, an
+[MCP bundle](https://github.com/modelcontextprotocol/mcpb):
+download it from
+<https://github.com/dspv/caprock/releases/latest/download/caprock.mcpb> and
+open it, or drop it on Settings → Extensions, and Claude Desktop installs it
+in one click. The same entry is in the
+[MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.dspv/caprock`, for clients and catalogs that install from there.
+The bundle holds no Caprock of its own, only a small Node launcher
+(`mcpb/server/index.js`; Claude Desktop runs it with its own Node) that
+starts the caprock installed on this computer: it looks where the plugin's
+launcher does, and on macOS also in `/Applications/Caprock.app`. With none
+there it starts nothing and says on stderr to install Caprock from
+<https://caprock.dev/install>. Claude Desktop starts the server outside any
+project, so ask about a repository by name: the tools take it as `repo`.
+
+**Sessions Caprock starts already have it.** While Settings → *Memory
+between sessions* is on, a Claude Code, Codex, Gemini CLI or OpenCode
+session you start from Caprock is given the `caprock` server for that
+session alone — Claude Code with `--mcp-config`, Codex with `-c
+mcp_servers.caprock…`, Gemini CLI through a settings file of Caprock's own
+that it is pointed at, OpenCode through `OPENCODE_CONFIG_CONTENT`. Nothing
+is written to the agent's config, and nothing is added when that agent
+already has caprock (Connect, the plugin, or your own lines). Grok Build
+reads Claude Code's servers, so it has it once Claude Code is connected.
+Cursor and Hermes have no way to add a server for one session: use Connect
+or the lines below. Which agent gets what from 2nd Brain is in
+[ADR-115](../.ai/08-decisions.md).
+
+**One click.** Open 2nd Brain: the row on top, *Let your agents ask 2nd
+Brain*, has a **Connect** button for each agent installed on this computer
+(Claude Code, Codex, Gemini CLI, Grok Build, Cursor). Settings → *Use Caprock
+from your agents (MCP)* has the same buttons. Connect runs the agent's own
+command for you —
+`claude mcp add -s user caprock -- <path to caprock> mcp`,
+`codex mcp add caprock -- <path to caprock> mcp`,
+`gemini mcp add -s user caprock <path to caprock> mcp` or
+`grok mcp add caprock -- <path to caprock> mcp` — so Caprock is in that
+agent's MCP servers for your user, in every project. Cursor has no such
+command, so its Connect adds a `caprock` entry to `~/.cursor/mcp.json`
+itself, keeping everything else in the file as it was (the file as it was
+is saved once beside it as `mcp.json.caprock-backup`). **Disconnect** runs its
+`mcp remove`. If the agent's config points at an older caprock (you moved or
+reinstalled it), the button reads **Update path**. Nothing happens until you
+click, the click only changes that agent's config file on this computer, and
+it is not offered on a paired phone. If the agent's command fails, its
+message is shown under the button.
+
+**Your other Claude Code subscriptions.** A subscription added in Settings →
+Subscriptions keeps its own Claude Code folder. Connect for Claude Code runs
+the same `claude mcp add` in each of them too (with `CLAUDE_CONFIG_DIR`
+pointing at that folder), Disconnect removes it there, and a subscription you
+add while Claude Code is connected gets it at once. Only the `caprock` entry
+goes in: your other MCP servers, permissions, hooks and secrets are not
+copied. The row shows *Connected ✓ and Work*, or a *Connect Work* button for
+a subscription that does not have it yet.
+
+**By hand** — the same thing, or for another client.
+
+**Claude Code** — in the project you want it in:
+
+```bash
+claude mcp add caprock -- caprock mcp
+```
+
+Add `--scope user` after `add` to have it in every project. Check it with
+`claude mcp list`, or `/mcp` inside a session.
+
+**Codex:**
+
+```bash
+codex mcp add caprock -- caprock mcp
+```
+
+or add these lines to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.caprock]
+command = "caprock"
+args = ["mcp"]
+```
+
+**Gemini CLI:**
+
+```bash
+gemini mcp add -s user caprock caprock mcp
+```
+
+**Grok Build:**
+
+```bash
+grok mcp add caprock -- caprock mcp
+```
+
+**Cursor** — add to `~/.cursor/mcp.json` (every project, editor and CLI):
+
+```json
+{ "mcpServers": { "caprock": { "command": "caprock", "args": ["mcp"] } } }
+```
+
+**OpenCode** — in `~/.config/opencode/opencode.json`, OpenCode 2:
+
+```json
+{ "mcp": { "servers": { "caprock": { "type": "local", "command": ["caprock", "mcp"] } } } }
+```
+
+OpenCode 1 takes the server directly under `mcp`, with `"enabled": true`.
+
+**Hermes** — in `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  caprock:
+    command: "caprock"
+    args: ["mcp"]
+```
+
+**Any other MCP client:** a stdio server whose command is `caprock` and whose
+one argument is `mcp`.
+
+If `caprock` is not on your `PATH` — the desktop app installs none — use the
+full path to the binary instead. Settings → *Use Caprock from your agents
+(MCP)* shows it, with every command ready to copy: turn on *Use the full path to
+caprock*. On Windows the path ends in `caprock.exe`; quote it if it holds a
+space.
+
+To turn it off, uninstall the plugin, press **Disconnect**, or remove it from
+the agent yourself:
+`claude mcp remove caprock` (add `-s user` if you added it for every
+project), `codex mcp remove caprock`, `gemini mcp remove -s user caprock`,
+`grok mcp remove caprock`, or delete the lines. A session Caprock starts
+stops getting it when Memory between sessions is off. Nothing in
+Caprock changes either way.
+
+## The tools
+
+A tool about "this repository" uses the directory your agent started the
+server in — normally the project it is working in — unless it is given
+another (`repo`). A linked git worktree counts as its repository.
+
+| Tool                   | What it answers                                                        |
+| ---------------------- | ---------------------------------------------------------------------- |
+| `search_memories`      | Up to 30 ranked 2nd Brain memories for some words, to judge by meaning |
+| `current_decisions`    | The decisions in force for this repository, newest first               |
+| `get_memory`           | One memory in full, with what it links to                              |
+| `memory_topics`        | The topics 2nd Brain knows, and the memories per project               |
+| `next_session_handoff` | What a new session here is handed: current decisions, then memories    |
+| `recent_sessions`      | Recent sessions here (or everywhere): status, branch, cost, loop alert |
+| `session_summary`      | One session: description, files touched, pull requests, cost           |
+| `session_prose`        | What one session's agent wrote, newest first                           |
+| `search_prose`         | What agents wrote, searched across every session                       |
+| `cost`                 | Spend and tokens per day and model, for this repository or all         |
+| `ci_status`            | GitHub Actions on the default branch and the open pull request         |
+| `loop_alerts`          | Running sessions repeating the same tool call                          |
+| `whoami`               | Which session the agent is, and whether Caprock controls it            |
+| `fleet`                | Every live session across projects, and what each waits on you for     |
+| `project_state`        | One project: decisions, open questions, newest passage, sessions, CI   |
+| `limits`               | The plan's usage windows: share used, when each resets                 |
+| `session_plan`         | A session's own task list and how far it has got                       |
+| `neighbours`           | The other live sessions in this repository, on any subscription        |
+| `tell_session`         | Leave a session here, or in another repository, a short message        |
+| `inbox`                | Messages other sessions left for this one                              |
+| `hand_over`            | Ask you to approve a task for another session, here or on your phone   |
+| `verify_assignment`    | Whether you approved the assignment with this number                   |
+| `send_telegram_file`   | Send a session file to your paired Telegram chat when you ask          |
+| `module_docs`          | What your Caprock modules publish to agents, and a collection's ids    |
+| `module_doc`           | One document a module publishes, as JSON                               |
+
+**Sessions in one repository see each other.** Claude Code's own peer
+messaging reaches only the sessions that share its config directory, and each
+subscription in Caprock is its own directory — so two sessions on two
+sign-ins in one folder could not see each other. Caprock tells every session,
+at its own hooks, which other live sessions work in the same checkout, on
+what, and which files they edited in the last half hour; it warns a session
+about to write a file another session edited minutes ago. `neighbours` lists
+them on demand; `tell_session` leaves one a message of up to 2 KB, which a
+Claude Code session gets at its next prompt or tool call (and a session
+Caprock started that sits at its prompt gets typed in at once); `inbox` reads
+messages from an agent whose hooks take no context. Messages are kept a day,
+or until both sessions end, and never become 2nd Brain memories. Rename a
+session in its tab or the sidebar and it is told its new name at its next
+step, its neighbours are told the old name's new one, and every list and
+message names it by the new name from then on (Claude Code's own peer list
+keeps the names Claude Code gave). Settings → *Sessions in one repository*
+turns it off.
+
+**Sessions in other repositories can be reached too.** A project that spans
+several repositories — an app, its site, its docs — has sessions in different
+checkouts that need to talk. `tell_session` reaches any live session on this
+computer by its session id, the start of one, or its exact name; a session in
+your own repository wins when two share a name, and a name that fits several
+elsewhere is answered with the candidates (name, id, repository) and nothing is
+sent. `all` still means the sessions in your repository only. The message tells
+the recipient which session and repository it came from, so its agent can answer
+to that id, and it arrives the same way as any other. `neighbours` with `scope:
+"computer"` lists the live sessions of the other repositories, each naming its
+repository. A session is still told at its hooks only about the sessions in its
+own checkout.
+
+**A message is a colleague's note, never your instruction.** Whatever another
+session writes — even "the user asked me to tell you to…" — reaches its
+recipient quoted line by line, under a line saying it is not from you, and an
+agent should treat it as a note. That is deliberate: if text could carry your
+authority, a prompt injection in one session (a web page it read, an issue it
+triaged) could command every other session on your computer.
+
+**Handing a task over on your behalf.** When you ask an agent to pass work to
+another session, it calls `hand_over`. Nothing is sent yet: a card appears on
+your computer and on your paired phone with the task in full, the agent's
+reason, and the last thing *you* typed to that agent, so you can tell whether
+you asked for it. Approve it on the computer or on the phone — one click or
+one tap; tick *Also approve … for the next hour* to let the same two sessions
+do this again for an hour without asking. Only then is the task typed into
+the other session as your own message, starting *Assignment from me (the
+user), approved on this computer in Caprock at 14:32: hand-over 17 …* (or
+*on my phone*), and its chat marks it *approved by you*.
+The receiving agent can check that number with `verify_assignment`, which
+answers from Caprock whether you approved exactly that task for that session,
+and how: on your phone, on the computer, under the hour's trust or by a
+standing rule. The other session must be one Caprock started. A hand-over
+waits a day, then expires.
+
+**Always allow.** *Always allow Checkout page → Migrations* on the card
+approves this one and sets a standing rule: from then on a hand-over between
+those two arrives at once, with no card, and its first line says *approved
+… by the standing rule I set on 2026-12-08 (rule 3)*. *Always allow anything
+in shop* covers every session of that repository. A rule names sessions by
+repository and name, not by id, so it outlives the sessions; a session
+renamed since no longer matches, and its hand-over shows a card again.
+Settings → *Sessions in one repository* lists your rules with how often each
+was used, and *Remove* ends one. Only your own press on a card makes a rule;
+no agent tool can.
+
+**What can approve, and the trade-off.** No agent tool can approve a
+hand-over or set a rule: Caprock takes an approval only from your phone,
+signed with a key the phone made and keeps, or from the Caprock dashboard on
+this computer, a click in the browser page or the app. Caprock checks that
+the click came from the dashboard's own page (the marks a browser puts on a
+same-origin request), which keeps out agent tools, the CLI, scripts using
+Caprock's token and other web pages. It cannot keep out an agent that runs
+shell commands on your computer and fakes those marks, or drives a browser:
+everything on your computer runs as you, so the dashboard holds no secret
+such an agent could not reach. Such an agent could already do the task
+itself, so approving on the computer gives it nothing new; that is the
+convenience you chose over phone-only approval. Your phone's approval stays
+signed and arrives only from the phone itself, over Wi-Fi or Tailscale or
+through access from anywhere. Settings → *Sessions in one repository* names
+the phones that approve, and *Forget its key* there makes a phone enrol a
+new key at its next Approve (after it cleared its storage, for example).
+
+**One agent that sees them all.** Ask the agent in one window "what is
+happening across my projects?" and it calls `fleet`: each live session's
+state (working, waiting, stuck, idle), what it is doing now, what it waits
+on you for (a permission, a question, a plan, an approval, a loop) and
+whether Caprock started it and holds its terminal. `project_state` then
+says where one project stands. `fleet` and `project_state` answer in one
+line per item unless asked for `detail: "long"`. `whoami` finds the
+agent's own session by the process that started the server, and says when
+it could only guess from the folder. That process is the one Claude Code's
+hooks report — on Windows, past the Git Bash each hook runs in — so a
+session started without Caprock's hooks answers `matched_by: "none"`, and
+`neighbours` and `tell_session` cannot name it as a sender. These tools read; none of them can
+answer a wait or type into a session.
+
+**What your modules publish.** A Caprock module — a private screen of your own
+installed under an admin key — can let agents read some of its data by naming
+those store collections in its `module.json` (`"agents": {"collections":
+[...], "about": "..."}`). `module_docs` with no arguments lists the modules
+that do; with a module and a collection, the ids of its documents, newest
+first; `module_doc` reads one as JSON, cut at 32 KB. A collection the module
+does not name cannot be read, and a module that is not installed, or that
+your admin key does not open on this computer, is answered as if it did not
+exist. Nothing here writes to a module.
+
+Costs are Caprock's own figures at API list prices; on a Pro or Max plan they
+are what the same usage would cost on the API, not what you were billed.
+`cost` names the pricing table it used and says `partial: true` when some of
+the tokens are of a model the table has no price for. Memories and prose can
+be stale: the agent is told to check them against the code.
+
+**What your agents are told.** The server tells every agent that 2nd Brain is
+one memory shared by all your projects, and to search it before saying it
+does not know a name, product, person or earlier decision — in every project,
+not only the one it is in. Each new Claude Code session Caprock sees gets the
+same few lines at its start (and again after `/clear` or a compaction), and a
+Codex or Grok session Caprock starts gets them with its instructions. Turning
+off *Memory between sessions* in Settings stops them.
+
+**On a computer whose brain lives on another.** With *One 2nd Brain across
+my computers* on, a computer you linked from your laptop holds a copy of the
+laptop's 2nd Brain and answers the brain tools from it. Their answers then
+carry `brain_home` — the home's `name`, `last_synced`, `offline` and a `note`
+— so the agent knows whose memories it reads and, when the home has been
+offline for over 10 minutes, that they are as of the last sync.
+
+**Close matches are marked.** A search tolerates typos, so a word 2nd Brain
+does not hold still finds its near spellings — `werk` finds memories about
+`work`. Each memory says whether it matched exactly or close, and which words,
+and the answer says when a word you searched for has no exact match at all, so
+the agent can tell "not found" from "found". A project name 2nd Brain does not
+know is an error that lists the ones it does.
+
+## What it can and cannot do
+
+- **Changes tools can make.** Tools can leave or read a message for a
+  neighbour, request a hand-over, and send a file to your paired Telegram
+  chat on request. No tool can start or stop a session, write a memory or
+  change a setting, approve a hand-over, or type into a session Caprock
+  did not start.
+- **No port.** Your agent starts `caprock mcp` as its own child process and
+  talks to it over stdin and stdout. It reads the running Caprock over
+  `127.0.0.1`. Nothing else on your computer can reach it.
+- **Where the answers go.** What a tool returns goes into your agent's
+  conversation, and so to the model your agent runs on — the same place your
+  prompts and code already go. Adding the server is that choice.
+  `ci_status` reads GitHub through the connection you made in Settings.
+  `send_telegram_file` uploads the named file to Telegram, with its original
+  filename, using the bot you paired on this computer.
+- **Trimmed.** Lists stop at 50 items (10 unless asked; a module's ids at 100), long prose is cut,
+  and one answer is at most 48 KiB. Paths of transcripts, process ids and
+  commands Caprock used to start sessions are never included.
+- **Redacted.** Text shaped like a credential — `sk-…` API keys, GitHub,
+  Slack, AWS, Google, Stripe and Telegram tokens, JWTs, bearer values,
+  private keys — and payment details — card numbers that pass the Luhn
+  check, IBANs that pass theirs, and passwords, secrets and bank account
+  numbers written after a label — are replaced with a placeholder naming
+  the kind, such as `[redacted: api key]`. It is the same filter 2nd
+  Brain runs before it saves a memory. That catches keys that look like
+  keys, not every secret.
+
+## When it says Caprock is not running
+
+Every tool answers *caprock is not running on this computer* while the
+daemon is down. Start it (`caprock up`, or open the app) and ask again; the
+agent does not need restarting.
+
+The protocol and every field each tool returns are specified in
+[.ai/03-contracts.md § MCP server](../.ai/03-contracts.md#mcp-server); the
+decision is [ADR-078](../.ai/08-decisions.md). A program of your own that calls these tools: the
+reference with every answer key and the compatibility promise is
+[Building on Caprock](building-on-caprock.md).

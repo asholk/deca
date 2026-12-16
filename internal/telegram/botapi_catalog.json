@@ -1,0 +1,367 @@
+{
+  "methods": {
+    "addStickerToSet": {
+      "upload_fields": {
+        "sticker": "optional"
+      }
+    },
+    "answerCallbackQuery": {},
+    "answerChatJoinRequestQuery": {},
+    "answerGuestQuery": {
+      "upload_fields": {
+        "result": "optional"
+      }
+    },
+    "answerInlineQuery": {
+      "upload_fields": {
+        "results": "optional"
+      }
+    },
+    "answerPreCheckoutQuery": {},
+    "answerShippingQuery": {},
+    "answerWebAppQuery": {
+      "upload_fields": {
+        "result": "optional"
+      }
+    },
+    "answerWidgetQuery": {},
+    "approveChatJoinRequest": {},
+    "approveSuggestedPost": {},
+    "banChatMember": {},
+    "banChatSenderChat": {},
+    "close": {},
+    "closeForumTopic": {},
+    "closeGeneralForumTopic": {},
+    "convertGiftToStars": {},
+    "copyMessage": {},
+    "copyMessages": {},
+    "createChatInviteLink": {},
+    "createChatSubscriptionInviteLink": {},
+    "createForumTopic": {},
+    "createInvoiceLink": {},
+    "createNewStickerSet": {
+      "upload_fields": {
+        "stickers": "optional"
+      }
+    },
+    "declineChatJoinRequest": {},
+    "declineSuggestedPost": {},
+    "deleteAllMessageReactions": {},
+    "deleteBusinessAccountGift": {},
+    "deleteBusinessMessages": {},
+    "deleteChatPhoto": {},
+    "deleteChatStickerSet": {},
+    "deleteEphemeralMessage": {},
+    "deleteForumTopic": {},
+    "deleteMessage": {},
+    "deleteMessageReaction": {},
+    "deleteMessages": {},
+    "deleteMyCommands": {},
+    "deleteStickerFromSet": {},
+    "deleteStickerSet": {},
+    "deleteStory": {},
+    "deleteWebhook": {},
+    "editChatInviteLink": {},
+    "editChatSubscriptionInviteLink": {},
+    "editEphemeralMessageCaption": {},
+    "editEphemeralMessageMedia": {
+      "upload_fields": {
+        "media": "optional"
+      }
+    },
+    "editEphemeralMessageReplyMarkup": {},
+    "editEphemeralMessageText": {
+      "upload_fields": {
+        "rich_message": "optional"
+      }
+    },
+    "editForumTopic": {},
+    "editGeneralForumTopic": {},
+    "editMessageCaption": {},
+    "editMessageChecklist": {},
+    "editMessageLiveLocation": {},
+    "editMessageMedia": {
+      "upload_fields": {
+        "media": "optional"
+      }
+    },
+    "editMessageReplyMarkup": {},
+    "editMessageText": {
+      "upload_fields": {
+        "rich_message": "optional"
+      }
+    },
+    "editMessageWidgetData": {},
+    "editSharedWidgetData": {},
+    "editStory": {
+      "upload_fields": {
+        "content": "required"
+      }
+    },
+    "editUserStarSubscription": {},
+    "exportChatInviteLink": {},
+    "forwardMessage": {},
+    "forwardMessages": {},
+    "getAvailableGifts": {},
+    "getBusinessAccountGifts": {},
+    "getBusinessAccountStarBalance": {},
+    "getBusinessConnection": {},
+    "getChat": {},
+    "getChatAdministrators": {},
+    "getChatGifts": {},
+    "getChatMember": {},
+    "getChatMemberCount": {},
+    "getChatMenuButton": {},
+    "getChatShareThemeBackdrops": {},
+    "getCustomEmojiStickers": {},
+    "getFile": {},
+    "getForumTopicIconStickers": {},
+    "getGameHighScores": {},
+    "getManagedBotAccessSettings": {},
+    "getManagedBotToken": {},
+    "getMe": {},
+    "getMyCommands": {},
+    "getMyDefaultAdministratorRights": {},
+    "getMyDescription": {},
+    "getMyName": {},
+    "getMyShortDescription": {},
+    "getMyStarBalance": {},
+    "getStarTransactions": {},
+    "getStickerSet": {},
+    "getUniqueGift": {},
+    "getUpdates": {},
+    "getUserChatBoosts": {},
+    "getUserGifts": {},
+    "getUserPersonalChatMessages": {},
+    "getUserProfileAudios": {},
+    "getUserProfilePhotos": {},
+    "getWebhookInfo": {},
+    "giftPremiumSubscription": {},
+    "hideGeneralForumTopic": {},
+    "leaveChat": {},
+    "logOut": {},
+    "pinChatMessage": {},
+    "postStory": {
+      "upload_fields": {
+        "content": "required"
+      }
+    },
+    "promoteChatMember": {},
+    "readBusinessMessage": {},
+    "refundStarPayment": {},
+    "removeBusinessAccountProfilePhoto": {},
+    "removeChatVerification": {},
+    "removeMyProfilePhoto": {},
+    "removeUserVerification": {},
+    "reopenForumTopic": {},
+    "reopenGeneralForumTopic": {},
+    "replaceManagedBotToken": {},
+    "replaceStickerInSet": {
+      "upload_fields": {
+        "sticker": "optional"
+      }
+    },
+    "repostStory": {},
+    "restrictChatMember": {},
+    "revokeChatInviteLink": {},
+    "savePreparedInlineMessage": {
+      "upload_fields": {
+        "result": "optional"
+      }
+    },
+    "savePreparedKeyboardButton": {},
+    "sendAnimation": {
+      "upload_fields": {
+        "animation": "optional",
+        "thumbnail": "optional"
+      }
+    },
+    "sendAudio": {
+      "upload_fields": {
+        "audio": "optional",
+        "thumbnail": "optional"
+      }
+    },
+    "sendChatAction": {},
+    "sendChatJoinRequestWebApp": {},
+    "sendChecklist": {},
+    "sendContact": {},
+    "sendDice": {},
+    "sendDocument": {
+      "upload_fields": {
+        "document": "optional",
+        "thumbnail": "optional"
+      }
+    },
+    "sendGame": {},
+    "sendGift": {},
+    "sendInvoice": {},
+    "sendLivePhoto": {
+      "upload_fields": {
+        "live_photo": "optional",
+        "photo": "optional"
+      }
+    },
+    "sendLocation": {},
+    "sendMediaGroup": {
+      "upload_fields": {
+        "media": "optional"
+      }
+    },
+    "sendMessage": {},
+    "sendMessageDraft": {},
+    "sendPaidMedia": {
+      "upload_fields": {
+        "media": "optional"
+      }
+    },
+    "sendPhoto": {
+      "upload_fields": {
+        "photo": "optional"
+      }
+    },
+    "sendPoll": {
+      "upload_fields": {
+        "explanation_media": "optional",
+        "media": "optional",
+        "options": "optional"
+      }
+    },
+    "sendRichMessage": {
+      "upload_fields": {
+        "rich_message": "optional"
+      }
+    },
+    "sendRichMessageDraft": {},
+    "sendSharedWidget": {},
+    "sendSticker": {
+      "upload_fields": {
+        "sticker": "optional"
+      }
+    },
+    "sendVenue": {},
+    "sendVideo": {
+      "upload_fields": {
+        "cover": "optional",
+        "thumbnail": "optional",
+        "video": "optional"
+      }
+    },
+    "sendVideoNote": {
+      "upload_fields": {
+        "thumbnail": "optional",
+        "video_note": "optional"
+      }
+    },
+    "sendVoice": {
+      "upload_fields": {
+        "voice": "optional"
+      }
+    },
+    "sendWidget": {},
+    "setBusinessAccountBio": {},
+    "setBusinessAccountGiftSettings": {},
+    "setBusinessAccountName": {},
+    "setBusinessAccountProfilePhoto": {
+      "upload_fields": {
+        "photo": "required"
+      }
+    },
+    "setBusinessAccountUsername": {},
+    "setChatAdministratorCustomTitle": {},
+    "setChatDescription": {},
+    "setChatMemberTag": {},
+    "setChatMenuButton": {},
+    "setChatPermissions": {},
+    "setChatPhoto": {
+      "upload_fields": {
+        "photo": "required"
+      }
+    },
+    "setChatStickerSet": {},
+    "setChatTitle": {},
+    "setCustomEmojiStickerSetThumbnail": {},
+    "setGameScore": {},
+    "setManagedBotAccessSettings": {},
+    "setMessageReaction": {},
+    "setMyCommands": {},
+    "setMyDefaultAdministratorRights": {},
+    "setMyDescription": {},
+    "setMyName": {},
+    "setMyProfilePhoto": {
+      "upload_fields": {
+        "photo": "required"
+      }
+    },
+    "setMySettings": {},
+    "setMyShortDescription": {},
+    "setPassportDataErrors": {},
+    "setStickerEmojiList": {},
+    "setStickerKeywords": {},
+    "setStickerMaskPosition": {},
+    "setStickerPositionInSet": {},
+    "setStickerSetThumbnail": {
+      "upload_fields": {
+        "thumbnail": "optional"
+      }
+    },
+    "setStickerSetTitle": {},
+    "setUserEmojiStatus": {},
+    "setWebhook": {
+      "upload_fields": {
+        "certificate": "optional"
+      }
+    },
+    "stopMessageLiveLocation": {},
+    "stopPoll": {},
+    "transferBusinessAccountStars": {},
+    "transferGift": {},
+    "unbanChatMember": {},
+    "unbanChatSenderChat": {},
+    "unhideGeneralForumTopic": {},
+    "unpinAllChatMessages": {},
+    "unpinAllForumTopicMessages": {},
+    "unpinAllGeneralForumTopicMessages": {},
+    "unpinChatMessage": {},
+    "upgradeGift": {},
+    "uploadStickerFile": {
+      "upload_fields": {
+        "sticker": "required"
+      }
+    },
+    "verifyChat": {},
+    "verifyUser": {}
+  },
+  "updates": {
+    "business_connection": "BusinessConnection",
+    "business_message": "Message",
+    "callback_query": "CallbackQuery",
+    "channel_post": "Message",
+    "chat_boost": "ChatBoostUpdated",
+    "chat_join_request": "ChatJoinRequest",
+    "chat_member": "ChatMemberUpdated",
+    "chosen_inline_result": "ChosenInlineResult",
+    "deleted_business_messages": "BusinessMessagesDeleted",
+    "edited_business_message": "Message",
+    "edited_channel_post": "Message",
+    "edited_message": "Message",
+    "guest_message": "Message",
+    "inline_query": "InlineQuery",
+    "managed_bot": "ManagedBotUpdated",
+    "message": "Message",
+    "message_reaction": "MessageReactionUpdated",
+    "message_reaction_count": "MessageReactionCountUpdated",
+    "my_chat_member": "ChatMemberUpdated",
+    "poll": "Poll",
+    "poll_answer": "PollAnswer",
+    "pre_checkout_query": "PreCheckoutQuery",
+    "purchased_paid_media": "PaidMediaPurchased",
+    "removed_chat_boost": "ChatBoostRemoved",
+    "shared_widget_query": "SharedWidgetQuery",
+    "shipping_query": "ShippingQuery",
+    "stopped_message_generation": "MessageGenerationStopped",
+    "subscription": "BotSubscriptionUpdated",
+    "widget_query": "WidgetQuery"
+  },
+  "version": "10.5"
+}

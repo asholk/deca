@@ -1,0 +1,108 @@
+/* Second Brain being built (screens/brain/BrainLive.tsx, BrainSidebar.tsx): a dot that
+ * breathes while a read runs, bars with a light running along them, and the
+ * fix button of a problem. CSS only; still under prefers-reduced-motion. */
+.brain-live-dot {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent);
+  animation: brainLiveDot 1.8s ease-out infinite;
+}
+@keyframes brainLiveDot {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent); }
+}
+
+[data-brain-live="building"] .brain-live-bar,
+[data-brain-strip="building"] .brain-live-bar,
+[data-brain-sidebar-live] .brain-live-bar {
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, white 35%, transparent) 50%, transparent 100%);
+  background-size: 60px 100%;
+  background-repeat: no-repeat;
+  animation: brainLiveRun 1.6s linear infinite;
+}
+@keyframes brainLiveRun {
+  from { background-position: -60px 0; }
+  to   { background-position: calc(100% + 60px) 0; }
+}
+
+@layer components {
+  .brain-live-fix {
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-fg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 60%, transparent);
+    background: color-mix(in srgb, var(--color-warn) 15%, transparent);
+  }
+  .brain-live-fix:hover { background: color-mix(in srgb, var(--color-warn) 25%, transparent); }
+}
+
+/* The folded sidebar row's glyph while a read runs: slow, and nothing else moves. */
+.brain-glyph-reading { animation: brainGlyphReading 2.8s ease-in-out infinite; }
+@keyframes brainGlyphReading {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-glyph-reading,
+  .brain-live-dot,
+  [data-brain-live="building"] .brain-live-bar,
+  [data-brain-strip="building"] .brain-live-bar,
+  [data-brain-sidebar-live] .brain-live-bar { animation: none; }
+}
+
+/* Memories moving (components/BrainArrivals.tsx): the silver wisp's canvas,
+ * fixed over the window and only there while an effect plays; the +N by the
+ * Second Brain glyph and the whisper under a tab handed memories, each a
+ * short-lived fixed label faded by the Web Animations API. */
+.brain-wisp-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 70;
+}
+.brain-wisp-plus,
+.brain-wisp-whisper {
+  position: fixed;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 71;
+  opacity: 0;
+  color: var(--color-fg-muted);
+}
+.brain-wisp-plus { font: 600 11px/1 var(--font-mono); }
+.brain-wisp-whisper { font-size: 11.5px; line-height: 1.3; font-style: italic; }
+
+/* The agents read in the last 24 hours, on the folded card (BrainSidebar's
+ * ReadFaces): small seats with the agent's character; the one being read now
+ * breathes a silver ring. Still under reduced motion. */
+.brain-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-border-strong);
+}
+.brain-face[data-lit]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wisp-core) 70%, transparent), 0 0 8px var(--wisp-glow);
+  animation: brainFaceBreathe 2.8s ease-in-out infinite;
+}
+@keyframes brainFaceBreathe {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 1; }
+}
+.brain-orb-agent[data-lit] { filter: drop-shadow(0 0 4px var(--wisp-glow)); }
+@media (prefers-reduced-motion: reduce) {
+  .brain-face[data-lit]::after { animation: none; opacity: 0.8; }
+}

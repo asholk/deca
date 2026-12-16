@@ -1,0 +1,340 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"strings"
+)
+
+// Hand-overs (ADR-127, migration 0110): one session asks to give another a
+// task on the user's behalf; the user approves it on a paired phone, which
+// signs; only then is it typed into the receiver as the user's own input.
+// This file keeps the rows and the phones' keys; internal/daemon decides.
+
+// Hand-over statuses.
+const (
+	HandoverPending  = "pending"
+	HandoverApproved = "approved"
+	HandoverDeclined = "declined"
+	HandoverExpired  = "expired"
+	HandoverFailed   = "failed" // approved, and the receiver could not be given it
+)
+
+// decided_by for an approval that is not a phone's (whose decided_by is its
+// device id): under an hour's trust the user granted on an earlier
+// approval, on the computer's dashboard (amended 2026-12-08; also who
+// declined there), or by a standing rule.
+const (
+	HandoverByTrust    = "trust"
+	HandoverByComputer = "computer"
+	HandoverByRule     = "rule"
+)
+
+// Handover is one row of handovers.
+type Handover struct {
+	ID          int64
+	Ts          int64
+	From        string
+	To          string
+	Task        string
+	Why         string
+	OwnerPrompt string
+	Status      string
+	DecidedAt   int64
+	DecidedBy   string
+	Signature   string
+	TrustUntil  int64
+	TrustedBy   int64
+	DeliveredAt int64
+	Note        string
+	// RuleID is the standing rule that approved it (decided_by "rule").
+	RuleID int64
+}
+
+const handoverCols = `id, ts, from_session, to_session, task, why, owner_prompt, status, decided_at, decided_by, signature, trust_until, trusted_by, delivered_at, note, rule_id`
+
+func scanHandover(sc interface{ Scan(...any) error }) (Handover, error) {
+	var h Handover
+	err := sc.Scan(&h.ID, &h.Ts, &h.From, &h.To, &h.Task, &h.Why, &h.OwnerPrompt, &h.Status, &h.DecidedAt, &h.DecidedBy, &h.Signature, &h.TrustUntil, &h.TrustedBy, &h.DeliveredAt, &h.Note, &h.RuleID)
+	return h, err
+}
+
+// ErrNoHandover is a hand-over number nobody asked for.
+var ErrNoHandover = errors.New("no such hand-over")
+
+// AddHandover stores a pending hand-over and returns it with its number.
+func AddHandover(ctx context.Context, q Querier, h Handover) (Handover, error) {
+	h.Status = HandoverPending
+	res, err := q.ExecContext(ctx, `INSERT INTO handovers (ts, from_session, to_session, task, why, owner_prompt, status) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		h.Ts, h.From, h.To, h.Task, h.Why, h.OwnerPrompt, h.Status)
+	if err != nil {
+		return h, err
+	}
+	h.ID, err = res.LastInsertId()
+	return h, err
+}
+
+// GetHandover is one hand-over by its number.
+func GetHandover(ctx context.Context, q Querier, id int64) (Handover, error) {
+	h, err := scanHandover(q.QueryRowContext(ctx, `SELECT `+handoverCols+` FROM handovers WHERE id = ?`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return h, ErrNoHandover
+	}
+	return h, err
+}
+
+// ListHandovers is the hand-overs with one of statuses (all when none),
+// newest first, at most limit.
+func ListHandovers(ctx context.Context, q Querier, limit int, statuses ...string) ([]Handover, error) {
+	query := `SELECT ` + handoverCols + ` FROM handovers`
+	args := []any{}
+	if len(statuses) > 0 {
+		query += ` WHERE status IN (?` + strings.Repeat(`, ?`, len(statuses)-1) + `)`
+		for _, s := range statuses {
+			args = append(args, s)
+		}
+	}
+	query += ` ORDER BY id DESC LIMIT ?`
+	args = append(args, limit)
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := []Handover{}
+	for rows.Next() {
+		h, err := scanHandover(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, h)
+	}
+	return out, rows.Err()
+}
+
+// CountPendingFrom is how many hand-overs a session asked for wait now.
+func CountPendingFrom(ctx context.Context, q Querier, from string) (int, error) {
+	var n int
+	err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM handovers WHERE from_session = ? AND status = 'pending'`, from).Scan(&n)
+	return n, err
+}
+
+// DecideHandover moves a pending hand-over to status, with who decided and
+// when, the signature and any trust granted; false when it was no longer
+// pending (another tap decided it first).
+func DecideHandover(ctx context.Context, q Querier, id int64, status string, at int64, by, signature string, trustUntil, trustedBy int64) (bool, error) {
+	res, err := q.ExecContext(ctx, `UPDATE handovers SET status = ?, decided_at = ?, decided_by = ?, signature = ?, trust_until = ?, trusted_by = ?
+		WHERE id = ? AND status = 'pending'`, status, at, by, signature, trustUntil, trustedBy, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// NoteHandoverDelivery records how an approved hand-over reached its
+// receiver; failed turns it to HandoverFailed.
+func NoteHandoverDelivery(ctx context.Context, q Querier, id, at int64, note string, failed bool) error {
+	if failed {
+		_, err := q.ExecContext(ctx, `UPDATE handovers SET status = 'failed', note = ? WHERE id = ?`, note, id)
+		return err
+	}
+	_, err := q.ExecContext(ctx, `UPDATE handovers SET delivered_at = ?, note = ? WHERE id = ?`, at, note, id)
+	return err
+}
+
+// ExpireHandovers turns hand-overs pending since before cutoff to expired,
+// and says how many.
+func ExpireHandovers(ctx context.Context, q Querier, cutoff, at int64) (int64, error) {
+	res, err := q.ExecContext(ctx, `UPDATE handovers SET status = 'expired', decided_at = ? WHERE status = 'pending' AND ts < ?`, at, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
+// DecideHandoverByRule approves a pending hand-over under a standing rule;
+// false when it was no longer pending.
+func DecideHandoverByRule(ctx context.Context, q Querier, id, at, ruleID int64) (bool, error) {
+	res, err := q.ExecContext(ctx, `UPDATE handovers SET status = 'approved', decided_at = ?, decided_by = 'rule', rule_id = ?
+		WHERE id = ? AND status = 'pending'`, at, ruleID, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// ActiveTrust is the user's own approval — signed on a phone, or made on the
+// computer's dashboard — whose trust from -> to still holds at now, if any.
+func ActiveTrust(ctx context.Context, q Querier, from, to string, now int64) (Handover, bool, error) {
+	h, err := scanHandover(q.QueryRowContext(ctx, `SELECT `+handoverCols+` FROM handovers
+		WHERE from_session = ? AND to_session = ? AND trust_until > ? AND decided_by NOT IN ('trust', 'rule')
+		  AND (signature <> '' OR decided_by = 'computer')
+		ORDER BY trust_until DESC LIMIT 1`, from, to, now))
+	if errors.Is(err, sql.ErrNoRows) {
+		return h, false, nil
+	}
+	return h, err == nil, err
+}
+
+// HandoverApprover is a phone whose key approves hand-overs.
+type HandoverApprover struct {
+	DeviceID   string
+	PublicKey  string
+	EnrolledAt int64
+}
+
+// GetHandoverApprover is the key a device enrolled; false when none.
+func GetHandoverApprover(ctx context.Context, q Querier, device string) (HandoverApprover, bool, error) {
+	var a HandoverApprover
+	err := q.QueryRowContext(ctx, `SELECT device_id, public_key, enrolled_at FROM handover_approvers WHERE device_id = ?`, device).
+		Scan(&a.DeviceID, &a.PublicKey, &a.EnrolledAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return a, false, nil
+	}
+	return a, err == nil, err
+}
+
+// ListHandoverApprovers is every enrolled phone, oldest first.
+func ListHandoverApprovers(ctx context.Context, q Querier) ([]HandoverApprover, error) {
+	rows, err := q.QueryContext(ctx, `SELECT device_id, public_key, enrolled_at FROM handover_approvers ORDER BY enrolled_at, device_id`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := []HandoverApprover{}
+	for rows.Next() {
+		var a HandoverApprover
+		if err := rows.Scan(&a.DeviceID, &a.PublicKey, &a.EnrolledAt); err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+// EnrollHandoverApprover pins a device's key; false when the device already
+// holds one (a key is never replaced in place: forget it first).
+func EnrollHandoverApprover(ctx context.Context, q Querier, a HandoverApprover) (bool, error) {
+	res, err := q.ExecContext(ctx, `INSERT INTO handover_approvers (device_id, public_key, enrolled_at) VALUES (?, ?, ?) ON CONFLICT(device_id) DO NOTHING`,
+		a.DeviceID, a.PublicKey, a.EnrolledAt)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// ForgetHandoverApprover drops a device's key; true when it held one.
+func ForgetHandoverApprover(ctx context.Context, q Querier, device string) (bool, error) {
+	res, err := q.ExecContext(ctx, `DELETE FROM handover_approvers WHERE device_id = ?`, device)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// HandoverRule is one standing rule (migration 0111): every hand-over from
+// a session of FromRepo named FromName (any when "") to a session of ToRepo
+// named ToName (any when "") is delivered at once. Names are case-folded.
+type HandoverRule struct {
+	ID           int64
+	CreatedAt    int64
+	FromRepo     string
+	FromName     string
+	ToRepo       string
+	ToName       string
+	CreatedVia   string
+	CreatedBy    string
+	FromHandover int64
+	Uses         int64
+	LastUsedAt   int64
+}
+
+const handoverRuleCols = `id, created_at, from_repo, from_name, to_repo, to_name, created_via, created_by, from_handover, uses, last_used_at`
+
+// AddHandoverRule stores a rule and returns it with its number; a rule with
+// the same key already there is returned as it is.
+func AddHandoverRule(ctx context.Context, q Querier, r HandoverRule) (HandoverRule, error) {
+	if _, err := q.ExecContext(ctx, `INSERT INTO handover_rules (created_at, from_repo, from_name, to_repo, to_name, created_via, created_by, from_handover)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(from_repo, from_name, to_repo, to_name) DO NOTHING`,
+		r.CreatedAt, r.FromRepo, r.FromName, r.ToRepo, r.ToName, r.CreatedVia, r.CreatedBy, r.FromHandover); err != nil {
+		return r, err
+	}
+	var out HandoverRule
+	err := q.QueryRowContext(ctx, `SELECT `+handoverRuleCols+` FROM handover_rules WHERE from_repo = ? AND from_name = ? AND to_repo = ? AND to_name = ?`,
+		r.FromRepo, r.FromName, r.ToRepo, r.ToName).Scan(&out.ID, &out.CreatedAt, &out.FromRepo, &out.FromName, &out.ToRepo, &out.ToName,
+		&out.CreatedVia, &out.CreatedBy, &out.FromHandover, &out.Uses, &out.LastUsedAt)
+	return out, err
+}
+
+// ListHandoverRules is every standing rule, oldest first.
+func ListHandoverRules(ctx context.Context, q Querier) ([]HandoverRule, error) {
+	rows, err := q.QueryContext(ctx, `SELECT `+handoverRuleCols+` FROM handover_rules ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := []HandoverRule{}
+	for rows.Next() {
+		var r HandoverRule
+		if err := rows.Scan(&r.ID, &r.CreatedAt, &r.FromRepo, &r.FromName, &r.ToRepo, &r.ToName,
+			&r.CreatedVia, &r.CreatedBy, &r.FromHandover, &r.Uses, &r.LastUsedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// DeleteHandoverRule removes a rule; true when there was one.
+func DeleteHandoverRule(ctx context.Context, q Querier, id int64) (bool, error) {
+	res, err := q.ExecContext(ctx, `DELETE FROM handover_rules WHERE id = ?`, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// UseHandoverRule counts a hand-over a rule delivered.
+func UseHandoverRule(ctx context.Context, q Querier, id, at int64) error {
+	_, err := q.ExecContext(ctx, `UPDATE handover_rules SET uses = uses + 1, last_used_at = ? WHERE id = ?`, at, id)
+	return err
+}
+
+// LatestOwnerPrompt is the newest prompt the person typed into a session's
+// main thread — LatestTypedPrompt without the ones Caprock typed for
+// someone else (a neighbour's message, an approved hand-over, an automatic
+// resume): what the hand-over card shows the user beside the task, so they
+// can tell whether they asked for it. A prompt from Telegram is the user's
+// own and counts. "" when none.
+func LatestOwnerPrompt(ctx context.Context, q Querier, id string) (string, int64, error) {
+	rows, err := q.QueryContext(ctx, `
+		SELECT id, COALESCE(json_extract(`+ZPayload+`,'$.prompt'), json_extract(`+ZPayload+`,'$.text'), ''),
+		       COALESCE(json_extract(`+ZPayload+`,'$.via'), '')
+		FROM events INDEXED BY idx_events_user_turn WHERE sid = (SELECT sid FROM sessions WHERE session_id = ?) AND kind = 'turn.user'
+		  AND COALESCE(agent_id, '') = '' AND json_extract(`+ZPayload+`,'$.sidechain') IS NOT 1
+		ORDER BY ts DESC, id DESC LIMIT 12`, id)
+	if err != nil {
+		return "", 0, err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var p, via string
+		var prompt int64
+		if err := rows.Scan(&prompt, &p, &via); err != nil {
+			return "", 0, err
+		}
+		if via != "" && via != "telegram" {
+			continue
+		}
+		if t := strings.TrimSpace(BrainRecallTyped(p)); t != "" && !strings.HasPrefix(t, "/") {
+			return t, prompt, nil
+		}
+	}
+	return "", 0, rows.Err()
+}

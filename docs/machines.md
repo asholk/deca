@@ -1,0 +1,554 @@
+# Run agents on another computer
+
+Put Caprock on a second computer — a Windows PC, a Mac mini, a Linux box, a
+server you reach over SSH — and drive it from your laptop: you start an
+agent from the laptop, it runs on the other computer, and you watch it, type
+into it and answer it from the laptop.
+
+How it works, in one paragraph: each computer runs its own Caprock. The
+computer that runs agents waits at a relay with *access from anywhere* on;
+your laptop's Caprock dials that relay and talks to it through an end-to-end
+encrypted channel. The relay sees that two computers talk, when and how
+much — never what. Nothing reaches the computer that runs agents until you
+press **Allow** there, by name, and you can remove the laptop at any time.
+Linking computers is free and not counted.
+
+## The quick way: one key
+
+1. **On your laptop:** Settings → Computers → *This is where I work* →
+   **Add with a key**. It shows a key that works once, for 15 minutes, the
+   command to run on the new computer, and — if Caprock is not there yet —
+   the install command for each system:
+   - **macOS:** `curl -fsSL https://caprock.dev/mac.sh | sh`
+   - **Windows:** `irm https://caprock.dev/win.ps1 | iex`
+   - **Linux:** `curl -fsSL https://caprock.dev/linux.sh | sh`
+2. **On the new computer:** run `caprock join <key>` in a terminal, or, in
+   the app there, paste the key in Settings → Computers → *Run agents for
+   another computer* → **Join with a key**. It turns on access from
+   anywhere there, lets your laptop in (no Allow to press), and says what
+   it did and what is next.
+3. **Back on your laptop:** the new computer's page opens by itself and
+   sets that computer up: it installs what it can there (Git, Node.js, the
+   GitHub and GitLab CLIs, an agent), one step at a time, and brings your
+   laptop's Git name and email and its GitHub and GitLab sign-ins over
+   (below). What only you can do is one short **Needs you** list: an
+   agent's sign-in (one click opens its sign-in page on your laptop) and
+   Claude Code's bypass warning. **Send secrets** sends only the keys you
+   tick.
+
+### Pair your phone with that computer too
+
+To follow a server's agents from your phone while your laptop sleeps, open
+that computer's page on your laptop (Settings → Computers → **Open**) and
+press **Connect a phone to <name>** under *Pair your phone with <name> too*.
+Your laptop asks that computer, through your end-to-end encrypted link, for
+an ordinary phone code and shows its QR; scan it with your phone's camera.
+The phone then connects to that computer directly, and the card lists it
+under *Phones paired with <name>*.
+
+It works any time the link is up, not only during setup. The code is a
+phone's, view only or able to control sessions as the tick says, never one
+that links a computer. The computer gives one only to a computer you
+allowed there; removing a phone, or giving it control later, is done on
+that computer's own Settings → Phone.
+
+### Your Git and GitHub/GitLab sign-ins come with you
+
+With Settings → Computers → *Bring my Git and GitHub/GitLab sign-ins to
+computers I link* on (the default), a computer you link gets, through your
+end-to-end encrypted link and nothing else:
+
+- your Git name and email (`user.name`, `user.email` from your global Git
+  config), set there with `git config --global`;
+- the GitHub CLI's sign-in on your laptop (`gh auth token`), handed to the
+  GitHub CLI there (`gh auth login --with-token`, then `gh auth setup-git`
+  so `git push` uses it);
+- the GitLab CLI's sign-in for each host it is signed in to, self-hosted
+  ones included (`glab config get token`), handed to `glab auth login
+  --stdin` there; a token glab keeps in the system keyring is not read;
+- then an SSH key made there (`~/.ssh/id_ed25519`, no passphrase) and added
+  to those accounts (`gh ssh-key add`, GitLab's `user/keys`); an account
+  whose token may not add keys is skipped, and said.
+
+A token goes on the CLI's standard input there and nowhere else: Caprock
+does not store or log it on either computer. The computer's page says what
+was brought, one line each, with **Remove from <name>** for a GitHub or
+GitLab sign-in (signs that CLI out there; it is not brought back by
+itself). Turned off, each is a button on that page. A laptop with no
+GitHub sign-in leaves the GitHub CLI's device code on that page instead.
+
+The key carries no secrets and grants nothing a pasted link and Allow do
+not. While it is open your laptop waits for the new computer at its relay;
+only end-to-end ciphertext passes through. **Cancel** withdraws it. The
+steps below are the same thing by hand, with a link.
+
+### One 2nd Brain across your computers
+
+With Settings → Computers → *One 2nd Brain across my computers* on (the
+default, on both computers), your agents on every linked computer know what
+your laptop's 2nd Brain knows, and your laptop learns from them:
+
+- The computer that linked the others is the brain's **home**. Every few
+  minutes it sends each computer it links a copy of its memories — title,
+  summary, keywords, project, the names they mention and their links — and
+  takes back the memories that computer's own sessions produced. Through your
+  end-to-end encrypted link and nowhere else.
+- On the other computer, a new session's handoff, the memories a prompt that
+  names something brings, and the MCP tools (`search_memories` and the rest)
+  answer from that copy, as fast as on the laptop.
+- When the home is asleep or offline, the other computer answers from its
+  copy as of the last round, plus what it learned since, and says so: the 2nd
+  Brain screen reads *Home: MacBook · offline, answering from this computer's
+  copy*, and every brain tool's answer carries `brain_home` with the same.
+  What it learns meanwhile is sent on the next round; nothing is lost or
+  taken twice.
+- **Never moved:** notes from an Obsidian vault, and memories from folders
+  excluded from 2nd Brain or labelled Personal.
+- The 2nd Brain screen says *Home: <name>* on the other computer and *Also
+  learning from: <computers>* on the home. A computer that several others
+  link picks its home in Settings → Computers. To make an always-on server
+  the home, link your laptop *from* the server.
+- Turn it off on either computer and nothing moves between them.
+
+## A ready server, from Caprock
+
+The quickest way to a computer that runs agents with your laptop closed:
+Caprock sells one and sets it up for you.
+
+1. **On your laptop:** Settings → Computers → *This is where I work* →
+   **Get a ready server**. Pick *Monthly* or *Yearly* (two months free),
+   then 24 GB or 48 GB of memory — $39 or $59 a month, or $390 or $590 a
+   year — and press **Continue to payment**, which names the charge:
+   Stripe's page opens in your browser.
+2. **Pay.** That is all. Back in Settings → Computers, a row *Your server is
+   being prepared* says where it is — paid, being created, starting,
+   installing Caprock — and once the server joins it is an ordinary computer
+   in the list. Your laptop's Caprock may restart or sleep meanwhile: the
+   server keeps trying to join for 24 hours.
+
+**Which size.** Both sizes are always there, side by side. After a day of
+use Caprock marks the one that fits what this computer actually carried
+over the last week — how many agents ran at once, how much memory they held
+together, how often memory ran short — as *Recommended for you*, with that
+reason in one line. The other size is still one click. Caprock reads the
+load once a minute and keeps a week of it on this computer; it goes
+nowhere.
+
+**When your Mac is overloaded.** If memory ran short on 3 or more of the
+last 7 days and you have no ready server yet, a banner at the bottom says so,
+names the size that fits and the lowest price, and offers a ready server;
+**Details and price…** opens a short dialog with the two sizes that
+continues to the same payment; its *How it works and prices compared*
+opens caprock.dev/servers. The recommended size, the most agents at once
+and the days memory ran short ride in that link's `#` part, which your
+browser keeps to itself: caprock.dev's server never receives it, and the
+page uses it only to mark the size for you. *Remind me later* hides the
+banner for three days, *Not now* for two weeks.
+Only at that moment, and at most once a week, Caprock asks caprock.dev —
+sending nothing — whether ready servers are on sale, and keeps the answer
+for the week; it never shows while they are not, or while the answer is
+unknown. To quiet it, use the banner's own *Remind me later* or *Not now*.
+
+The server is an Ubuntu machine in the EU, set up by the same script as the
+next section's (Git, Node.js, Claude Code, Codex, a headless Chromium, a
+firewall that admits nothing inbound) with SSH off: the way in is Caprock.
+Its root password was random and is kept nowhere. You sign in to your agents
+there from your laptop once it has joined.
+
+What leaves your laptop, and only on that click: caprock.dev receives the
+order's number, the size, whether you pay monthly or yearly, and the
+server's setup script, which holds a
+one-time key; it keeps the script encrypted until the server is created and
+deletes it then. While the order is listed, Caprock asks caprock.dev how it
+is going. Your sessions and files never go there. The server runs on our
+hosting account, so we and the hosting company can read what is on it, as
+with any rented server. If the subscription is cancelled, the computer's row
+says on which date it stops; you get an email three days before.
+
+## A new server, with a script
+
+A server you rent on your own provider account — so agents keep working
+with your laptop closed — is set up by one script Caprock writes.
+
+1. **On your laptop:** Settings → Computers → *This is where I work* →
+   **New server**. Tick *I log in with an SSH key* if you gave the provider
+   one or will run the script over SSH; otherwise SSH is stopped on the
+   server and the provider's web console is the way in. **Make the
+   script**.
+2. **At your provider:** create the server (a Debian-family system —
+   Debian, Ubuntu, Kali and the systems built on them — or a Red Hat-family
+   one: Fedora, Rocky Linux, AlmaLinux, CentOS Stream, RHEL) and paste the whole
+   script where its form takes
+   one — Hetzner Cloud: *Cloud config*; DigitalOcean: *User data*; any
+   provider that runs cloud-init: its user data. On a machine without
+   cloud-init (a dedicated server, a box at home), save it as
+   `caprock-setup.sh` and run `sudo sh caprock-setup.sh` there once.
+   `caprock machines server-script [--ssh-key] > caprock-setup.sh` on the
+   laptop prints the same script.
+3. **Wait.** The server boots and runs it; your laptop's Caprock must stay
+   running and online until it joins (the key inside works once, for 60
+   minutes). Then the server's page opens on the laptop, with the sign-ins
+   still to do there.
+
+**A server you already have** (reached over SSH): in Caprock, Settings →
+Computers → Add a computer → **New server** → *I already have a server*.
+Enter its address (an IP or a host name) and the user — `root`, or a user
+with sudo — and the port if it is not 22, then **Set up**. A terminal tab
+opens on your computer with your own `ssh` command typed in, for example
+
+```sh
+ssh -p 22 root@203.0.113.7 'sh -s' < '/path/to/caprock-setup-….sh'
+```
+
+Press Enter there. ssh asks for the server's password (or uses your key);
+Caprock never sees it and stores nothing of it. The tab shows the script's
+steps as the server runs them, and the server's page opens when it has
+joined. The script file on your computer is deleted once its key is used or
+expires. **When it is done, password login to that server is off**, SSH
+stays on for keys only, and the way in is Caprock, or SSH with a key you
+add (from Caprock's terminal on the server, or your provider's console).
+On Windows the command is spelled for PowerShell, with Windows' own
+OpenSSH (`ssh.exe`).
+
+The script, as root, printing each step and stopping at the first that
+fails, with its name in the provider's console log:
+
+- creates a user `caprock` with no password and no sudo, and turns on
+  lingering for it, so its services run with nobody logged in;
+- turns on unattended security upgrades (`unattended-upgrades`, or
+  `dnf-automatic`) and a firewall (`ufw`, or firewalld's `drop` zone) that
+  admits nothing inbound but SSH when SSH stays on;
+- SSH: password login off, keys only; or, without a key, SSH stopped;
+- installs Git from the distribution, Node.js 20 or newer from the
+  distribution or, when its own is older, NodeSource's signed repository
+  (Debian family) or the distribution's `nodejs:20` module stream (Red Hat
+  family),
+  Claude Code with Anthropic's own installer, Codex from npm, the GitHub
+  CLI from GitHub's signed package repository (Fedora's own on Fedora), the
+  GitLab CLI from its release (pinned, SHA-256 checked), and a
+  headless Chromium for the agents (the distribution's, or Playwright's
+  headless shell on Ubuntu, whose own Chromium is a snap);
+- installs Caprock at your laptop's version from its GitHub release, its
+  SHA-256 checked against the one your laptop read from that release's
+  `checksums.txt`, and — for a release whose Linux archives are signed —
+  its minisign signature against the key the desktop app's updater uses.
+  Releases from before signing are checked by the SHA-256 alone, and the
+  script's header says so;
+- as `caprock`: `caprock hooks install`, `caprock service install`, then
+  `caprock join` with the key.
+
+The key carries no token or credential. The agents' sign-ins are made on
+the server, by the agents themselves, and stay in their files there;
+whoever controls the server — you, and the provider, as any host can — can
+read them.
+
+## 1. Install Caprock on both computers
+
+- **Windows:** the installer from the
+  [releases page](https://github.com/dspv/caprock/releases), or `scoop
+  install caprock`.
+- **macOS:** the app, `brew install --cask dspv/tap/caprock-app`, or the
+  command line only, `brew install dspv/tap/caprock`.
+- **Linux:** the archive from the releases page.
+
+Then start it on each: open the app, or run `caprock up`.
+
+## 2. On the computer that runs agents: its checklist
+
+**Settings → Computers → Run agents for another computer.** It lists what
+this computer still needs, in order, each with one button, and ticks each
+item by itself a few seconds after it is done:
+
+1. **Git** (Windows and macOS). On Windows Claude Code needs it. **Install**
+   opens a terminal tab with `winget install --id Git.Git -e --source
+   winget` typed; press Enter, and Windows asks once for an administrator.
+   On macOS it opens Apple's installer for the Command Line Tools.
+2. **Agents.** A row for each agent Caprock can start — Claude Code, Codex,
+   OpenCode, Gemini CLI, Cursor and the others it can install — each with a
+   switch. Switch on the ones you want on this computer: Claude Code starts
+   on, and so does any agent already installed. A switched-on agent shows
+   its one next step:
+   - **Install** types its installer into a terminal tab.
+   - **Add to PATH**, when the installer left its folder (`~/.local/bin`,
+     `C:\Users\<you>\.local\bin` on Windows) off your PATH: it types the
+     command that adds that one folder to your user PATH; press Enter, and
+     terminals you open afterwards find `claude`.
+   - **Sign in** types `claude auth login` (or `codex login`, or the agent's
+     own); the browser opens. Caprock cannot tell whether Codex is signed in
+     when it keeps the sign-in in the system keyring: it shows **?**, stays
+     offered, and does not hold the list up beside a ready agent.
+
+   Then it reads *Signed in. Ready.* A switched-off agent is grey and not
+   counted; switching changes only that setting and never uninstalls
+   anything. Over SSH: `caprock setup --agent codex on`.
+3. **Link to your laptop:** **Turn on** access from anywhere, then **Show
+   the link**. The link is valid five minutes, for one use.
+4. **Projects here** (optional). Agents can start in any folder you pick in
+   New agent on your laptop, so this never counts as a step left. **Clone**
+   clones a repository here; the sentence names where: the `dev` folder in
+   your home folder (`C:\Users\<you>\dev` on Windows), made when missing,
+   unless you set another default folder. The Clone field shows it in
+   full; change it there.
+
+Caprock never installs anything by itself: every button types the command
+and you press Enter. Something you install shows as done without
+restarting Caprock. When Git, the agents and the link are done it says
+*Ready. Start agents from your laptop.* Until then, Home shows what is left.
+
+## 3. On your laptop: add the computer
+
+**Settings → Computers → This is where I work**, paste the link and press
+**Add**. Or, in a terminal: `caprock machines add '<link>'`.
+
+The other computer now shows a card: *"MacBook wants to control this
+computer"*. Press **Allow** there. Its checklist ticks *Link to your laptop*.
+
+## 4. On your laptop: start an agent there
+
+In Settings → Computers the computer reads *ready*, with what it has
+(*online · Claude Code · Codex · 2 projects · Windows · 32 GB*: each agent
+switched on there and ready, and its projects when it has any), and
+**Start an agent there**: New agent opens on it. Under *Folder* are that
+computer's projects and a browser of its folders, opening in its `dev`
+folder; click one, or type a path. With no projects there yet it says so
+and offers **Clone a repository** (paste the address; it clones into that
+computer's `dev` folder and picks the new folder) and **Pick a folder**.
+Then the agent and a first message, and **Start**. A tab opens with the session's
+terminal; it runs on the other computer.
+
+If something is still missing there, the laptop says which: *Home PC needs
+one more step: Claude Code is not signed in there. Open Caprock on it and
+finish its checklist, or run `caprock setup` there over SSH.*
+
+In the app's sidebar, under **Computers**, each computer takes two lines:
+its name, with how many agents run there in a badge, and under it *macOS ·
+36 GB · 2 running* — or, greyed, *offline · seen 3d ago*. Click one for its
+page: its system, memory, cores and Caprock version, bars for the memory in
+use and the processor (Windows gives no load, so there it says *No
+figure*), what is ready there, the agents running, and **Start an agent
+there**. **All N**, beside the heading, opens **All computers**: one card
+each with the same bars.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="computers-light.webp">
+  <img alt="A computer's page in the app: the sidebar lists three computers on two lines each, and the MacBook Pro's page shows online, macOS, 36 GB memory, 12 cores and its Caprock version, Start an agent there, memory 78% used, processor 43%, Claude Code signed in and two agents running" src="computers.webp">
+</picture>
+
+*Example figures.*
+
+To rename a computer on the laptop, right-click it in the sidebar →
+**Rename**.
+
+## Over SSH (a VPS, a Mac mini with no screen)
+
+Everything above has a terminal form. On the computer that runs agents:
+
+```bash
+caprock up                 # or: caprock service install, to keep it running after you log out
+caprock setup              # the same checklist: [ok] or [  ], and the command for each missing step
+caprock setup --link       # then: access from anywhere on, a one-time link, and Allow by name
+caprock setup --agent codex on   # switch an agent on (or off) in the checklist
+```
+
+Or link it with one key instead of the link and Allow. On your laptop,
+`caprock machines key` prints a key (one use, 15 minutes) and the command
+for the other computer; there:
+
+```bash
+caprock join cj1-…         # access from anywhere on, your laptop allowed; it says what it did
+```
+
+`caprock join` with no key reads it from standard input, so the key stays
+out of your shell history.
+
+`caprock setup` prints each item with what to do and `run: <command>` for
+the ones a command fixes; run it, then `caprock setup` again. `caprock
+setup --link` ends by printing the link for your laptop (paste it in
+Settings → Computers, or `caprock machines add '<link>'` there) and waits
+to ask *"MacBook" wants to control this computer. Allow? [y/N]*. Later,
+`caprock machines pending` lists who waits and `caprock machines allow
+<name>` allows one.
+
+**Linux:** keep it running with nobody logged in — `caprock service install`,
+and once `loginctl enable-linger $USER` (as root or with polkit), or Caprock
+stops when your SSH session ends. `caprock setup` reminds you when lingering
+is off. Install Git with the package manager (`sudo apt install git`,
+`sudo dnf install git`, `sudo pacman -S git`). A project over SSH:
+**Clone a repository** in New agent on the laptop, or `git clone` it there
+and pick its folder.
+
+## What to check
+
+Tick each one, and note anything that is not true.
+
+- [ ] **One key.** **Add with a key** on the laptop, then `caprock join
+  <key>` (or **Join with a key**) on the new computer: it joins within a
+  minute with no Allow pressed, the laptop opens its page, and the same key
+  a second time is refused.
+- [ ] **The checklist.** On a fresh computer every missing step is named,
+  each with a button (or, on Linux and over SSH, the command), and it ticks
+  without a restart once done.
+- [ ] **Ready on the laptop.** The computer reads *ready* with its chips,
+  and **Start an agent there** opens New agent on it.
+- [ ] **Folders come from that computer.** The list shows its projects with
+  their full paths (backslashes on Windows), Browse opens its `dev` folder,
+  and a path that is not there says *not there*.
+- [ ] **A fresh computer.** With no projects it says *No projects on <name>
+  yet.*; **Clone a repository** shows where it lands, shows progress, and
+  picks the new folder when done.
+- [ ] **Typing.** Type into the terminal on the laptop; the agent answers.
+  Note roughly how the delay feels (instant, noticeable, annoying).
+- [ ] **One list.** The session is in the laptop's sidebar under that
+  computer, tagged with its name, and on Home under *On other computers*.
+- [ ] **Needs you.** Ask the agent to do something that needs permission (in
+  the default mode: "create a file hello.txt"). On the laptop, within a few
+  seconds the session moves to the top with an amber dot, and the desktop
+  app notifies you, ending *· on <name>*. On macOS and Linux the
+  notification carries **Approve** and **Deny**; on Windows a click opens
+  the session, whose prompt card answers it.
+- [ ] **Cost across computers.** **Cost → All computers** adds a row for
+  each computer and *Total (2 of 2)*.
+- [ ] **It goes away and comes back.** Quit Caprock there: within a minute
+  the laptop shows it *offline* with why, and never $0 for its cost. Start
+  it again: it comes back by itself.
+- [ ] **Remove.** On the computer that runs agents, Settings → Computers →
+  **Disconnect** the laptop (or `caprock machines revoke <name>`). The
+  laptop says *removed there* at once.
+
+## How to report
+
+- **In the app:** **Send feedback**, near the bottom of the sidebar. Say
+  which step, what you expected and what happened, attach a screenshot, and
+  leave your email or Telegram if you want an answer. **Send to Dima** takes
+  it to Caprock support at caprock.dev and nowhere else; the note above the
+  button says what is sent.
+- **On GitHub:** an issue at
+  [github.com/dspv/caprock/issues](https://github.com/dspv/caprock/issues),
+  if you prefer it public.
+
+Include, for both computers: the operating system, `caprock version`, and
+whether each one is the app or the command line. On the computer that runs
+agents, `caprock setup` says how it stands; on the laptop, `caprock
+machines` says how each computer stands.
+
+## The relay: how long a key takes, and running your own
+
+Everything between the two computers goes through a relay — by default
+`wss://relay.caprock.dev`, a Cloudflare Worker, or one you run. The relay is
+the other computer's choice: the laptop dials the relay named in the link it
+pasted.
+
+What it costs, measured: on 2026-11-06, with both ends on one Mac in Israel
+(Cloudflare served it from Tel Aviv), a keystroke's echo through
+`relay.caprock.dev` took 132 ms at the median and 213 ms at p95, against
+1.5 ms through a relay on the same machine ([.ai/21-app.md § The hosted
+relay, both ends on one Mac](../.ai/21-app.md)). The time is the trip to the
+relay and back, twice per keystroke, not Caprock's own work. Two computers
+on one home network reach the hosted relay the same way, so they pay about
+the same. From another country, or another Cloudflare location, nobody has
+measured it yet.
+
+**Run your own when** your computers are usually on one network or one
+private network (Tailscale, a VPN) and the delay in a remote terminal
+bothers you, or when you want nothing of yours, not even ciphertext and
+timing, to pass through a server Caprock runs. It is not worth it for
+reading sessions, answering prompts and the cost view, which send little.
+Nobody has measured a self-hosted relay between two real computers yet, so
+there is no figure for what you would gain; measure it with the steps under
+*Measuring a link*, below.
+
+1. **Start it** on a machine both computers reach — the other computer itself
+   is fine:
+
+   ```bash
+   caprock remote relay --addr 127.0.0.1:8787
+   ```
+
+   It listens without TLS on that address. On a private network only (your
+   LAN, Tailscale) you can listen on that network's address instead:
+   `--addr 100.x.y.z:8787` (the other computer's Tailscale address), and use
+   `ws://100.x.y.z:8787` below. Anywhere else, put it behind TLS — Caddy
+   (`your.relay.example { reverse_proxy 127.0.0.1:8787 }`) or a load balancer
+   — and use `wss://your.relay.example`. Keep it running with your service
+   manager, as Caprock's own service is.
+2. **Point the computer that runs agents at it:** `caprock remote on --relay
+   wss://your.relay.example` (over SSH is fine). Phones already paired with
+   the other computer through the old relay need pairing again.
+3. **Show a new link there** (`caprock pair --computer`, or *Show the link*)
+   and on the laptop **Disconnect** the other computer, then **Add** the new
+   link and allow the laptop there again: the relay travels in the link, and
+   the laptop keeps using the one it was paired with until then.
+4. Check: `caprock machines` on the laptop names the relay host for that
+   computer, and the Computers panel says *through <your relay>*.
+
+The relay sees the same as the hosted one: which machines talk, their IP
+addresses, when and how much — never what (end-to-end encrypted, Noise NK).
+It stores nothing.
+
+## Measuring a link, and what moving work frees (for the owner)
+
+Three open questions need two real computers; nothing below may be quoted
+until it has been run ([.ai/12-risks.md](../.ai/12-risks.md) OQ-17 to OQ-20).
+Use throwaway copies where it says so, never your working Caprock's data.
+
+**OQ-17 / OQ-18 — the link between two computers.** `bench/peer.mjs` puts
+both of its throwaway daemons on one computer, so it measures the trip to a
+relay and back from where that computer is — the relay's share of a link,
+not a link between two machines. Run it on the laptop once per relay:
+
+```bash
+go build -o /tmp/peer/caprock ./cmd/caprock && go build -o /tmp/peer/claude ./testdata/fakeclaude
+node bench/peer.mjs --bin /tmp/peer/caprock --claude /tmp/peer/claude --relay wss://relay.caprock.dev --out hosted.json
+node bench/peer.mjs --bin /tmp/peer/caprock --claude /tmp/peer/claude --relay wss://your.relay.example --out own.json
+```
+
+For the two computers themselves nothing is automated yet: in a session on
+the other computer, typed into from the laptop, note how the delay feels
+(instant, noticeable, annoying) on each relay. Send both files with the
+date and where you were.
+
+**OQ-19 — what running a task on the other computer frees on this one.**
+Pick one real task you would give an agent (the same prompt, the same
+repository at the same commit on both computers). On the laptop:
+
+```bash
+URL=$(caprock url)  # the configured port: 22776, or 4173 on an older install
+# Here: start the task on This Mac, then sample every 10 s until it ends.
+while sleep 10; do curl -s "$URL/v1/resources"; echo; done > oq19-here.jsonl
+# Elsewhere: start the same task on the other computer (New agent → Machine),
+# then sample the laptop again until it ends.
+while sleep 10; do curl -s "$URL/v1/resources"; echo; done > oq19-there.jsonl
+```
+
+Stop each loop with Ctrl+C when the task ends. Each line holds the laptop's
+one-minute load, available memory and every session's CPU and memory
+(`machine`, `sessions`). Send both files, the task, and both computers'
+model, cores and memory.
+
+**OQ-20 — is the other computer quicker at the work?** On each computer, in a
+clean clone of this repository at the same commit, three times each:
+
+```bash
+time go test ./...
+time (cd ui && npm ci && npm run build)
+```
+
+Send the six `real` times per computer with its model, cores, memory and OS,
+and the date. Until these come back, no page says the other computer is
+faster, frees anything, or that a link is instant.
+
+## What it does not do yet
+
+- New copies (worktrees), GitHub issues and attempts from the laptop's sheet:
+  set those up on the other computer.
+- A phone paired with the laptop does not see or answer the other computer's
+  sessions: access is never passed on. Pair the phone with the other computer
+  itself.
+- Windows notifications carry no buttons (the system's plugin reports none):
+  a click opens the session, whose prompt card answers it.
+- 2nd Brain across computers: unlinking two memories on one computer (an
+  undone *supersedes*) is not carried to the others; deleting or editing a
+  memory is.
+- After `caprock remote reset` on the laptop (new keys), every computer it
+  reached refuses it, because its access there is bound to the old key: add
+  each again with a new link.
