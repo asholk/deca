@@ -112,6 +112,10 @@ func (b *Bridge) openMini(ctx context.Context, m *Message, offset int) {
 	if !ok || !b.gate(m) {
 		return
 	}
+	if b.historyOnly() {
+		b.alfredReply(target, b.tr("Use /start to resume Alfred or /stop to stop him."), nil)
+		return
+	}
 	b.clearExpiredMiniCards(ctx)
 	if b.hasMiniDraft(target) {
 		b.say(m, "Confirm or cancel the current task first.")

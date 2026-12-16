@@ -22,18 +22,17 @@ func (b *Bridge) registerMenu(ctx context.Context, token, chat string) error {
 	}
 	commands := slices.Clone(Commands)
 	if b.historyOnly() {
-		commands = append(commands,
-			Command{Command: "status", Description: b.alfredStatusText("Show Alfred's status")},
-			Command{Command: "missed", Description: "Review tasks missed while disconnected"},
-			Command{Command: "projects", Description: "List registered projects"},
-			Command{Command: "project_create", Description: "Create a project in a parent folder"},
-			Command{Command: "project_rename", Description: "Rename a project by ID"},
-		)
+		commands = []Command{{"start", "Start Alfred"}, {"stop", "Stop Alfred"}}
 	}
 	for i := range commands {
 		commands[i].Description = b.tr(commands[i].Description)
 	}
 	client := b.client(token)
+	if b.historyOnly() {
+		if err := client.SetCommands(ctx, 0, commands); err != nil {
+			return err
+		}
+	}
 	if err := client.SetCommands(ctx, id, commands); err != nil {
 		return err
 	}
@@ -46,7 +45,14 @@ func (b *Bridge) registerMenu(ctx context.Context, token, chat string) error {
 // Russian translations for the bot's own interface. Session content and
 // user-provided text are kept intact.
 var russian = map[string]string{
-	"Messages and replies are available in this Telegram topic.": "Сообщения и ответы доступны прямо в этой теме Telegram.",
+	"Start Alfred":                                                               "Запустить Альфреда",
+	"Stop Alfred":                                                                "Остановить Альфреда",
+	"Alfred is ready. Send your task here.":                                      "Альфред готов. Напишите поручение здесь.",
+	"Alfred is stopped. Send /start to resume.":                                  "Альфред остановлен. Чтобы продолжить, отправьте /start.",
+	"I could not start the Alfred session. Try /start again.":                    "Не удалось запустить сессию Альфреда. Попробуйте /start ещё раз.",
+	"Use /start to resume Alfred or /stop to stop him.":                          "Команда /start запускает Альфреда, /stop останавливает его.",
+	"Alfred is paused in Telegram, but I could not confirm the session stopped.": "Приостановил приём поручений. Остановку сессии Альфреда подтвердить не удалось.",
+	"Messages and replies are available in this Telegram topic.":                 "Сообщения и ответы доступны прямо в этой теме Telegram.",
 	"Start a chat":          "Начать разговор",
 	"Show the session menu": "Показать меню сессий",
 	"• /open opens a list of sessions in this chat. Add text or files, then confirm the task.\n": "• /open открывает список сессий. Добавьте текст или файлы и подтвердите отправку.\n",

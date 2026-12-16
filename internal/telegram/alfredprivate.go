@@ -128,6 +128,14 @@ func (b *Bridge) handleAlfredPrivate(ctx context.Context, m *Message) bool {
 	setup := false
 	var project *AlfredProjectRequest
 	switch command {
+	case "/start", "/stop":
+		if b.gate(m) {
+			b.alfredLifecycle(ctx, target, owner, command == "/start")
+		}
+		return true
+	case "/open", "/menu", "/sessions":
+		b.alfredReply(target, b.tr("Use /start to resume Alfred or /stop to stop him."), nil)
+		return true
 	case "/cancel":
 		if b.hasMiniDraft(target) {
 			b.cancelMiniDraft(ctx, m)
@@ -139,7 +147,7 @@ func (b *Bridge) handleAlfredPrivate(ctx context.Context, m *Message) bool {
 		b.alfredInputMu.Unlock()
 		b.alfredReply(target, b.tr("Alfred setup cancelled."), nil)
 		return true
-	case "/start", "/alfred":
+	case "/alfred":
 		setup = true
 	case "/projects", "/project_create", "/project_rename":
 		request, usage := parseAlfredProject(command, args)

@@ -243,9 +243,11 @@ idea into its own task.
 Set `telegram_alfred_computer` to an already linked computer's name or ID on
 the bot holder. Set `telegram_alfred_workspace` to Alfred's dedicated
 absolute folder on that computer. The work computer must already send
-through the holder. In the first private conversation Alfred asks the
-owner to choose a model and approve starting his session. Subsequent tasks
-go to that same session. Alfred uses masculine forms when referring to himself
+through the holder. The private command menu offers `/start` and `/stop`.
+`/start` restores Alfred's linked session or starts it with the default Codex
+model on first use. `/stop` ends Alfred's session and pauses private task
+delivery until the owner sends `/start`. Subsequent tasks go to that same
+session. Alfred uses masculine forms when referring to himself
 in Russian. His card acknowledges the owner's message with a short line such
 as “One moment, sir.” The wording stays in place while he works. When an
 early public reply arrives, Alfred adds it to the card. The final answer

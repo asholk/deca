@@ -35,7 +35,7 @@ func (b *Bridge) alfredInputTarget(m *Message) (PrivateTarget, string, bool) {
 
 func (b *Bridge) alfredDraftCurrent(draft *alfredDraft) bool {
 	state := b.Store.Get()
-	return b.historyOnly() && b.Host.ChatOn() && b.sameMiniPair(draft.target) &&
+	return b.historyOnly() && !state.AlfredPaused && b.Host.ChatOn() && b.sameMiniPair(draft.target) &&
 		state.ChatID == draft.target.chat && draft.owner != "" &&
 		draft.owner == miniCacheOwner(draft.target.token, draft.target.chat, state.PairedAt) &&
 		(draft.machine == "" || b.NexusMachine == nil || draft.machine == b.alfredInputMachine())
@@ -76,6 +76,10 @@ func (b *Bridge) handleAlfredInput(ctx context.Context, m *Message, requestID st
 // dispatchAlfredItems requires alfredInputMu. Reply context can only qualify
 // a task whose instructions came from the paired owner.
 func (b *Bridge) dispatchAlfredItems(ctx context.Context, target PrivateTarget, owner, requestID, recoveryID, machine string, items []fwdItem, reply *Message, setup bool, project *AlfredProjectRequest) bool {
+	if b.Store.Get().AlfredPaused && project == nil {
+		b.alfredReply(target, b.tr("Alfred is stopped. Send /start to resume."), nil)
+		return false
+	}
 	draft := &alfredDraft{id: requestID, recoveryID: recoveryID, owner: owner, machine: machine, target: target, items: items}
 	if ctx.Err() != nil || !b.alfredDraftCurrent(draft) {
 		return false

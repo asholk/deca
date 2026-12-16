@@ -19,6 +19,10 @@ func (b *Bridge) showMenu(ctx context.Context, m *Message) {
 	if !ok || !b.gate(m) {
 		return
 	}
+	if b.historyOnly() {
+		b.alfredReply(target, b.tr("Use /start to resume Alfred or /stop to stop him."), nil)
+		return
+	}
 	if b.PersistentMenu {
 		b.sendReplyMenu(ctx, target, true)
 		return
@@ -34,7 +38,7 @@ func (b *Bridge) showMenu(ctx context.Context, m *Message) {
 }
 
 func (b *Bridge) keyboardCommand(m *Message, text string) string {
-	if !b.PersistentMenu || forwarded(m) {
+	if !b.PersistentMenu || b.historyOnly() || forwarded(m) {
 		return ""
 	}
 	if _, ok := b.privateTarget(m); !ok {
@@ -49,7 +53,7 @@ func (b *Bridge) keyboardCommand(m *Message, text string) string {
 }
 
 func (b *Bridge) restoreIdleMenu(ctx context.Context) {
-	if !b.PersistentMenu {
+	if !b.PersistentMenu || b.historyOnly() {
 		token, chat := b.Host.Bot()
 		b.retireReplyMenu(ctx, PrivateTarget{token: token, chat: chat})
 		return
@@ -97,7 +101,7 @@ func (b *Bridge) retireReplyMenu(ctx context.Context, target PrivateTarget) {
 }
 
 func (b *Bridge) sendReplyMenu(ctx context.Context, target PrivateTarget, force bool) {
-	if target.token == "" || target.chat == "" || !b.Host.ChatOn() || !b.sameMiniPair(target) {
+	if b.historyOnly() || target.token == "" || target.chat == "" || !b.Host.ChatOn() || !b.sameMiniPair(target) {
 		return
 	}
 	b.menuMu.Lock()

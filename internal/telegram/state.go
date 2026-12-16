@@ -73,6 +73,7 @@ type Ref struct {
 
 // State is the bridge's persisted state.
 type State struct {
+	AlfredPaused              bool                          `json:"alfred_paused,omitempty"`
 	AlfredSession             *alfredSession                `json:"alfred_session,omitempty"`
 	AlfredRequests            map[string]alfredPrivateRoute `json:"alfred_requests,omitempty"`
 	AlfredAlbumAliases        map[string]string             `json:"alfred_album_aliases,omitempty"`

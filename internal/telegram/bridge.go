@@ -775,7 +775,7 @@ func (b *Bridge) handle(ctx context.Context, u Update) {
 		b.command(ctx, m, command)
 		return
 	}
-	if (!strings.HasPrefix(text, "/") || forwarded(m)) && b.addMiniInput(ctx, m) {
+	if !b.historyOnly() && (!strings.HasPrefix(text, "/") || forwarded(m)) && b.addMiniInput(ctx, m) {
 		return
 	}
 	if b.handleAlfredPrivate(ctx, m) {
@@ -864,6 +864,7 @@ func (b *Bridge) tryPair(ctx context.Context, u Update) bool {
 		st.LastMiniSession = nil
 		st.Projects = nil
 		st.AlfredSession = nil
+		st.AlfredPaused = false
 		st.AlfredMissed = nil
 		st.AlfredAlbumAliases = nil
 		st.AlfredMissedOverflow = 0
@@ -1354,7 +1355,11 @@ func (b *Bridge) handleCallback(ctx context.Context, q *CallbackQuery) {
 		return
 	}
 	if strings.HasPrefix(q.Data, "pick:") {
-		b.nativeSessionChoice(ctx, q, toast)
+		if b.historyOnly() {
+			toast("Use /start to resume Alfred or /stop to stop him.")
+		} else {
+			b.nativeSessionChoice(ctx, q, toast)
+		}
 		return
 	}
 	if strings.HasPrefix(q.Data, "menu:") {

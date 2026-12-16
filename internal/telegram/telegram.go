@@ -536,10 +536,11 @@ type Command struct {
 
 // SetCommands gives the paired chat its own command menu.
 func (c *Client) SetCommands(ctx context.Context, chatID int64, cmds []Command) error {
-	return c.Call(ctx, "setMyCommands", map[string]any{
-		"commands": cmds,
-		"scope":    map[string]any{"type": "chat", "chat_id": chatID},
-	}, nil)
+	args := map[string]any{"commands": cmds}
+	if chatID != 0 {
+		args["scope"] = map[string]any{"type": "chat", "chat_id": chatID}
+	}
+	return c.Call(ctx, "setMyCommands", args, nil)
 }
 
 func (c *Client) UseCommandMenu(ctx context.Context, chatID int64) error {
