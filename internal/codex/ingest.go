@@ -725,6 +725,12 @@ func (in *Ingester) importSession(ctx context.Context, s *Session, delta bool) (
 			err = in.tool(ctx, s, *it.tool, info)
 		case it.result != nil:
 			err = in.result(ctx, s, *it.result, info)
+		case it.end != nil && s.Subagent:
+			// Account for the child without ending the parent request.
+			err = in.record(ctx, &event.Event{
+				SessionID: s.ID, Source: event.SourceCodex, Kind: event.KindAgentStop, Ts: it.end.At,
+				AgentID: s.ThreadID, Key: it.end.Key + ":" + s.ThreadID,
+			}, info, "subagent stop")
 		case it.end != nil:
 			payload, _ := json.Marshal(struct {
 				TurnID               string `json:"turn_id,omitempty"`
@@ -1559,8 +1565,9 @@ type savedFile struct {
 	Session string `json:"id"`
 	// Imported: a thread imported from another agent, which stores no
 	// events, so there are none to check for on restore.
-	Imported bool `json:"x,omitempty"`
-	TurnEnds bool `json:"turn_ends,omitempty"`
+	Imported      bool `json:"x,omitempty"`
+	TurnEnds      bool `json:"turn_ends,omitempty"`
+	SubagentStops bool `json:"subagent_stops,omitempty"`
 }
 
 // restoreSeen trusts a remembered file only while the store still has its
@@ -1589,9 +1596,9 @@ func (in *Ingester) restoreSeen(ctx context.Context) {
 			in.seen[path] = fileState{mod: time.Unix(0, f.Mod), size: f.Size, session: f.Session, imported: true}
 			continue
 		}
-		if !f.TurnEnds && time.Since(time.Unix(0, f.Mod)) < tailIdle {
-			// A recently active tab can be open at a turn already completed
-			// before this importer recorded boundaries. Re-read it once.
+		if (!f.TurnEnds || !f.SubagentStops) && time.Since(time.Unix(0, f.Mod)) < tailIdle {
+			// Re-read recent files once to recover newly recognized turn
+			// boundaries, including completed subagents still shown as live.
 			continue
 		}
 		var one int
@@ -1662,7 +1669,7 @@ func (in *Ingester) saveSeen(ctx context.Context) {
 	saved := make(map[string]savedFile, len(in.seen))
 	for path, f := range in.seen {
 		if f.session != "" {
-			saved[path] = savedFile{Mod: f.mod.UnixNano(), Size: f.size, Session: f.session, Imported: f.imported, TurnEnds: true}
+			saved[path] = savedFile{Mod: f.mod.UnixNano(), Size: f.size, Session: f.session, Imported: f.imported, TurnEnds: true, SubagentStops: true}
 		}
 	}
 	in.mu.Unlock()

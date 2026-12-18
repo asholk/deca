@@ -3,6 +3,7 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -492,8 +493,14 @@ func (q *msgQueue) sendLocked(ctx context.Context, id, text, via string, v api.Q
 	return api.SendResult{Queued: &m, Queue: v}, nil
 }
 
-// Claude Code accepts Ctrl+Enter as a CSI-u modified carriage return.
-const claudeSendImmediately = "\x1b[13;5u"
+// The Windows Claude TUI advertises Ctrl+X, Ctrl+S. ConPTY can turn
+// CSI-u Ctrl+Enter into a regular submit, which queues the message again.
+var claudeSendImmediately = func() string {
+	if runtime.GOOS == "windows" {
+		return "\x18\x13"
+	}
+	return "\x1b[13;5u"
+}()
 
 func canSteerClaudeText(text string) bool {
 	text = strings.TrimSpace(text)
@@ -580,7 +587,8 @@ func (q *msgQueue) SendNow(ctx context.Context, id string, mid int64) (api.Queue
 		return api.QueueView{}, api.ErrPromptWaiting
 	}
 	key := "\r"
-	if _, tracked := trackedTelegramPrompt(m.Via); tracked && a.Kind == agents.AgentClaude && w == api.WaitingTurn && canSteerClaudeText(m.Text) {
+	// Explicit Send now from the desktop must bypass Claude's own queue too.
+	if _, tracked := trackedTelegramPrompt(m.Via); (tracked || m.Via == "") && a.Kind == agents.AgentClaude && w == api.WaitingTurn && canSteerClaudeText(m.Text) {
 		if !q.canSteerClaude(id) {
 			return api.QueueView{}, api.ErrPromptWaiting
 		}
@@ -619,7 +627,7 @@ func (q *msgQueue) typeLocked(id, text, via string) error {
 // (ADR-053, 2026-10-17 amendment). Not when a hook has come from the session
 // since — the turn started — nor after another message went in, nor into a
 // menu (confirmMessage).
-func (q *msgQueue) confirmSent(id, text string, at time.Time) {
+func (q *msgQueue) confirmSent(id, text string, at time.Time, key string) {
 	time.Sleep(q.confirm)
 	unlock := q.lock(id)
 	defer unlock()
@@ -632,8 +640,8 @@ func (q *msgQueue) confirmSent(id, text string, at time.Time) {
 	if !still || !typedAt.Equal(at) {
 		return
 	}
-	if confirmMessage(q.sess, id, text) && q.d.log != nil {
-		q.d.log.Info("queue: the prompt still held the message; pressed Enter again", "component", "queue", "session_id", id)
+	if confirmMessageWithKey(q.sess, id, text, key) && q.d.log != nil {
+		q.d.log.Info("queue: the prompt still held the message; retried the submit shortcut", "component", "queue", "session_id", id)
 	}
 }
 
@@ -661,23 +669,53 @@ func typeMessageWithKey(s promptTyper, id, text string, gap time.Duration, typed
 	time.Sleep(enterGap(gap, len(body)))
 	if key == claudeSendImmediately {
 		// Recheck after the paste delay. Claude may have opened a dialog meanwhile.
-		if _, waiting := s.PendingPermission(id); waiting || !s.PromptHolds(id, text) {
-			return at, nil
+		deadline := time.Now().Add(650 * time.Millisecond)
+		for {
+			if _, waiting := s.PendingPermission(id); waiting {
+				return at, api.ErrPromptWaiting
+			}
+			if s.PromptHolds(id, text) {
+				break
+			}
+			if !time.Now().Before(deadline) {
+				return at, api.ErrPromptWaiting
+			}
+			time.Sleep(50 * time.Millisecond)
 		}
 	}
-	return at, s.Input(id, []byte(key))
+	return at, submitKey(s, id, key)
+}
+
+// ConPTY may deliver adjacent control bytes as one input event. Give
+// Claude a separate read for the second half of its sendNow chord.
+func submitKey(s promptTyper, id, key string) error {
+	if key == "\x18\x13" {
+		if err := s.Input(id, []byte{0x18}); err != nil {
+			return err
+		}
+		time.Sleep(75 * time.Millisecond)
+		if _, waiting := s.PendingPermission(id); waiting {
+			return api.ErrPromptWaiting
+		}
+		key = "\x13"
+	}
+	return s.Input(id, []byte(key))
 }
 
 // confirmMessage presses Enter when the session's prompt still shows text
 // and nothing waits for an answer, and says whether it did.
 func confirmMessage(s promptTyper, id, text string) bool {
+	return confirmMessageWithKey(s, id, text, "\r")
+}
+
+func confirmMessageWithKey(s promptTyper, id, text, key string) bool {
 	if _, waiting := s.PendingPermission(id); waiting {
 		return false
 	}
 	if !s.PromptHolds(id, text) {
 		return false
 	}
-	return s.Input(id, []byte("\r")) == nil
+	return submitKey(s, id, key) == nil
 }
 
 // enterGap is the pause before the Enter: gap, plus 25 ms for every quarter

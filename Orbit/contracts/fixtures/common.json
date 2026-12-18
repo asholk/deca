@@ -1,0 +1,231 @@
+{
+  "cases": [
+    {
+      "name": "ok",
+      "schema": "common.schema.json#/$defs/OkResponse",
+      "valid": true,
+      "data": {
+        "ok": true
+      }
+    },
+    {
+      "name": "insufficient balance",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": true,
+      "data": {
+        "error": {
+          "code": "insufficient_balance",
+          "message": "Недостаточно средств на балансе компании.",
+          "details": {
+            "required": "0.400000",
+            "available": "0.120000"
+          }
+        }
+      }
+    },
+    {
+      "name": "rate limited",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": true,
+      "data": {
+        "error": {
+          "code": "rate_limited",
+          "message": "Слишком много запросов.",
+          "retryAfter": 30
+        }
+      }
+    },
+    {
+      "name": "invalid params",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": true,
+      "data": {
+        "error": {
+          "code": "invalid_params",
+          "message": "Неверные параметры.",
+          "details": {
+            "issues": [
+              {
+                "path": "/aspect_ratio",
+                "message": "не из списка"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown code",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": false,
+      "data": {
+        "error": {
+          "code": "teapot",
+          "message": "x"
+        }
+      }
+    },
+    {
+      "name": "legacy string error",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": false,
+      "data": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "extra top-level field",
+      "schema": "common.schema.json#/$defs/ErrorEnvelope",
+      "valid": false,
+      "data": {
+        "error": {
+          "code": "forbidden",
+          "message": "Нет доступа."
+        },
+        "ok": false
+      }
+    },
+    {
+      "name": "money 0.030000",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": true,
+      "data": "0.030000"
+    },
+    {
+      "name": "money 12",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": true,
+      "data": "12"
+    },
+    {
+      "name": "money -3.5",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": true,
+      "data": "-3.5"
+    },
+    {
+      "name": "money 0",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": true,
+      "data": "0"
+    },
+    {
+      "name": "money 100.000001",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": true,
+      "data": "100.000001"
+    },
+    {
+      "name": "bad money 0.0300001",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": "0.0300001"
+    },
+    {
+      "name": "bad money 1e3",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": "1e3"
+    },
+    {
+      "name": "bad money 01.00",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": "01.00"
+    },
+    {
+      "name": "bad money .5",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": ".5"
+    },
+    {
+      "name": "bad money 1,00",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": "1,00"
+    },
+    {
+      "name": "bad money ",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": ""
+    },
+    {
+      "name": "bad money 12345678901234",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": "12345678901234"
+    },
+    {
+      "name": "money as number",
+      "schema": "common.schema.json#/$defs/Money",
+      "valid": false,
+      "data": 0.03
+    },
+    {
+      "name": "positive",
+      "schema": "common.schema.json#/$defs/MoneyPositive",
+      "valid": true,
+      "data": "0.000001"
+    },
+    {
+      "name": "zero is not positive",
+      "schema": "common.schema.json#/$defs/MoneyPositive",
+      "valid": false,
+      "data": "0.000000"
+    },
+    {
+      "name": "negative",
+      "schema": "common.schema.json#/$defs/MoneyNonNegative",
+      "valid": false,
+      "data": "-1.000000"
+    },
+    {
+      "name": "timestamp",
+      "schema": "common.schema.json#/$defs/Timestamp",
+      "valid": true,
+      "data": "2026-10-27T12:00:00.000Z"
+    },
+    {
+      "name": "timestamp with offset",
+      "schema": "common.schema.json#/$defs/Timestamp",
+      "valid": false,
+      "data": "2026-10-27T12:00:00+03:00"
+    },
+    {
+      "name": "timestamp without Z",
+      "schema": "common.schema.json#/$defs/Timestamp",
+      "valid": false,
+      "data": "2026-10-27T12:00:00"
+    },
+    {
+      "name": "job id",
+      "schema": "common.schema.json#/$defs/JobId",
+      "valid": true,
+      "data": "job_01JBXK6Z8Q4T3M2N1P0R9S0001"
+    },
+    {
+      "name": "job id with I",
+      "schema": "common.schema.json#/$defs/JobId",
+      "valid": false,
+      "data": "job_01JBXK6Z8Q4T3M2N1P0R9SIIII"
+    },
+    {
+      "name": "wrong prefix",
+      "schema": "common.schema.json#/$defs/JobId",
+      "valid": false,
+      "data": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001"
+    },
+    {
+      "name": "job error",
+      "schema": "common.schema.json#/$defs/JobError",
+      "valid": true,
+      "data": {
+        "code": "upstream_refused",
+        "message": "Запрос отклонён политикой контента ArgoLink.",
+        "retryable": false
+      }
+    }
+  ]
+}

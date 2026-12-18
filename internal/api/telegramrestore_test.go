@@ -29,6 +29,36 @@ func (f *restoreBoundAgents) Spawn(ctx context.Context, req any) (string, string
 	return f.fakeAgents.Spawn(ctx, req)
 }
 
+func TestBootUnusedClaudeSlot(t *testing.T) {
+	e := newEnv(t)
+	f := &restoreBoundAgents{fakeAgents: fakeAgents{avail: true, held: map[string]bool{}}, exits: map[string]agents.ExitReport{}}
+	s := New(Deps{Store: e.st, Version: "test", Token: "token", Agents: f})
+	ctx, db, cwd := t.Context(), e.st.DB(), t.TempDir()
+	for _, id := range []string{"unused", "worked", "stopped"} {
+		if err := store.UpsertSession(ctx, db, id, store.SessionPatch{Cwd: cwd, Agent: agents.AgentClaude}); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.MarkOwned(ctx, db, id, "", "claude", 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.SetExit(ctx, db, id, 1); err != nil {
+			t.Fatal(err)
+		}
+		f.exits[id] = agents.ExitReport{Unexpected: true, Stopped: id == "stopped"}
+	}
+	if _, err := db.ExecContext(ctx, "UPDATE sessions SET worked_at=1 WHERE session_id='worked'"); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"worked", "stopped", "unused", "unused"} {
+		if got, err := s.RestoreOwnedAtBoot(ctx, id); err != nil || (got == id) != (id == "unused") {
+			t.Fatalf("boot %s: %q, %v", id, got, err)
+		}
+	}
+	if len(f.empty) != 1 || f.empty[0].Agent != agents.AgentClaude || f.empty[0].EmptySlotID != "unused" || f.empty[0].Resume != "" {
+		t.Fatal("expected a single new Claude terminal under the original ID")
+	}
+}
+
 func TestRestoreBoundTelegramKeepsUnusedCodexSlot(t *testing.T) {
 	e := newEnv(t)
 	f := &restoreBoundAgents{fakeAgents: fakeAgents{avail: true, held: map[string]bool{}}, exits: map[string]agents.ExitReport{}}

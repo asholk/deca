@@ -1,0 +1,755 @@
+{
+  "cases": [
+    {
+      "name": "queued image",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "queued",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": null,
+        "progress": 0,
+        "etaSeconds": 40,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "pending image",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0003",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "pending",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": null,
+        "progress": 35,
+        "etaSeconds": 25,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "succeeded video",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "seedance-2.5",
+        "kind": "video",
+        "params": {
+          "prompt": "Волны на закате",
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "prompt": "Волны на закате",
+        "state": "succeeded",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:04:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:04:00.000Z",
+        "progress": 100,
+        "etaSeconds": 0,
+        "estimate": "1.250000",
+        "hold": null,
+        "cost": "1.250000",
+        "assets": [
+          {
+            "n": 0,
+            "kind": "video",
+            "mime": "video/mp4",
+            "width": 1280,
+            "height": 720,
+            "durationSec": 5,
+            "bytes": 7340032,
+            "sha256": "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752",
+            "expiresAt": "2026-11-03T12:04:00.000Z",
+            "url": "/api/jobs/job_01JBXK6Z8Q4T3M2N1P0R9S0002/assets/0"
+          }
+        ],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": null
+      }
+    },
+    {
+      "name": "outcome unknown",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0004",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "outcome_unknown",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:10:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:10:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": {
+          "code": "outcome_unknown",
+          "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "outcome unknown released",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0005",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "outcome_unknown",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T14:00:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:10:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": null,
+        "cost": "0.000000",
+        "assets": [],
+        "error": {
+          "code": "outcome_unknown",
+          "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": {
+          "action": "release",
+          "cost": "0.000000",
+          "reason": "ArgoLink подтвердил, что списания не было",
+          "by": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+          "at": "2026-10-27T14:00:00.000Z"
+        },
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "refused",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0006",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "failed",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:01:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": null,
+        "cost": "0.000000",
+        "assets": [],
+        "error": {
+          "code": "upstream_refused",
+          "message": "Запрос отклонён политикой контента ArgoLink.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "unknown state",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "running",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": null,
+        "progress": 0,
+        "etaSeconds": 40,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "progress 101",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "queued",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": null,
+        "progress": 101,
+        "etaSeconds": 40,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "extra field",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "queued",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": null,
+        "progress": 0,
+        "etaSeconds": 40,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        },
+        "upstream": {}
+      }
+    },
+    {
+      "name": "missing hold",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "queued",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": null,
+        "progress": 0,
+        "etaSeconds": 40,
+        "estimate": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "asset 1-based url garbage",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "seedance-2.5",
+        "kind": "video",
+        "params": {
+          "prompt": "Волны на закате",
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "prompt": "Волны на закате",
+        "state": "succeeded",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:04:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:04:00.000Z",
+        "progress": 100,
+        "etaSeconds": 0,
+        "estimate": "1.250000",
+        "hold": null,
+        "cost": "1.250000",
+        "assets": [
+          {
+            "n": 0,
+            "kind": "video",
+            "mime": "video/mp4",
+            "width": 1280,
+            "height": 720,
+            "durationSec": 5,
+            "bytes": 7340032,
+            "sha256": "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752",
+            "expiresAt": "2026-11-03T12:04:00.000Z",
+            "url": "https://cdn/x.mp4"
+          }
+        ],
+        "error": null,
+        "ackedAt": null,
+        "resolution": null,
+        "client": null
+      }
+    },
+    {
+      "name": "cancel by key",
+      "schema": "server.schema.json#/$defs/JobCancelByKeyRequest",
+      "valid": true,
+      "data": {
+        "idempotencyKey": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9"
+        },
+        "catalogVersion": "3f2a9c1d0b7e6a54",
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "cancel by key without key",
+      "schema": "server.schema.json#/$defs/JobCancelByKeyRequest",
+      "valid": false,
+      "data": {
+        "model": "nano-banana-pro",
+        "params": {
+          "prompt": "Кот"
+        }
+      }
+    },
+    {
+      "name": "cancel by key tombstone",
+      "schema": "server.schema.json#/$defs/Job",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0009",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9"
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "canceled",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:00:00.000Z",
+        "submittedAt": null,
+        "finishedAt": "2026-10-27T12:00:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.000000",
+        "hold": null,
+        "cost": "0.000000",
+        "assets": [],
+        "error": {
+          "code": "canceled",
+          "message": "Задача отменена пользователем до постановки в очередь"
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "list query",
+      "schema": "server.schema.json#/$defs/JobListQuery",
+      "valid": true,
+      "data": {
+        "state": "queued,pending",
+        "kind": "image",
+        "limit": 50
+      }
+    },
+    {
+      "name": "list query bad state",
+      "schema": "server.schema.json#/$defs/JobListQuery",
+      "valid": false,
+      "data": {
+        "state": "queued,running"
+      }
+    },
+    {
+      "name": "list",
+      "schema": "server.schema.json#/$defs/JobListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "seedance-2.5",
+            "kind": "video",
+            "params": {
+              "prompt": "Волны на закате",
+              "duration": 5,
+              "resolution": "720p"
+            },
+            "prompt": "Волны на закате",
+            "state": "succeeded",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:04:00.000Z",
+            "submittedAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:04:00.000Z",
+            "progress": 100,
+            "etaSeconds": 0,
+            "estimate": "1.250000",
+            "hold": null,
+            "cost": "1.250000",
+            "assets": [
+              {
+                "n": 0,
+                "kind": "video",
+                "mime": "video/mp4",
+                "width": 1280,
+                "height": 720,
+                "durationSec": 5,
+                "bytes": 7340032,
+                "sha256": "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752",
+                "expiresAt": "2026-11-03T12:04:00.000Z",
+                "url": "/api/jobs/job_01JBXK6Z8Q4T3M2N1P0R9S0002/assets/0"
+              }
+            ],
+            "error": null,
+            "ackedAt": null,
+            "resolution": null,
+            "client": null
+          },
+          {
+            "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0003",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "kind": "image",
+            "params": {
+              "prompt": "Кот в космосе, акварель",
+              "aspect_ratio": "16:9",
+              "image_urls": [
+                "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+              ]
+            },
+            "prompt": "Кот в космосе, акварель",
+            "state": "pending",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:00:00.000Z",
+            "submittedAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": null,
+            "progress": 35,
+            "etaSeconds": 25,
+            "estimate": "0.150000",
+            "hold": "0.150000",
+            "cost": null,
+            "assets": [],
+            "error": null,
+            "ackedAt": null,
+            "resolution": null,
+            "client": {
+              "machineId": "0123456789abcdef",
+              "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+              "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+            }
+          }
+        ],
+        "nextCursor": "eyJ0IjoxfQ"
+      }
+    },
+    {
+      "name": "list last page",
+      "schema": "server.schema.json#/$defs/JobListResponse",
+      "valid": true,
+      "data": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "ack",
+      "schema": "server.schema.json#/$defs/AckRequest",
+      "valid": true,
+      "data": {}
+    },
+    {
+      "name": "ack with assets",
+      "schema": "server.schema.json#/$defs/AckRequest",
+      "valid": false,
+      "data": {
+        "assets": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "ack response",
+      "schema": "server.schema.json#/$defs/AckResponse",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "ackedAt": "2026-10-27T12:05:00.000Z",
+        "purgeAfter": "2026-10-28T12:05:00.000Z"
+      }
+    },
+    {
+      "name": "usage month",
+      "schema": "server.schema.json#/$defs/UsageQuery",
+      "valid": true,
+      "data": {
+        "month": "2026-10",
+        "limit": 100
+      }
+    },
+    {
+      "name": "usage range",
+      "schema": "server.schema.json#/$defs/UsageQuery",
+      "valid": true,
+      "data": {
+        "from": "2026-10-01T00:00:00.000Z",
+        "to": "2026-10-15T00:00:00.000Z",
+        "cursor": "abc"
+      }
+    },
+    {
+      "name": "usage month and from",
+      "schema": "server.schema.json#/$defs/UsageQuery",
+      "valid": false,
+      "data": {
+        "month": "2026-10",
+        "from": "2026-10-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "usage unknown filter",
+      "schema": "server.schema.json#/$defs/UsageQuery",
+      "valid": false,
+      "data": {
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001"
+      }
+    },
+    {
+      "name": "usage",
+      "schema": "server.schema.json#/$defs/UsageListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "seedance-2.5",
+            "kind": "video",
+            "state": "succeeded",
+            "prompt": "Волны на закате",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:04:00.000Z",
+            "estimate": "1.250000",
+            "hold": null,
+            "cost": "1.250000"
+          }
+        ],
+        "nextCursor": null,
+        "totals": {
+          "count": 1,
+          "cost": "1.250000",
+          "held": "0.150000"
+        }
+      }
+    },
+    {
+      "name": "usage item with email is not user-facing",
+      "schema": "server.schema.json#/$defs/UsageItem",
+      "valid": false,
+      "data": {
+        "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "seedance-2.5",
+        "kind": "video",
+        "state": "succeeded",
+        "prompt": "Волны на закате",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:04:00.000Z",
+        "estimate": "1.250000",
+        "hold": null,
+        "cost": "1.250000",
+        "userEmail": "anna@example.com"
+      }
+    }
+  ]
+}

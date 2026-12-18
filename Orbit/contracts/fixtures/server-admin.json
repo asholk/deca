@@ -1,0 +1,1031 @@
+{
+  "cases": [
+    {
+      "name": "admin me",
+      "schema": "server.schema.json#/$defs/AdminMeResponse",
+      "valid": true,
+      "data": {
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+          "email": "boss@example.com",
+          "name": "Boss"
+        },
+        "isAdmin": true,
+        "serverVersion": "0.1.0",
+        "serverTime": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "users unassigned",
+      "schema": "server.schema.json#/$defs/AdminUsersQuery",
+      "valid": true,
+      "data": {
+        "filter": "unassigned",
+        "q": "anna",
+        "limit": 50
+      }
+    },
+    {
+      "name": "users bad filter",
+      "schema": "server.schema.json#/$defs/AdminUsersQuery",
+      "valid": false,
+      "data": {
+        "filter": "admins"
+      }
+    },
+    {
+      "name": "users",
+      "schema": "server.schema.json#/$defs/AdminUserList",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0003",
+            "email": "new@example.com",
+            "name": "New",
+            "createdAt": "2026-10-20T09:00:00.000Z",
+            "lastSeenAt": null,
+            "disabled": false,
+            "isAdmin": false,
+            "isNew": true,
+            "company": null,
+            "monthlyLimit": null,
+            "monthSpent": "0.000000",
+            "monthHeld": "0.000000",
+            "activeSessions": 1
+          },
+          {
+            "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "email": "anna@example.com",
+            "name": "Anna",
+            "createdAt": "2026-10-20T09:00:00.000Z",
+            "lastSeenAt": "2026-10-27T12:00:00.000Z",
+            "disabled": false,
+            "isAdmin": false,
+            "isNew": true,
+            "company": {
+              "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+              "name": "Acme",
+              "archived": false
+            },
+            "monthlyLimit": "50.000000",
+            "monthSpent": "12.340000",
+            "monthHeld": "1.200000",
+            "activeSessions": 2
+          }
+        ],
+        "nextCursor": null,
+        "counts": {
+          "all": 2,
+          "unassigned": 1,
+          "new": 2,
+          "disabled": 0
+        }
+      }
+    },
+    {
+      "name": "admin user",
+      "schema": "server.schema.json#/$defs/AdminUser",
+      "valid": true,
+      "data": {
+        "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "email": "anna@example.com",
+        "name": "Anna",
+        "createdAt": "2026-10-20T09:00:00.000Z",
+        "lastSeenAt": "2026-10-27T12:00:00.000Z",
+        "disabled": false,
+        "isAdmin": false,
+        "isNew": true,
+        "company": {
+          "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "name": "Acme",
+          "archived": false
+        },
+        "monthlyLimit": "50.000000",
+        "monthSpent": "12.340000",
+        "monthHeld": "1.200000",
+        "activeSessions": 2
+      }
+    },
+    {
+      "name": "user detail",
+      "schema": "server.schema.json#/$defs/AdminUserDetail",
+      "valid": true,
+      "data": {
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna",
+          "createdAt": "2026-10-20T09:00:00.000Z",
+          "lastSeenAt": "2026-10-27T12:00:00.000Z",
+          "disabled": false,
+          "isAdmin": false,
+          "isNew": true,
+          "company": {
+            "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "name": "Acme",
+            "archived": false
+          },
+          "monthlyLimit": "50.000000",
+          "monthSpent": "12.340000",
+          "monthHeld": "1.200000",
+          "activeSessions": 2
+        },
+        "sessions": [
+          {
+            "id": "sid_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "plugin",
+            "createdAt": "2026-10-27T09:00:00.000Z",
+            "lastUsedAt": "2026-10-27T12:00:00.000Z",
+            "machineId": null,
+            "hostname": null
+          },
+          {
+            "id": "sid_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "kind": "device",
+            "createdAt": "2026-10-27T09:00:00.000Z",
+            "lastUsedAt": "2026-10-27T12:00:00.000Z",
+            "machineId": "0123456789abcdef",
+            "hostname": "HOME-PC"
+          }
+        ],
+        "budget": {
+          "currency": "USD",
+          "companyBalance": "250.000000",
+          "companyHeld": "1.200000",
+          "companyAvailable": "248.800000",
+          "month": "2026-10",
+          "monthResetsAt": "2026-11-01T00:00:00.000Z",
+          "monthlyLimit": "50.000000",
+          "monthSpent": "12.340000",
+          "monthHeld": "1.200000",
+          "monthRemaining": "36.460000",
+          "canSpendUpTo": "36.460000"
+        },
+        "recentJobs": [
+          {
+            "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "seedance-2.5",
+            "kind": "video",
+            "params": {
+              "prompt": "Волны на закате",
+              "duration": 5,
+              "resolution": "720p"
+            },
+            "prompt": "Волны на закате",
+            "state": "succeeded",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:04:00.000Z",
+            "submittedAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:04:00.000Z",
+            "progress": 100,
+            "etaSeconds": 0,
+            "estimate": "1.250000",
+            "hold": null,
+            "cost": "1.250000",
+            "assets": [
+              {
+                "n": 0,
+                "kind": "video",
+                "mime": "video/mp4",
+                "width": 1280,
+                "height": 720,
+                "durationSec": 5,
+                "bytes": 7340032,
+                "sha256": "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752",
+                "expiresAt": "2026-11-03T12:04:00.000Z",
+                "url": "/api/jobs/job_01JBXK6Z8Q4T3M2N1P0R9S0002/assets/0"
+              }
+            ],
+            "error": null,
+            "ackedAt": null,
+            "resolution": null,
+            "client": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "assign",
+      "schema": "server.schema.json#/$defs/AssignCompanyRequest",
+      "valid": true,
+      "data": {
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001"
+      }
+    },
+    {
+      "name": "unassign",
+      "schema": "server.schema.json#/$defs/AssignCompanyRequest",
+      "valid": true,
+      "data": {
+        "companyId": null
+      }
+    },
+    {
+      "name": "assign missing",
+      "schema": "server.schema.json#/$defs/AssignCompanyRequest",
+      "valid": false,
+      "data": {}
+    },
+    {
+      "name": "limit",
+      "schema": "server.schema.json#/$defs/MonthlyLimitRequest",
+      "valid": true,
+      "data": {
+        "monthlyLimit": "50"
+      }
+    },
+    {
+      "name": "no limit",
+      "schema": "server.schema.json#/$defs/MonthlyLimitRequest",
+      "valid": true,
+      "data": {
+        "monthlyLimit": null
+      }
+    },
+    {
+      "name": "negative limit",
+      "schema": "server.schema.json#/$defs/MonthlyLimitRequest",
+      "valid": false,
+      "data": {
+        "monthlyLimit": "-1"
+      }
+    },
+    {
+      "name": "disable",
+      "schema": "server.schema.json#/$defs/DisabledRequest",
+      "valid": true,
+      "data": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "sign out",
+      "schema": "server.schema.json#/$defs/SignOutResponse",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "revokedSessions": 2
+      }
+    },
+    {
+      "name": "companies",
+      "schema": "server.schema.json#/$defs/CompanyListQuery",
+      "valid": true,
+      "data": {
+        "includeArchived": true
+      }
+    },
+    {
+      "name": "companies list",
+      "schema": "server.schema.json#/$defs/CompanyListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "name": "Acme",
+            "note": "Договор №17",
+            "archived": false,
+            "archivedAt": null,
+            "createdAt": "2026-10-01T08:00:00.000Z",
+            "key": {
+              "hasKey": true,
+              "last4": "x9Qa",
+              "setAt": "2026-10-01T08:05:00.000Z",
+              "setBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002"
+            },
+            "balance": "250.000000",
+            "held": "1.200000",
+            "available": "248.800000",
+            "memberCount": 5
+          },
+          {
+            "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "name": "Old Co",
+            "note": "",
+            "archived": true,
+            "archivedAt": "2026-10-27T10:00:00.000Z",
+            "createdAt": "2026-10-01T08:00:00.000Z",
+            "key": {
+              "hasKey": false,
+              "last4": null,
+              "setAt": null,
+              "setBy": null
+            },
+            "balance": "0.000000",
+            "held": "0.000000",
+            "available": "0.000000",
+            "memberCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "company exposes key",
+      "schema": "server.schema.json#/$defs/AdminCompany",
+      "valid": false,
+      "data": {
+        "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "name": "Acme",
+        "note": "Договор №17",
+        "archived": false,
+        "archivedAt": null,
+        "createdAt": "2026-10-01T08:00:00.000Z",
+        "key": {
+          "hasKey": true,
+          "last4": "x9Qa",
+          "setAt": "2026-10-01T08:05:00.000Z",
+          "setBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+          "apiKey": "sk-secret"
+        },
+        "balance": "250.000000",
+        "held": "1.200000",
+        "available": "248.800000",
+        "memberCount": 5
+      }
+    },
+    {
+      "name": "create",
+      "schema": "server.schema.json#/$defs/CompanyCreateRequest",
+      "valid": true,
+      "data": {
+        "name": "Acme",
+        "note": "Договор №17"
+      }
+    },
+    {
+      "name": "create empty name",
+      "schema": "server.schema.json#/$defs/CompanyCreateRequest",
+      "valid": false,
+      "data": {
+        "name": ""
+      }
+    },
+    {
+      "name": "company",
+      "schema": "server.schema.json#/$defs/AdminCompany",
+      "valid": true,
+      "data": {
+        "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "name": "Acme",
+        "note": "Договор №17",
+        "archived": false,
+        "archivedAt": null,
+        "createdAt": "2026-10-01T08:00:00.000Z",
+        "key": {
+          "hasKey": true,
+          "last4": "x9Qa",
+          "setAt": "2026-10-01T08:05:00.000Z",
+          "setBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002"
+        },
+        "balance": "250.000000",
+        "held": "1.200000",
+        "available": "248.800000",
+        "memberCount": 5
+      }
+    },
+    {
+      "name": "company detail",
+      "schema": "server.schema.json#/$defs/CompanyDetail",
+      "valid": true,
+      "data": {
+        "company": {
+          "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "name": "Acme",
+          "note": "Договор №17",
+          "archived": false,
+          "archivedAt": null,
+          "createdAt": "2026-10-01T08:00:00.000Z",
+          "key": {
+            "hasKey": true,
+            "last4": "x9Qa",
+            "setAt": "2026-10-01T08:05:00.000Z",
+            "setBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002"
+          },
+          "balance": "250.000000",
+          "held": "1.200000",
+          "available": "248.800000",
+          "memberCount": 5
+        },
+        "members": [
+          {
+            "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "email": "anna@example.com",
+            "name": "Anna",
+            "createdAt": "2026-10-20T09:00:00.000Z",
+            "lastSeenAt": "2026-10-27T12:00:00.000Z",
+            "disabled": false,
+            "isAdmin": false,
+            "isNew": true,
+            "company": {
+              "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+              "name": "Acme",
+              "archived": false
+            },
+            "monthlyLimit": "50.000000",
+            "monthSpent": "12.340000",
+            "monthHeld": "1.200000",
+            "activeSessions": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename",
+      "schema": "server.schema.json#/$defs/CompanyUpdateRequest",
+      "valid": true,
+      "data": {
+        "name": "Acme Ltd"
+      }
+    },
+    {
+      "name": "empty patch",
+      "schema": "server.schema.json#/$defs/CompanyUpdateRequest",
+      "valid": false,
+      "data": {}
+    },
+    {
+      "name": "set key",
+      "schema": "server.schema.json#/$defs/SetKeyRequest",
+      "valid": true,
+      "data": {
+        "apiKey": "alk_live_5f1c2d3e4f5a6b7c8d9e",
+        "validate": true
+      }
+    },
+    {
+      "name": "key with space",
+      "schema": "server.schema.json#/$defs/SetKeyRequest",
+      "valid": false,
+      "data": {
+        "apiKey": "alk live 5f1c"
+      }
+    },
+    {
+      "name": "ledger query",
+      "schema": "server.schema.json#/$defs/LedgerQuery",
+      "valid": true,
+      "data": {
+        "type": "charge",
+        "limit": 100
+      }
+    },
+    {
+      "name": "ledger",
+      "schema": "server.schema.json#/$defs/LedgerListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "led_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "type": "charge",
+            "amount": "-1.250000",
+            "balanceAfter": "298.750000",
+            "reason": "seedance-2.5 job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "createdBy": null,
+            "createdAt": "2026-10-27T12:04:00.000Z"
+          },
+          {
+            "id": "led_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "type": "topup",
+            "amount": "300.000000",
+            "balanceAfter": "300.000000",
+            "reason": "Счёт №42 оплачен",
+            "jobId": null,
+            "userId": null,
+            "createdBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "createdAt": "2026-10-01T08:10:00.000Z"
+          }
+        ],
+        "nextCursor": null,
+        "balance": "298.750000",
+        "held": "1.200000",
+        "available": "297.550000"
+      }
+    },
+    {
+      "name": "ledger entry",
+      "schema": "server.schema.json#/$defs/LedgerEntry",
+      "valid": true,
+      "data": {
+        "id": "led_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "type": "topup",
+        "amount": "300.000000",
+        "balanceAfter": "300.000000",
+        "reason": "Счёт №42 оплачен",
+        "jobId": null,
+        "userId": null,
+        "createdBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "createdAt": "2026-10-01T08:10:00.000Z"
+      }
+    },
+    {
+      "name": "ledger bad type",
+      "schema": "server.schema.json#/$defs/LedgerEntry",
+      "valid": false,
+      "data": {
+        "id": "led_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "type": "hold",
+        "amount": "300.000000",
+        "balanceAfter": "300.000000",
+        "reason": "Счёт №42 оплачен",
+        "jobId": null,
+        "userId": null,
+        "createdBy": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "createdAt": "2026-10-01T08:10:00.000Z"
+      }
+    },
+    {
+      "name": "topup",
+      "schema": "server.schema.json#/$defs/TopUpRequest",
+      "valid": true,
+      "data": {
+        "amount": "300",
+        "reason": "Счёт №42 оплачен"
+      }
+    },
+    {
+      "name": "topup zero",
+      "schema": "server.schema.json#/$defs/TopUpRequest",
+      "valid": false,
+      "data": {
+        "amount": "0.000",
+        "reason": "x"
+      }
+    },
+    {
+      "name": "topup negative",
+      "schema": "server.schema.json#/$defs/TopUpRequest",
+      "valid": false,
+      "data": {
+        "amount": "-5",
+        "reason": "x"
+      }
+    },
+    {
+      "name": "topup no reason",
+      "schema": "server.schema.json#/$defs/TopUpRequest",
+      "valid": false,
+      "data": {
+        "amount": "5",
+        "reason": "   "
+      }
+    },
+    {
+      "name": "adjust down",
+      "schema": "server.schema.json#/$defs/AdjustmentRequest",
+      "valid": true,
+      "data": {
+        "amount": "-12.5",
+        "reason": "Возврат ошибочного пополнения"
+      }
+    },
+    {
+      "name": "adjust zero",
+      "schema": "server.schema.json#/$defs/AdjustmentRequest",
+      "valid": false,
+      "data": {
+        "amount": "-0.000",
+        "reason": "x"
+      }
+    },
+    {
+      "name": "argolink balance",
+      "schema": "server.schema.json#/$defs/ArgoLinkBalanceResponse",
+      "valid": true,
+      "data": {
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "balance": "1834.220000",
+        "currency": "USD",
+        "raw": {
+          "balance": 1834.22,
+          "currency": "USD"
+        },
+        "fetchedAt": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "argolink balance unparsed",
+      "schema": "server.schema.json#/$defs/ArgoLinkBalanceResponse",
+      "valid": true,
+      "data": {
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "balance": null,
+        "currency": null,
+        "raw": {
+          "credits": "n/a"
+        },
+        "fetchedAt": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "admin usage",
+      "schema": "server.schema.json#/$defs/AdminUsageQuery",
+      "valid": true,
+      "data": {
+        "month": "2026-10",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "kind": "video",
+        "state": "succeeded,outcome_unknown"
+      }
+    },
+    {
+      "name": "admin usage bad",
+      "schema": "server.schema.json#/$defs/AdminUsageQuery",
+      "valid": false,
+      "data": {
+        "month": "2026-10",
+        "to": "2026-10-27T01:00:00.000Z"
+      }
+    },
+    {
+      "name": "admin usage response",
+      "schema": "server.schema.json#/$defs/AdminUsageResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "seedance-2.5",
+            "kind": "video",
+            "state": "succeeded",
+            "prompt": "Волны на закате",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:04:00.000Z",
+            "estimate": "1.250000",
+            "hold": null,
+            "cost": "1.250000",
+            "userEmail": "anna@example.com",
+            "companyName": "Acme"
+          }
+        ],
+        "nextCursor": null,
+        "totals": {
+          "count": 1,
+          "cost": "1.250000",
+          "held": "0.000000"
+        },
+        "byModel": [
+          {
+            "key": "seedance-2.5",
+            "label": "seedance-2.5",
+            "count": 1,
+            "cost": "1.250000"
+          }
+        ],
+        "byUser": [
+          {
+            "key": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "label": "anna@example.com",
+            "count": 1,
+            "cost": "1.250000"
+          }
+        ],
+        "byCompany": [
+          {
+            "key": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "label": "Acme",
+            "count": 1,
+            "cost": "1.250000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin usage item missing email",
+      "schema": "server.schema.json#/$defs/AdminUsageItem",
+      "valid": false,
+      "data": {
+        "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "seedance-2.5",
+        "kind": "video",
+        "state": "succeeded",
+        "prompt": "Волны на закате",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:04:00.000Z",
+        "estimate": "1.250000",
+        "hold": null,
+        "cost": "1.250000",
+        "companyName": "Acme"
+      }
+    },
+    {
+      "name": "audit query",
+      "schema": "server.schema.json#/$defs/AuditQuery",
+      "valid": true,
+      "data": {
+        "action": "ledger.topup",
+        "targetType": "company",
+        "targetId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "limit": 100
+      }
+    },
+    {
+      "name": "audit",
+      "schema": "server.schema.json#/$defs/AuditListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "aud_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "ts": "2026-10-01T08:10:00.000Z",
+            "actor": {
+              "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0002",
+              "email": "boss@example.com",
+              "name": "Boss"
+            },
+            "action": "ledger.topup",
+            "targetType": "company",
+            "targetId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "details": {
+              "amount": "300.000000",
+              "ledgerEntryId": "led_01JBXK6Z8Q4T3M2N1P0R9S0001"
+            },
+            "ip": "203.0.113.5"
+          },
+          {
+            "id": "aud_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "ts": "2026-10-27T09:00:00.000Z",
+            "actor": null,
+            "action": "auth.device_session",
+            "targetType": "session",
+            "targetId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "details": {
+              "machineId": "0123456789abcdef"
+            },
+            "ip": null
+          }
+        ],
+        "nextCursor": "c2"
+      }
+    },
+    {
+      "name": "unknown jobs",
+      "schema": "server.schema.json#/$defs/AdminJobsQuery",
+      "valid": true,
+      "data": {
+        "state": "outcome_unknown",
+        "unresolved": true,
+        "limit": 50
+      }
+    },
+    {
+      "name": "admin job",
+      "schema": "server.schema.json#/$defs/AdminJob",
+      "valid": true,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0004",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "outcome_unknown",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:10:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:10:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": {
+          "code": "outcome_unknown",
+          "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        },
+        "userEmail": "anna@example.com",
+        "companyName": "Acme",
+        "upstream": {
+          "upstreamJobId": null,
+          "lastStatus": "read timeout after 600 s",
+          "lastCheckedAt": "2026-10-27T12:10:00.000Z",
+          "attempts": 1,
+          "note": "Таймаут после отправки запроса"
+        }
+      }
+    },
+    {
+      "name": "admin job extra field",
+      "schema": "server.schema.json#/$defs/AdminJob",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0004",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "outcome_unknown",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:10:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:10:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": {
+          "code": "outcome_unknown",
+          "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        },
+        "userEmail": "anna@example.com",
+        "companyName": "Acme",
+        "upstream": {
+          "upstreamJobId": null,
+          "lastStatus": "read timeout after 600 s",
+          "lastCheckedAt": "2026-10-27T12:10:00.000Z",
+          "attempts": 1,
+          "note": "Таймаут после отправки запроса"
+        },
+        "secret": 1
+      }
+    },
+    {
+      "name": "admin job without upstream",
+      "schema": "server.schema.json#/$defs/AdminJob",
+      "valid": false,
+      "data": {
+        "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0004",
+        "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "prompt": "Кот в космосе, акварель",
+        "state": "outcome_unknown",
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:10:00.000Z",
+        "submittedAt": "2026-10-27T12:00:00.000Z",
+        "finishedAt": "2026-10-27T12:10:00.000Z",
+        "progress": 0,
+        "etaSeconds": null,
+        "estimate": "0.150000",
+        "hold": "0.150000",
+        "cost": null,
+        "assets": [],
+        "error": {
+          "code": "outcome_unknown",
+          "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+          "retryable": false
+        },
+        "ackedAt": null,
+        "resolution": null,
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        },
+        "userEmail": "anna@example.com",
+        "companyName": "Acme"
+      }
+    },
+    {
+      "name": "admin jobs",
+      "schema": "server.schema.json#/$defs/AdminJobList",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "job_01JBXK6Z8Q4T3M2N1P0R9S0004",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "kind": "image",
+            "params": {
+              "prompt": "Кот в космосе, акварель",
+              "aspect_ratio": "16:9",
+              "image_urls": [
+                "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+              ]
+            },
+            "prompt": "Кот в космосе, акварель",
+            "state": "outcome_unknown",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:10:00.000Z",
+            "submittedAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:10:00.000Z",
+            "progress": 0,
+            "etaSeconds": null,
+            "estimate": "0.150000",
+            "hold": "0.150000",
+            "cost": null,
+            "assets": [],
+            "error": {
+              "code": "outcome_unknown",
+              "message": "ArgoLink не ответил за 10 минут; результат неизвестен.",
+              "retryable": false
+            },
+            "ackedAt": null,
+            "resolution": null,
+            "client": {
+              "machineId": "0123456789abcdef",
+              "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+              "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+            },
+            "userEmail": "anna@example.com",
+            "companyName": "Acme",
+            "upstream": {
+              "upstreamJobId": null,
+              "lastStatus": "read timeout after 600 s",
+              "lastCheckedAt": "2026-10-27T12:10:00.000Z",
+              "attempts": 1,
+              "note": "Таймаут после отправки запроса"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "settle",
+      "schema": "server.schema.json#/$defs/ResolveRequest",
+      "valid": true,
+      "data": {
+        "action": "settle",
+        "cost": "0.150000",
+        "reason": "ArgoLink списал оплату (поддержка, тикет 991)"
+      }
+    },
+    {
+      "name": "release",
+      "schema": "server.schema.json#/$defs/ResolveRequest",
+      "valid": true,
+      "data": {
+        "action": "release",
+        "reason": "Списания не было"
+      }
+    },
+    {
+      "name": "settle without cost",
+      "schema": "server.schema.json#/$defs/ResolveRequest",
+      "valid": false,
+      "data": {
+        "action": "settle",
+        "reason": "x"
+      }
+    },
+    {
+      "name": "release with cost",
+      "schema": "server.schema.json#/$defs/ResolveRequest",
+      "valid": false,
+      "data": {
+        "action": "release",
+        "cost": "0",
+        "reason": "x"
+      }
+    }
+  ]
+}

@@ -6,6 +6,9 @@ integration, and Codex and Claude Code MCP tools. The desktop uses WebView2 on
 Windows. The Go daemon also serves the browser dashboard and can run as the
 Telegram holder on a server.
 
+- [Download DECA for Windows x64](https://github.com/asholk/deca/releases/latest/download/DECA-Setup.exe)
+- [Choose components in the first-run guide](caprock-rust/installer/README.md)
+- [Orbit CLI, Media and Telegram sources](Orbit/README.md)
 - [Installation and verification for an agent](docs/deca-install.md)
 - [Upstream sources and dependency licenses](docs/deca-sources.md)
 - [Apache License 2.0](LICENSE)

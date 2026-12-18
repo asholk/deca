@@ -1,0 +1,304 @@
+{
+  "cases": [
+    {
+      "name": "assigned user",
+      "schema": "server.schema.json#/$defs/MeResponse",
+      "valid": true,
+      "data": {
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "isAdmin": false,
+        "company": {
+          "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "name": "Acme",
+          "archived": false,
+          "hasKey": true
+        },
+        "budget": {
+          "currency": "USD",
+          "companyBalance": "250.000000",
+          "companyHeld": "1.200000",
+          "companyAvailable": "248.800000",
+          "month": "2026-10",
+          "monthResetsAt": "2026-11-01T00:00:00.000Z",
+          "monthlyLimit": "50.000000",
+          "monthSpent": "12.340000",
+          "monthHeld": "1.200000",
+          "monthRemaining": "36.460000",
+          "canSpendUpTo": "36.460000"
+        },
+        "canGenerate": true,
+        "blockedReason": null,
+        "serverTime": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "unassigned user",
+      "schema": "server.schema.json#/$defs/MeResponse",
+      "valid": true,
+      "data": {
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "isAdmin": false,
+        "company": null,
+        "budget": null,
+        "canGenerate": false,
+        "blockedReason": "no_company",
+        "serverTime": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "budget with number money",
+      "schema": "server.schema.json#/$defs/MeResponse",
+      "valid": false,
+      "data": {
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "isAdmin": false,
+        "company": {
+          "id": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "name": "Acme",
+          "archived": false,
+          "hasKey": true
+        },
+        "budget": {
+          "currency": "USD",
+          "companyBalance": 250,
+          "companyHeld": "1.200000",
+          "companyAvailable": "248.800000",
+          "month": "2026-10",
+          "monthResetsAt": "2026-11-01T00:00:00.000Z",
+          "monthlyLimit": "50.000000",
+          "monthSpent": "12.340000",
+          "monthHeld": "1.200000",
+          "monthRemaining": "36.460000",
+          "canSpendUpTo": "36.460000"
+        },
+        "canGenerate": true,
+        "blockedReason": null,
+        "serverTime": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "no monthly limit",
+      "schema": "server.schema.json#/$defs/BudgetSummary",
+      "valid": true,
+      "data": {
+        "currency": "USD",
+        "companyBalance": "250.000000",
+        "companyHeld": "1.200000",
+        "companyAvailable": "248.800000",
+        "month": "2026-10",
+        "monthResetsAt": "2026-11-01T00:00:00.000Z",
+        "monthlyLimit": null,
+        "monthSpent": "12.340000",
+        "monthHeld": "1.200000",
+        "monthRemaining": null,
+        "canSpendUpTo": "248.800000"
+      }
+    },
+    {
+      "name": "catalog",
+      "schema": "server.schema.json#/$defs/CatalogResponse",
+      "valid": true,
+      "data": {
+        "version": "3f2a9c1d0b7e6a54",
+        "models": [
+          {
+            "id": "nano-banana-pro",
+            "kind": "image",
+            "title": "Nano Banana Pro",
+            "params": {},
+            "pricing": {}
+          },
+          {
+            "id": "seedance-2.5",
+            "kind": "video",
+            "title": "Seedance 2.5",
+            "params": {},
+            "pricing": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "catalog without version",
+      "schema": "server.schema.json#/$defs/CatalogResponse",
+      "valid": false,
+      "data": {
+        "models": []
+      }
+    },
+    {
+      "name": "quote",
+      "schema": "server.schema.json#/$defs/QuoteRequest",
+      "valid": true,
+      "data": {
+        "model": "nano-banana-pro",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "catalogVersion": "3f2a9c1d0b7e6a54"
+      }
+    },
+    {
+      "name": "quote no params",
+      "schema": "server.schema.json#/$defs/QuoteRequest",
+      "valid": false,
+      "data": {
+        "model": "nano-banana-pro"
+      }
+    },
+    {
+      "name": "quote response",
+      "schema": "server.schema.json#/$defs/QuoteResponse",
+      "valid": true,
+      "data": {
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "catalogVersion": "3f2a9c1d0b7e6a54",
+        "estimate": "0.150000",
+        "breakdown": [
+          {
+            "label": "1 изображение 2K",
+            "amount": "0.150000"
+          }
+        ],
+        "canAfford": true,
+        "blockedBy": null
+      }
+    },
+    {
+      "name": "quote blocked",
+      "schema": "server.schema.json#/$defs/QuoteResponse",
+      "valid": true,
+      "data": {
+        "model": "seedance-2.5",
+        "kind": "video",
+        "catalogVersion": "3f2a9c1d0b7e6a54",
+        "estimate": "1.250000",
+        "breakdown": [],
+        "canAfford": false,
+        "blockedBy": "monthly_limit_exceeded"
+      }
+    },
+    {
+      "name": "upload",
+      "schema": "server.schema.json#/$defs/Upload",
+      "valid": true,
+      "data": {
+        "id": "upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "ref": "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "mime": "image/png",
+        "bytes": 482113,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "width": 1024,
+        "height": 768,
+        "createdAt": "2026-10-27T11:58:00.000Z",
+        "expiresAt": "2026-10-28T11:58:00.000Z"
+      }
+    },
+    {
+      "name": "upload gif",
+      "schema": "server.schema.json#/$defs/Upload",
+      "valid": false,
+      "data": {
+        "id": "upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "ref": "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "mime": "image/gif",
+        "bytes": 482113,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "width": 1024,
+        "height": 768,
+        "createdAt": "2026-10-27T11:58:00.000Z",
+        "expiresAt": "2026-10-28T11:58:00.000Z"
+      }
+    },
+    {
+      "name": "upload too large",
+      "schema": "server.schema.json#/$defs/Upload",
+      "valid": false,
+      "data": {
+        "id": "upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "ref": "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "mime": "image/png",
+        "bytes": 20971521,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "width": 1024,
+        "height": 768,
+        "createdAt": "2026-10-27T11:58:00.000Z",
+        "expiresAt": "2026-10-28T11:58:00.000Z"
+      }
+    },
+    {
+      "name": "submit image",
+      "schema": "server.schema.json#/$defs/JobSubmitRequest",
+      "valid": true,
+      "data": {
+        "model": "nano-banana-pro",
+        "params": {
+          "prompt": "Кот в космосе, акварель",
+          "aspect_ratio": "16:9",
+          "image_urls": [
+            "upload:upl_01JBXK6Z8Q4T3M2N1P0R9S0001"
+          ]
+        },
+        "catalogVersion": "3f2a9c1d0b7e6a54",
+        "client": {
+          "machineId": "0123456789abcdef",
+          "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "chatSessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+        }
+      }
+    },
+    {
+      "name": "submit minimal",
+      "schema": "server.schema.json#/$defs/JobSubmitRequest",
+      "valid": true,
+      "data": {
+        "model": "seedance-2.5",
+        "params": {
+          "prompt": "Волны на закате",
+          "duration": 5,
+          "resolution": "720p"
+        }
+      }
+    },
+    {
+      "name": "prompt outside params",
+      "schema": "server.schema.json#/$defs/JobSubmitRequest",
+      "valid": false,
+      "data": {
+        "model": "seedance-2.5",
+        "params": {
+          "prompt": "Волны на закате",
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "prompt": "x"
+      }
+    },
+    {
+      "name": "bad model id",
+      "schema": "server.schema.json#/$defs/JobSubmitRequest",
+      "valid": false,
+      "data": {
+        "model": "Nano Banana",
+        "params": {}
+      }
+    }
+  ]
+}

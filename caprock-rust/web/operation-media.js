@@ -21,7 +21,7 @@ export function replyMediaPaths(text) {
   for (const match of prose.matchAll(/:codex-file-citation\{[^\r\n}]+\}/g)) {
     if (/\bpurpose="output"/.test(match[0])) add(/\bpath="([^"]+)"/.exec(match[0])?.[1])
   }
-  for (const match of prose.matchAll(/!?(?:\[[^\]\n]+\])\((?:<([^<>\r\n]+)>|([^\s)]+))\)/g)) {
+  for (const match of prose.matchAll(/!?(?:\[[^\]\n]*\])\((?:<([^<>\r\n]+)>|([^\s)]+))\)/g)) {
     try { add(decodeURIComponent(match[1] || match[2]).replace(/^\/([a-z]:\/)/i, '$1')) }
     catch { /* Leave an invalid link as text. */ }
   }
@@ -111,7 +111,7 @@ function zoom(image) {
   dialog.append(large, close)
   document.body.append(dialog)
   const origin = image.getBoundingClientRect()
-  dialog.showModal()
+  document.dispatchEvent(new CustomEvent('deca-media-preview', {detail:dialog}))
   if (origin.width && large.complete && dialog.offsetWidth) {
     dialog.style.setProperty('--origin-x', (origin.left + origin.width / 2 - innerWidth / 2) + 'px')
     dialog.style.setProperty('--origin-y', (origin.top + origin.height / 2 - innerHeight / 2) + 'px')
@@ -189,7 +189,7 @@ export function linkMedia(wrapper) {
     link.type = 'button'
     link.className = 'media-link'
     link.title = path
-    link.textContent = ref.dataset.caption.includes('/') || ref.dataset.caption.includes('\\')
+    link.textContent = !ref.dataset.caption || ref.dataset.caption.includes('/') || ref.dataset.caption.includes('\\')
       ? mediaTitle(path.split('/').pop()) : mediaTitle(ref.dataset.caption)
     link.onclick = () => {
       wrapper.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -234,7 +234,16 @@ function fileActions(session, path, send) {
   return bar
 }
 
-export function mediaFigure(path, session, loadResult, onMissing, send) {
+// Look only inside the same session workspace. Orbit explicitly publishes each copy.
+export async function publishedMediaPath(path) {
+  if (!/^(?:[a-z]:\/|\/[^/])/i.test(path) || !localMediaPath(path)) return ''
+  const key = path[1] === ':' ? path.replace(/[A-Z]/g, c => c.toLowerCase()) : path
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))
+  const id = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
+  return 'DECA-previews/' + id + '/' + path.split('/').pop()
+}
+
+export function mediaFigure(path, session, loadResult, onMissing, send, allowPublishedCopy = false) {
   const wrapper = document.createElement('deca-media')
   const figure = document.createElement('figure')
   wrapper.append(figure)
@@ -251,11 +260,11 @@ export function mediaFigure(path, session, loadResult, onMissing, send) {
       if (!wrapper.isConnected) return
       delete wrapper.failedPreview
       wrapper.remove()
-      onMissing()
+      onMissing?.()
     }
     wrapper.failedPreview()
   }
-  function display(src, kind, fallback) {
+  function display(src, kind, fallback, file = path) {
     const media = document.createElement(kind)
     media.setAttribute('aria-label', filename)
     if (kind === 'img') {
@@ -277,7 +286,11 @@ export function mediaFigure(path, session, loadResult, onMissing, send) {
       const area = wrapper.closest('.history')
       const follow = area && followingHistory(area)
       mediaCaption(label, filename, path, media, kind, src)
-      if (path && send && src.startsWith('/preview/')) label.append(fileActions(session, path, send))
+      if (path && send && src.startsWith('/preview/')) label.append(fileActions(session, file, send))
+      if (file !== path) {
+        const info = label.querySelector('.media-info')
+        info.textContent = [t('Local copy'), info.textContent].filter(Boolean).join(' · ')
+      }
       figure.hidden = false
       linkMedia(wrapper)
       if (follow) area.scrollTop = area.scrollHeight
@@ -301,8 +314,15 @@ export function mediaFigure(path, session, loadResult, onMissing, send) {
   }
   function start() {
     if (!path) return void recorded()
-    const url = '/preview/' + encodeURIComponent(session) + '?path=' + encodeURIComponent(path)
-    display(url, /\.(mp4|mov|m4v|webm)$/i.test(path) ? 'video' : 'img', recorded)
+    const url = file => '/preview/' + encodeURIComponent(session) + '?path=' + encodeURIComponent(file)
+    const kind = /\.(mp4|mov|m4v|webm)$/i.test(path) ? 'video' : 'img'
+    display(url(path), kind, async () => {
+      if (allowPublishedCopy) {
+        const local = await publishedMediaPath(path).catch(() => '')
+        if (local) return display(url(local), kind, unavailable, local)
+      }
+      return recorded()
+    })
   }
   wrapper.startPreview = () => {
     delete wrapper.startPreview

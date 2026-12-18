@@ -3,6 +3,8 @@ package agents
 import (
 	"strings"
 	"unicode"
+
+	"github.com/dspv/caprock/internal/termbuf"
 )
 
 // Typing a message into an agent's prompt and checking that it went
@@ -52,7 +54,29 @@ func (m *Manager) PromptHolds(sessionID, text string) bool {
 // ClaudeComposerEmpty confirms the live terminal has an empty, bordered Claude input.
 func (m *Manager) ClaudeComposerEmpty(id string) bool {
 	a, ok := m.Get(id)
-	return ok && a.Kind == AgentClaude && a.Current() == id && a.ring != nil && claudeComposerEmpty(m.screen(a))
+	if !ok || a.Kind != AgentClaude || a.Current() != id || a.ring == nil {
+		return false
+	}
+	cols, rows := a.size()
+	lines, x, y := termbuf.ScreenCursor(a.ring.snapshot(), cols, rows)
+	return claudeComposerEmpty(lines) || claudeBareComposer(lines, x, y)
+}
+
+// A long turn can push the static borders out of the ConPTY replay.
+// Require the caret directly after an empty prompt and both adjacent
+// rows clear or ruled. Never infer an empty draft from output alone.
+func claudeBareComposer(lines []string, x, y int) bool {
+	if x != 2 || y < 1 || y+1 >= len(lines) || len(lines)-y > 8 ||
+		!strings.HasPrefix(lines[y], "\u276f") || strings.TrimSpace(lines[y]) != "\u276f" {
+		return false
+	}
+	for _, row := range []string{lines[y-1], lines[y+1]} {
+		if strings.TrimSpace(row) != "" && !isRule(row) {
+			return false
+		}
+	}
+	_, menu := readMenu(lines)
+	return !menu && terminalPromptFromScreen(lines) == "" && readChatDialog(lines).signature == ""
 }
 
 func claudeComposerEmpty(screen []string) bool {
@@ -70,7 +94,15 @@ func claudeComposerEmpty(screen []string) bool {
 		if len(screen)-i > 8 || !isRule(screen[i-2]) {
 			return false
 		}
-		return strings.TrimSpace(screen[i-1]) == "❯"
+		line := strings.TrimSpace(screen[i-1])
+		if line == "\u276f" {
+			return true
+		}
+		// Claude renders a queue hint in place of its empty input. Require
+		// the matching footer too, never a partial match on a user's draft.
+		footer := strings.ToLower(strings.Join(screen[i+1:], " "))
+		return collapse(line) == "\u276f Press up to edit queued messages" &&
+			strings.Contains(footer, "ctrl+x ctrl+s to send now")
 	}
 	return false
 }

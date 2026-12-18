@@ -86,7 +86,7 @@ func (q *msgQueue) typeTrackedWithKey(id, text, via string, queueID int64, deque
 			q.d.log.Warn("telegram: could not save the Alfred terminal submission", "err", err)
 		}
 	}
-	go q.confirmSent(id, text, at)
+	go q.confirmSent(id, text, at, key)
 	return kept, nil
 }
 

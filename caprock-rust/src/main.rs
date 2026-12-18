@@ -5,11 +5,15 @@ mod daemon;
 #[cfg(windows)]
 mod desktop;
 #[cfg(windows)]
+mod duck;
+#[cfg(windows)]
 mod instance;
 mod lifecycle;
 mod server;
 #[cfg(windows)]
 mod startup;
+#[cfg(windows)]
+mod tray;
 
 use std::{env, error::Error, net::Ipv4Addr};
 
@@ -18,6 +22,14 @@ use server::Access;
 use tokio::net::TcpListener;
 
 fn main() {
+    #[cfg(windows)]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|s| s == "--voice-volume")
+    {
+        duck::listen();
+        return;
+    }
     let result = run();
     if let Err(error) = result {
         eprintln!("DECA: {error}");

@@ -75,6 +75,15 @@ func TestSubagentTurnsSurviveBesideTheParents(t *testing.T) {
 			// request completes without the call's output (closeCalls).
 			t.Errorf("%v: %d subagent events marked as its sidechain, want 4", order, n)
 		}
+		if n := count(t, h.out, `SELECT COUNT(*) FROM events
+            WHERE source = 'codex' AND kind = 'agent.stop' AND agent_id = '`+childID+`'
+              AND sid = (SELECT sid FROM sessions WHERE session_id = '`+parentID+`')`); n != 1 {
+			t.Errorf("%v: %d subagent stop events, want 1", order, n)
+		}
+		if n := count(t, h.out, `SELECT COUNT(*) FROM events
+            WHERE source = 'codex' AND kind = 'turn.end' AND agent_id = '`+childID+`'`); n != 0 {
+			t.Errorf("%v: %d child turn.end events, want 0", order, n)
+		}
 		h.assertRollupsMatchEvents()
 	}
 }

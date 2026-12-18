@@ -23,6 +23,12 @@ import (
 // whatever the output drew after that, which for a dialog on the screen now is
 // the part that matters. cols or rows ≤ 0 pick a wide default.
 func Screen(b []byte, cols, rows int) []string {
+	lines, _, _ := ScreenCursor(b, cols, rows)
+	return lines
+}
+
+// ScreenCursor returns the grid and zero-based caret from the same replay.
+func ScreenCursor(b []byte, cols, rows int) ([]string, int, int) {
 	if cols <= 0 {
 		cols = 512
 	}
@@ -42,7 +48,7 @@ func Screen(b []byte, cols, rows int) []string {
 		}
 		out[i] = strings.TrimRight(sb.String(), " ")
 	}
-	return out
+	return out, s.x, s.y
 }
 
 type screen struct {

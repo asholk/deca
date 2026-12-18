@@ -9,7 +9,7 @@ const safeURL = (value) => {
   return ''
 }
 
-export function connectionPanels({ api, node, button, field, fill, input, checkLabel, attachForm }) {
+export function connectionPanels({ api, node, button, field, fill, input, checkLabel, attachForm, telegramAccount, telegramEnabled = true }) {
   const section = (title) => {
     const panel = node('section', undefined, 'panel connection-panel')
     const status = node('p', t('Reading connection…'), 'subtle')
@@ -104,7 +104,43 @@ export function connectionPanels({ api, node, button, field, fill, input, checkL
   }
   api('phone-status').then(drawPhone).catch((error) => { phone.status.textContent = t(error.message) })
 
+  if (!telegramEnabled) return [phone.panel, null]
   const telegram = section('Telegram')
+  if (window.__CAPROCK_NATIVE__ && document.documentElement.dataset.native === 'windows') {
+    const personal = node('section', undefined, 'orbit-card')
+    const heading = node('div')
+    const badge = node('small', '', 'subtle')
+    const identity = node('strong', 'Telegram')
+    heading.append(identity, badge)
+    const note = node('small', t('Sign in locally with your own Telegram API credentials. Never paste them in chat.'))
+    note.setAttribute('role', 'status')
+    const buttons = node('div', undefined, 'connection-actions')
+    const connect = button(t('Sign in'), async () => {
+      connect.disabled = true
+      try {
+        const response = await api('orbit-telegram', 'POST', {})
+        note.textContent = t(response.opened ? 'Finish sign-in in the local window, then refresh.' : 'Orbit Telegram unavailable')
+      } catch { note.textContent = t('Orbit Telegram unavailable') }
+      finally { connect.disabled = false }
+    })
+    const refresh = button(t('Refresh'), update)
+    async function update() {
+      if (refresh.disabled) return
+      refresh.disabled = connect.disabled = true
+      badge.textContent = t('Reading connection…')
+      const state = await api('orbit-telegram').catch(() => ({}))
+      badge.textContent = t(state.connected == null ? 'Unavailable' : state.connected ? 'Signed in' : 'Signed out')
+      badge.className = state.connected ? 'orbit-ok' : 'subtle'
+      connect.hidden = !!state.connected
+      identity.textContent = state.connected ? (await telegramAccount()).title || 'Telegram' : t('Personal Telegram')
+      note.textContent = t(state.connected ? 'Alfred is linked separately.' : 'Sign in locally with your own Telegram API credentials. Never paste them in chat.')
+      refresh.disabled = connect.disabled = false
+    }
+    buttons.append(connect, refresh)
+    personal.append(heading, note, buttons)
+    telegram.panel.insertBefore(personal, telegram.content)
+    telegram.panel.onSelected = update
+  }
   let telegramGeneration = 0
   function drawTelegram(state, holders) {
     const generation = ++telegramGeneration

@@ -24,6 +24,12 @@ use crate::daemon::{Credentials, DEVICE, Daemon, Failure, Launch, TERM_PROTOCOL}
 use crate::lifecycle::Lifecycle;
 
 mod clickup;
+#[cfg(windows)]
+pub(crate) mod html;
+pub(crate) mod orbit;
+mod plugins;
+mod telegram_folder;
+mod unreal;
 mod voice;
 
 #[derive(Clone)]
@@ -105,9 +111,13 @@ pub fn app(daemon: Daemon, access: Access) -> Router {
         access,
         lifecycle: Arc::default(),
     };
-    Router::new()
+    let router = Router::new();
+    #[cfg(windows)]
+    let router = router.route("/html-preview/{key}", get(html::serve));
+    router
         .route("/", get(index))
         .route("/assets/{name}", get(asset))
+        .route("/api/plugins", get(plugins::status).post(plugins::install))
         .route("/plugins/voice/{name}", get(voice::plugin))
         .route(
             "/api/voice/{session}/{note}",
@@ -115,7 +125,14 @@ pub fn app(daemon: Daemon, access: Access) -> Router {
         )
         .route("/voice/{note}", get(voice::play))
         .route("/preview/{session}", get(preview))
+        .route("/api/orbit-telegram", get(orbit::personal_telegram).post(orbit::personal_telegram))
+        .route("/api/telegram-tree", axum::routing::post(orbit::telegram_tree))
+        .route("/api/orbit-studio", get(orbit::studio))
+        .route("/api/orbit-media", get(orbit::status).post(orbit::change))
+        .route("/api/unreal", get(unreal::status))
         .route("/api/clickup", get(clickup::notifications))
+        .route("/api/clickup/destination", get(clickup::destination).post(clickup::destination))
+        .route("/api/clickup/reply", axum::routing::post(clickup::reply))
         .route("/api/{action}", any(local))
         .route("/api/machines/{id}", any(machine))
         .route("/api/target/{machine}/{*operation}", any(target))
@@ -133,6 +150,7 @@ async fn browser_boundary(State(app): State<App>, request: Request, next: Next) 
         .get(header::HOST)
         .and_then(|value| value.to_str().ok());
     let origin = headers.get(header::ORIGIN);
+    let preview = request.uri().path().starts_with("/html-preview/");
     let recognizer = request.uri().path() == "/assets/voice-worker.js";
     let socket = request.uri().path().starts_with("/socket/");
     let api = request.uri().path().starts_with("/api/");
@@ -161,6 +179,7 @@ async fn browser_boundary(State(app): State<App>, request: Request, next: Next) 
         .into_response();
     }
     let mut response = next.run(request).await;
+    let preview = preview && response.status().is_success();
     let headers = response.headers_mut();
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     headers.insert(
@@ -171,13 +190,19 @@ async fn browser_boundary(State(app): State<App>, request: Request, next: Next) 
         header::REFERRER_POLICY,
         HeaderValue::from_static("no-referrer"),
     );
+    if preview {
+        headers.insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(
+            "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        ));
+        return response;
+    }
     headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
     // xterm sets element styles dynamically. Scripts and network access stay same-origin.
     headers.insert(
         header::CONTENT_SECURITY_POLICY,
         HeaderValue::from_static(
             if recognizer { "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" } else {
-            "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
+            "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
         ),
     );
     response
@@ -254,6 +279,7 @@ async fn preview(
 
 async fn asset(Path(name): Path<String>) -> Response {
     let (kind, bytes): (&str, &[u8]) = match name.as_str() {
+        "deca-icon.png" => ("image/png", include_bytes!("../assets/deca-icon.png")),
         "codex-spritesheet-v4.webp" => (
             "image/webp",
             include_bytes!("../web/codex-spritesheet-v4.webp"),
@@ -270,9 +296,17 @@ async fn asset(Path(name): Path<String>) -> Response {
             "text/javascript; charset=utf-8",
             include_bytes!("../web/voice/capture.js"),
         ),
+        "plugins.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../web/plugins.js"),
+        ),
         "hotkeys.js" => (
             "text/javascript; charset=utf-8",
             include_bytes!("../web/hotkeys.js"),
+        ),
+        "updates.txt" => (
+            "text/plain; charset=utf-8",
+            include_bytes!(concat!(env!("OUT_DIR"), "/updates.txt")),
         ),
         "clickup.js" => (
             "text/javascript; charset=utf-8",
@@ -313,6 +347,10 @@ async fn asset(Path(name): Path<String>) -> Response {
         "terminal.js" => (
             "text/javascript; charset=utf-8",
             include_bytes!("../web/terminal.js"),
+        ),
+        "plugins.css" => (
+            "text/css; charset=utf-8",
+            include_bytes!("../web/plugins.css"),
         ),
         "workspace.css" => (
             "text/css; charset=utf-8",
@@ -423,6 +461,9 @@ async fn local(State(app): State<App>, Path(action): Path<String>, request: Requ
                 .await?
         }
         (Method::GET, "overview") => overview(&app, credentials).await?,
+        (Method::POST, "telegram-folder") if !app.access.phone => {
+            telegram_folder::prepare(daemon, request).await?
+        }
         (method, action) if !app.access.phone && connection_setting(&method, action).is_some() => {
             let path = connection_setting(&method, action).expect("allowed connection setting");
             let payload = if matches!(method, Method::PUT | Method::POST) {
@@ -578,6 +619,7 @@ async fn machine(State(app): State<App>, Path(id): Path<String>, request: Reques
 #[derive(Default, Deserialize)]
 struct TargetQuery {
     active: Option<bool>,
+    history: Option<bool>,
     dir: Option<String>,
     before: Option<u64>,
     event: Option<i64>,
@@ -668,31 +710,114 @@ fn visual_file(path: &std::path::Path) -> bool {
     )
 }
 
-#[cfg(windows)]
-fn copy_file(root: &str, path: &str) -> bool {
-    use std::{os::windows::process::CommandExt, path::Path, process::Command};
+fn session_file(root: &str, path: &str) -> Option<std::path::PathBuf> {
+    use std::path::Path;
     let root = Path::new(root);
     if !root.is_absolute() {
+        return None;
+    }
+    let file = root.join(path).canonicalize().ok()?;
+    let root = root.canonicalize().ok()?;
+    (file.starts_with(root) && file.is_file()).then_some(file)
+}
+
+fn gallery_text_path(path: &str) -> bool {
+    if path.len() > 4096 || path.contains([':', '\u{0}']) || path.starts_with(['/', '\\']) {
         return false;
     }
-    let Ok(file) = root.join(path).canonicalize() else {
-        return false;
-    };
-    let Ok(root) = root.canonicalize() else {
-        return false;
-    };
-    if !file.starts_with(root) || !file.is_file() || !visual_file(&file) {
+    let lower = path.to_ascii_lowercase();
+    if lower.split(['/', '\\']).any(|part| {
+        part.is_empty() || part.starts_with('.') || part.contains("credential")
+            || part.contains("secret") || part == "auth.json" || part == "token.json"
+    }) {
         return false;
     }
+    matches!(lower.rsplit_once('.').map(|(_, ext)| ext),
+        Some("txt" | "md" | "markdown" | "rst" | "log" | "csv" | "tsv" | "json" | "jsonl"
+            | "xml" | "yaml" | "yml" | "toml" | "ini" | "html" | "htm" | "css" | "js"
+            | "jsx" | "ts" | "tsx" | "cjs" | "mjs" | "cts" | "mts" | "py" | "go" | "rs"
+            | "sh" | "ps1" | "c" | "cpp" | "h" | "java" | "sql"))
+}
+
+fn gallery_excerpt(root: &str, path: &str) -> Option<String> {
+    use std::io::Read;
+    if !gallery_text_path(path) {
+        return None;
+    }
+    let file = session_file(root, path)?;
+    let base = std::path::Path::new(root).canonicalize().ok()?;
+    let relative = file.strip_prefix(base).ok()?.to_str()?;
+    if !gallery_text_path(relative) {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(file).ok()?.take(2048).read_to_end(&mut bytes).ok()?;
+    if bytes.contains(&0) {
+        return None;
+    }
+    let text = match std::str::from_utf8(&bytes) {
+        Ok(text) => text,
+        Err(e) if e.error_len().is_none() && bytes.len() == 2048 =>
+            std::str::from_utf8(&bytes[..e.valid_up_to()]).ok()?,
+        Err(_) => return None,
+    };
+    let text = text.trim_start_matches('\u{feff}').trim();
+    if text.is_empty() || text.contains("PRIVATE KEY-----") {
+        return None;
+    }
+    Some(text.chars().take(360).collect())
+}
+
+fn document_file(path: &std::path::Path) -> bool {
+    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or_default();
+    matches!(ext.to_ascii_lowercase().as_str(),
+        "pdf" | "md" | "markdown" | "txt" | "csv" | "tsv" | "json" | "log"
+        | "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx" | "odt" | "ods" | "odp"
+        | "rtf" | "mp3" | "wav" | "m4a" | "flac" | "ogg" | "zip" | "7z" | "rar")
+}
+
+#[cfg(windows)]
+fn shell_file(path: &std::path::Path) -> Option<&str> {
+    let name = path.to_str()?.strip_prefix(r"\\?\")?;
+    std::path::Path::new(name).is_absolute().then_some(name)
+}
+
+#[cfg(windows)]
+fn open_document(file: &std::path::Path) -> Result<(), Failure> {
+    use std::ptr::null;
+    use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+    use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+
+    let name = shell_file(file).ok_or_else(not_found)?;
+    let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+    let result = unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED)
+            .ok()
+            .map_err(|_| Failure::bad("Could not initialize the Windows shell"))?;
+        let opened = ShellExecuteW(std::ptr::null_mut(), null(), wide.as_ptr(), null(), null(), SW_SHOWNORMAL);
+        CoUninitialize();
+        opened as usize
+    };
+    if result <= 32 {
+        return Err(Failure::bad(format!("Windows could not open this file (code {result})")));
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn open_document(_: &std::path::Path) -> Result<(), Failure> {
+    Err(Failure::bad("Open this file on the Windows desktop"))
+}
+
+#[cfg(windows)]
+fn copy_file(file: &std::path::Path) -> bool {
+    use std::{os::windows::process::CommandExt, path::Path, process::Command};
     let Some(windows) = std::env::var_os("SystemRoot") else {
         return false;
     };
-    let Some(name) = file.to_str().and_then(|p| p.strip_prefix(r"\\?\")) else {
+    let Some(name) = shell_file(file) else {
         return false;
     };
-    if !Path::new(name).is_absolute() {
-        return false;
-    }
     // Pass the path as data only. FileDropList puts CF_HDROP on the clipboard.
     Command::new(Path::new(&windows).join(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
         .args(["-NoProfile", "-NonInteractive", "-STA", "-Command",
@@ -703,8 +828,31 @@ fn copy_file(root: &str, path: &str) -> bool {
 }
 
 #[cfg(not(windows))]
-fn copy_file(_: &str, _: &str) -> bool {
+fn copy_file(_: &std::path::Path) -> bool {
     false
+}
+
+// Build a continuation from a fresh daemon record only. The caller supplies
+// no path, prompt, command, subscription or agent-native thread identifier.
+fn codex_continuation(id: &str, source: &Value) -> Result<Value, Failure> {
+    if source["session_id"] != id
+        || source["agent"] != "codex"
+        || source["status"] != "ended"
+        || source["resume"]["ok"] != true
+        || source["cwd"].as_str().is_none_or(|cwd| cwd.trim().is_empty())
+    {
+        return Err(Failure::bad("This Codex session is not available to continue."));
+    }
+    let mut data = json!({
+        "agent":"codex", "cwd":source["cwd"], "resume":id, "fork":false,
+        "permission_mode":"default"
+    });
+    for field in ["model", "effort"] {
+        if let Some(value) = source[field].as_str().filter(|s| !s.is_empty()) {
+            data[field] = json!(value);
+        }
+    }
+    Ok(data)
 }
 
 async fn target(
@@ -728,6 +876,11 @@ async fn target(
         ));
     }
     let path = match (&method, segments.as_slice()) {
+        (&Method::POST, ["paste-image"]) if !app.access.phone && machine == "local" => {
+            let image: PastedImage = sized_body(request, 14 << 20).await?;
+            payload = Some(image.payload()?);
+            "/v1/paste".into()
+        }
         (&Method::GET, ["catalog"]) => "/v1/agents/catalog".into(),
         (&Method::GET, ["subscriptions" | "sign-ins"]) => "/v1/subscriptions".into(),
         (&Method::POST, ["sign-ins"]) => {
@@ -756,6 +909,16 @@ async fn target(
                 payload = Some(json!(body::<NexusBinding>(request).await?));
             }
             "/v1/telegram/nexus".into()
+        }
+        (&Method::POST, ["nexus", "unlink"]) if !app.access.phone && machine == "local" => {
+            let unlink = body::<NexusUnlink>(request).await?;
+            if !unlink.chat.parse::<i64>().is_ok_and(|id| id < 0)
+                || unlink.thread == 0 || unlink.session.is_empty() || unlink.binding.is_empty()
+            {
+                return Err(Failure::bad("Refresh the linked topic before disconnecting."));
+            }
+            payload = Some(json!(unlink));
+            "/v1/telegram/nexus/unlink".into()
         }
         (&Method::POST, ["nexus", "message"]) if !app.access.phone => {
             let message: NexusMessage = body(request).await?;
@@ -787,6 +950,8 @@ async fn target(
         (&Method::GET, ["sessions"]) => {
             if args.active == Some(true) {
                 query.extend([("active", "true"), ("limit", "2000")]);
+            } else if args.history == Some(true) && !app.access.phone {
+                query.push(("limit", "2000"));
             } else {
                 query.push(("limit", "80"));
             }
@@ -839,6 +1004,16 @@ async fn target(
             };
             rows.retain(|row| row["agent_id"].as_str() == Some(agent));
             return Ok(Json(json!({"events": rows, "before": next})));
+        }
+        (&Method::GET, ["sessions", id, "reply-tail"]) if !app.access.phone => {
+            query.extend([
+                ("limit", "12"),
+                ("main", "1"),
+                ("slim", "1"),
+                ("kind", "turn.user,turn.assistant,turn.end"),
+                ("newest", "1"),
+            ]);
+            format!("/v1/sessions/{}/events", identifier(id)?)
         }
         (&Method::GET, ["sessions", id, "events"]) => {
             query.extend([
@@ -898,6 +1073,52 @@ async fn target(
             }
             return Ok(Json(json!({"output": row["payload"]["tool_response"]})));
         }
+        (&Method::POST, ["sessions", id, "gallery-excerpt"])
+            if !app.access.phone && machine == "local" =>
+        {
+            let session = identifier(id)?;
+            let Preview { path } = body(request).await?;
+            if !gallery_text_path(&path) {
+                return Err(not_found());
+            }
+            let info = app.daemon.call(
+                Method::GET, &format!("/v1/sessions/{session}"), &[], None, credentials,
+            ).await?;
+            let root = info["cwd"].as_str().ok_or_else(not_found)?.to_owned();
+            let text = tokio::task::spawn_blocking(move || gallery_excerpt(&root, &path))
+                .await.map_err(|_| not_found())?.ok_or_else(not_found)?;
+            return Ok(Json(json!({"text": text})));
+        }
+        (&Method::POST, ["sessions", id, "artifact-action"])
+            if !app.access.phone && machine == "local" =>
+        {
+            let session = identifier(id)?;
+            let FileAction { path, mode } = body(request).await?;
+            if !matches!(mode.as_str(), "folder" | "app" | "copy") || path.len() > 4096 {
+                return Err(not_found());
+            }
+            if mode != "folder" {
+                let info = app.daemon.call(
+                    Method::GET, &format!("/v1/sessions/{session}"), &[], None, credentials,
+                ).await?;
+                let root = info["cwd"].as_str().ok_or_else(not_found)?.to_owned();
+                return tokio::task::spawn_blocking(move || {
+                    let file = session_file(&root, &path)
+                        .filter(|file| document_file(file) && document_file(std::path::Path::new(&path)))
+                        .ok_or_else(not_found)?;
+                    if mode == "app" {
+                        open_document(&file)?;
+                        Ok(Json(json!({"opened": true})))
+                    } else if copy_file(&file) {
+                        Ok(Json(json!({"copied": true})))
+                    } else {
+                        Err(Failure::bad("File action failed"))
+                    }
+                }).await.map_err(|_| Failure::bad("File action failed"))?;
+            }
+            payload = Some(json!({"path": path, "mode": mode}));
+            format!("/v1/sessions/{session}/artifact/open")
+        }
         (&Method::POST, ["sessions", id, "media-action"])
             if !app.access.phone && machine == "local" =>
         {
@@ -932,7 +1153,8 @@ async fn target(
                     )
                     .await?;
                 let root = info["cwd"].as_str().ok_or_else(not_found)?.to_owned();
-                if !tokio::task::spawn_blocking(move || copy_file(&root, &path))
+                if !tokio::task::spawn_blocking(move || session_file(&root, &path)
+                    .filter(|file| visual_file(file)).is_some_and(|file| copy_file(&file)))
                     .await
                     .unwrap_or(false)
                 {
@@ -946,9 +1168,36 @@ async fn target(
         (&Method::GET, ["sessions", id, "terminal"]) => {
             format!("/v1/agents/{}/term", identifier(id)?)
         }
+        (&Method::POST, ["sessions", id, "continue-codex"]) if !app.access.phone && machine == "local" => {
+            let source = app.daemon.call(
+                Method::GET,
+                &format!("/v1/sessions/{}", identifier(id)?),
+                &[], None, Credentials::Owner,
+            ).await?;
+            payload = Some(codex_continuation(id, &source)?);
+            "/v1/agents".into()
+        }
         (&Method::POST, ["sessions", id, "restore"]) if !app.access.phone && machine == "local" => {
             payload = Some(json!({}));
             format!("/v1/agents/{}/restore", identifier(id)?)
+        }
+        (&Method::GET, ["sessions", id, "queue"]) => {
+            format!("/v1/agents/{}/queue", identifier(id)?)
+        }
+        (&Method::DELETE, ["sessions", id, "queue", mid])
+        | (&Method::POST, ["sessions", id, "queue", mid, "send"]) => {
+            let mid = mid
+                .parse::<i64>()
+                .ok()
+                .filter(|n| *n > 0)
+                .ok_or_else(|| Failure::bad("Invalid queued message."))?;
+            let item = format!("/v1/agents/{}/queue/{mid}", identifier(id)?);
+            if method == Method::POST {
+                payload = Some(json!({}));
+                format!("{item}/send")
+            } else {
+                item
+            }
         }
         (&Method::POST, ["sessions", id, "message"]) => {
             let message: Chat = body(request).await?;
@@ -977,6 +1226,31 @@ async fn target(
         .daemon
         .call(method, &path, &query, payload.as_ref(), credentials)
         .await?;
+    if operation == "sessions"
+        && !app.access.phone
+        && machine == "local"
+        && let Some(dir) = app.daemon.managed_dir()
+        && let Some(rows) = result.as_array_mut()
+        && let Ok(raw) = tokio::fs::read(dir.join("runtime.json")).await
+        && let Ok(runtime) = serde_json::from_slice::<Value>(&raw)
+        && let Some(pid) = runtime["pid"].as_u64()
+    {
+        for kind in ["claude", "codex"] {
+            if let Ok(raw) = tokio::fs::read(dir.join(format!("boot-{kind}.json"))).await
+                && let Ok(info) = serde_json::from_slice::<Value>(&raw)
+                && info["pid"] == pid
+                && info["state"] != "ready"
+                && let Some(ids) = info["sessions"].as_array()
+            {
+                for row in rows
+                    .iter_mut()
+                    .filter(|row| row["agent"] == kind && ids.contains(&row["session_id"]))
+                {
+                    row["cli_update"] = info["state"].clone();
+                }
+            }
+        }
+    }
     if operation == "sessions"
         && !app.access.phone
         && machine == "local"
@@ -1095,7 +1369,32 @@ async fn target(
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PastedImage {
+    #[serde(rename = "type")]
+    mime: String,
+    data: String,
+}
+
+impl PastedImage {
+    fn payload(self) -> Result<Value, Failure> {
+        let ext = match self.mime.as_str() {
+            "image/png" if self.data.starts_with("iVBORw0KGgo") => "png",
+            "image/jpeg" if self.data.starts_with("/9j/") => "jpg",
+            "image/gif" if self.data.starts_with("R0lGOD") => "gif",
+            "image/webp" if self.data.starts_with("UklGR") && self.data.get(12..16) == Some("RUJQ") => "webp",
+            _ => return Err(Failure::bad("Invalid clipboard image.")),
+        };
+        Ok(json!({"name": format!("clipboard.{ext}"), "type": self.mime, "data": self.data}))
+    }
+}
+
 async fn body<T: DeserializeOwned>(request: Request) -> Result<T, Failure> {
+    sized_body(request, 64 * 1024).await
+}
+
+async fn sized_body<T: DeserializeOwned>(request: Request, limit: usize) -> Result<T, Failure> {
     if !request
         .headers()
         .get(header::CONTENT_TYPE)
@@ -1107,7 +1406,7 @@ async fn body<T: DeserializeOwned>(request: Request) -> Result<T, Failure> {
             "Send JSON.",
         ));
     }
-    let data = to_bytes(request.into_body(), 64 * 1024)
+    let data = to_bytes(request.into_body(), limit)
         .await
         .map_err(|_| Failure::new(StatusCode::PAYLOAD_TOO_LARGE, "The request is too large."))?;
     serde_json::from_slice(&data).map_err(|error| Failure::bad(error.to_string()))
@@ -1198,6 +1497,15 @@ struct ProjectPatch {
 struct ProjectTeam {
     code: String,
     name: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct NexusUnlink {
+    chat: String,
+    thread: u64,
+    session: String,
+    binding: String,
 }
 
 #[derive(Deserialize, Serialize)]

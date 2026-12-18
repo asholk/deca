@@ -557,8 +557,10 @@ func (p *parser) fill(s *Session, from marks) {
 		}
 	}
 	s.Prompts = nil
-	if !s.Imported && !s.Subagent {
+	if !s.Imported {
 		s.Boundaries = append([]TurnBoundary(nil), p.boundaries[max(from.boundaries-p.boundaryBase, 0):]...)
+	}
+	if !s.Imported && !s.Subagent {
 		if p.itemBase+int64(len(p.itemPrompts)) > 0 {
 			s.Prompts = appendFrom(nil, p.itemPrompts, p.itemBase, from.itemPrompts)
 		} else {

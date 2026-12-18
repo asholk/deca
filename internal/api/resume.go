@@ -101,7 +101,7 @@ func (s *Server) restoreOwned(ctx context.Context, id string, source restoreSour
 		return "", nil
 	}
 	if info := s.resumeState(sess); info == nil || !info.OK {
-		if source != restoreDesktop {
+		if source == restoreBoot || (source == restoreTelegram && sess.Agent == agents.AgentCodex) {
 			return s.startEmptyTelegramSlot(ctx, sess)
 		}
 		return "", nil
@@ -120,9 +120,9 @@ func (s *Server) restoreOwned(ctx context.Context, id string, source restoreSour
 }
 
 func (s *Server) startEmptyTelegramSlot(ctx context.Context, sess store.Session) (string, error) {
-	if sess.Agent != agents.AgentCodex || sess.NativeID != "" || sess.HasTranscript ||
+	if (sess.Agent != agents.AgentCodex && sess.Agent != agents.AgentClaude) || sess.NativeID != "" || sess.HasTranscript ||
 		sess.TranscriptPath != "" || sess.Prompt != "" || sess.WorkedAt != 0 || !filepath.IsAbs(sess.Cwd) ||
-		!s.d.Agents.Has(agents.AgentCodex) {
+		!s.d.Agents.Has(sess.Agent) || (sess.Agent == agents.AgentClaude && transcriptOnDisk(sess)) {
 		return "", nil
 	}
 	if st, err := os.Stat(sess.Cwd); err != nil || !st.IsDir() {

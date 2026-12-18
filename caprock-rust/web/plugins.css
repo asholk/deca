@@ -1,0 +1,62 @@
+.plugins .orbit-heading { flex-wrap: wrap; }
+.plugins .orbit-heading h2 { margin-right: auto; }
+.plugins .plugin-help-toggle {
+  display: inline-flex; gap: 10px; align-items: center;
+  min-height: 30px; padding: 3px 8px; font-size: 13px;
+}
+.plugins .plugin-help-toggle::after {
+  content: ""; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+}
+.plugins .plugin-help-toggle[aria-expanded=true]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.plugin-help {
+  margin: 0; display: grid; gap: 12px 16px; grid-template-columns: minmax(88px, 23%) 1fr;
+  line-height: 1.5; font-size: 14px; overflow-wrap: anywhere;
+}
+.plugin-help dt { font-weight: 580; }
+.plugin-help dd { margin: 0; color: var(--muted); }
+.plugins .plugin-help + .connection-content {
+  border-top: 1px solid var(--line); padding-top: 12px; overflow-wrap: anywhere;
+}
+.plugins .plugin-dependency > small { font-size: 13px; }
+.plugins .plugin-dependency > a { font-size: 13px; text-underline-offset: 3px; }
+.plugins .plugin-login, .plugins .plugin-start-media { justify-self: start; }
+.plugin-guide .connection-content label:has(input[type=url]) {
+  display: grid; gap: 6px; min-width: 0; font-size: 13px;
+}
+.plugin-guide input[type=url] { width: 100%; min-width: 0; }
+.plugin-guide .connection-content small:empty { display: none; }
+dialog.plugin-guide[open] {
+  width: min(660px, calc(100vw - 28px)); height: min(740px, calc(100dvh - 28px));
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+}
+.plugin-guide .dialog-head { justify-content: flex-start; flex-wrap: wrap; }
+.plugin-guide .dialog-head svg { height: 22px; width: 22px; }
+.plugin-guide :is(h2,h3,p) { margin: 0; }
+.plugin-guide h3 { font-size: 22px; line-height: 1.25; font-weight: 600; }
+.plugin-guide h3:focus { outline: none; }
+.plugin-guide .dialog-fields {
+  grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px;
+  padding: 14px 22px 22px; overscroll-behavior: contain;
+}
+.plugin-guide .dialog-fields > progress {
+  width: 100%; height: 4px; appearance: none; border: 0; accent-color: var(--text);
+}
+.plugin-guide progress::-webkit-progress-bar { background: var(--line); border-radius: 2px; }
+.plugin-guide progress::-webkit-progress-value { background: var(--text); border-radius: 2px; }
+.plugin-guide :is(.plugin-guide-skip,.plugin-guide-next) { margin-left: auto; }
+.plugin-guide .plugin-guide-next { min-width: 110px; }
+.plugin-guide .orbit-heading button { min-height: 30px; padding: 4px 8px; font-size: 13px; }
+.plugin-guide .orbit-heading small { font-size: 13px; font-variant-numeric: tabular-nums; }
+.plugin-guide .orbit-card .plugin-dependency { flex-wrap: wrap; }
+.plugin-guide .orbit-card .plugin-dependency button {
+  background: var(--ink); color: var(--inverse); margin-left: auto;
+}
+@media (max-width: 520px) {
+  .plugins .plugin-help { grid-template-columns: 1fr; gap: 4px; }
+  .plugins .plugin-help dd + dt { margin-top: 6px; }
+  .plugin-guide .dialog-fields { padding: 12px; }
+  .plugin-guide .plugin-dependency > :last-child { margin-left: 0; }
+}

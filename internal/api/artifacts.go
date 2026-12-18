@@ -101,19 +101,26 @@ func (s *Server) handleSessionArtifact(w http.ResponseWriter, r *http.Request) {
 		s.failCode(w, http.StatusForbidden, errors.New("previews are available on the computer running this session"))
 		return
 	}
-	root, rel, ok := s.sessionArtifactPath(w, r, r.URL.Query().Get("path"))
-	if !ok {
-		return
+	name := r.URL.Query().Get("path")
+	file, info := s.replyMediaForPreview(r, name)
+	rel := filepath.ToSlash(name)
+	if file == nil {
+		root, path, ok := s.sessionArtifactPath(w, r, name)
+		if !ok {
+			return
+		}
+		rel = path
+		kind := chatFileKind(rel)
+		if kind != "video" && kind != "image" {
+			s.failCode(w, http.StatusUnsupportedMediaType, errors.New("only images and videos are previewed"))
+			return
+		}
+		file, info, ok = s.openArtifactFile(w, root, rel)
+		if !ok {
+			return
+		}
 	}
 	kind := chatFileKind(rel)
-	if kind != "video" && kind != "image" {
-		s.failCode(w, http.StatusUnsupportedMediaType, errors.New("only images and videos are previewed"))
-		return
-	}
-	file, info, ok := s.openArtifactFile(w, root, rel)
-	if !ok {
-		return
-	}
 	defer func() { _ = file.Close() }()
 	if kind == "image" && info.Size() > chatFileMaxBytes {
 		s.failCode(w, http.StatusRequestEntityTooLarge, errors.New("this image is larger than 50 MB"))
@@ -124,6 +131,21 @@ func (s *Server) handleSessionArtifact(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
 	http.ServeContent(w, r, filepath.Base(rel), info.ModTime(), file)
+}
+
+func (s *Server) replyMediaForPreview(r *http.Request, name string) (*os.File, os.FileInfo) {
+	if s.d.DataDir == "" || !store.IsReplyScratchMedia(name) {
+		return nil, nil
+	}
+	session := r.PathValue("id")
+	if file, info := store.OpenReplyMedia(s.d.DataDir, session, name); file != nil {
+		return file, info
+	}
+	if store.ReplyMediaRecorded(r.Context(), s.d.Store.DB(), session, name) &&
+		store.CaptureReplyMedia(s.d.DataDir, session, name) == nil {
+		return store.OpenReplyMedia(s.d.DataDir, session, name)
+	}
+	return nil, nil
 }
 
 // The native opener accepts ordinary documents and media. Other file types

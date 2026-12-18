@@ -5,18 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>DECA</title>
+  <link rel="icon" type="image/png" href="/assets/deca-icon.png">
   <link rel="stylesheet" href="/assets/xterm.css">
   <link rel="stylesheet" href="/assets/workspace.css">
+  <link rel="stylesheet" href="/assets/plugins.css">
   <script defer src="/assets/xterm.js"></script>
   <script defer src="/assets/addon-fit.js"></script>
   <script type="module" src="/assets/workspace.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true">
-    <symbol id="icon-mark" viewBox="0 0 32 32">
-      <path fill="currentColor" stroke="none" d="M3 4h13a12 12 0 0 1 0 24H3l3.5-6H16a6 6 0 0 0 0-12H6.5Z"/>
-      <path fill="currentColor" stroke="none" d="M3 13h12l-3.5 6H3Z" opacity=".72"/>
-    </symbol>
     <g id="glass-horizon" fill="currentColor" stroke="none">
       <path opacity=".2" d="M2 19q8-5 16-2l12 4v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5Z"/>
       <path opacity=".42" d="M2 22c11 4 15-6 28-5v7a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5Z"/>
@@ -34,15 +32,10 @@
     </symbol>
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3.1a9 9 0 1 0 10.9 10.9Z"/></symbol>
-    <symbol id="icon-topic-alfred" viewBox="0 0 32 32">
-      <g stroke="none">
-        <circle cx="16" cy="16" r="16" fill="#fafafa"/>
-        <path fill="#191919" d="M5 10 14 14v4L5 22q-2-6 0-12m22 0-9 4v4l9 4q2-6 0-12"/>
-        <path fill="#525252" d="m5 10 9 4v2zm22 12-9-4v-2z"/>
-        <rect x="13" y="13" width="6" height="6" rx="1.5" fill="#303030"/>
-        <circle cx="16" cy="23" r="1.4" fill="#191919"/>
-        <circle cx="16" cy="27" r="1" fill="#191919"/>
-      </g>
+    <symbol id="icon-topic-alfred" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 5Q0 12 2 19L9 15V9ZM22 5Q24 12 22 19L15 15V9ZM10 10Q12 8 14 10V14Q12 16 10 14Z"/></symbol>
+    <symbol id="icon-antigravity" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2 17Q5 14 7 8Q8 4 12 4Q16 4 17 8Q19 14 22 17Q22 20 19 19L15 17Q12 15 9 17L5 19Q2 20 2 17ZM8 11a2 2 0 0 0 2 2h4a2 2 0 0 0 0-4h-4a2 2 0 0 0-2 2Z"/>
+      <path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M10.5 10.5v1m3-1v1M10 20h4"/>
     </symbol>
     <symbol id="icon-clawd" viewBox="0 0 13 13">
       <g stroke="none" shape-rendering="crispEdges">
@@ -51,6 +44,7 @@
       </g>
     </symbol>
     <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M8 18 3 21V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3ZM8 9h8m-8 4h5"/></symbol>
+    <symbol id="icon-paperclip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 11 11 20a6 6 0 0 1-8-8l9-9a4 4 0 1 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></symbol>
     <symbol id="icon-send" viewBox="0 0 24 24">
       <path fill="currentColor" stroke="none" d="M2.8 9.5 19.7 2.6c1.6-.7 2.6.1 2.2 1.9l-3.7 15c-.4 1.7-1.6 2-3 1l-5.8-4.3c-.9-.7-1-1.4-.2-2.2l7.2-7.1c.3-.3 0-.6-.4-.4l-9.2 6.1c-.6.4-1.2.5-2 .2l-2-.7c-1.7-.6-1.7-1.9 0-2.6Z"/>
     </symbol>
@@ -66,12 +60,58 @@
         M15.2 8.8a1.2 1.2 0 0 1 2.4 0v4.4a1.2 1.2 0 0 1-2.4 0Z"/>
     </symbol>
     <symbol id="icon-fold" viewBox="0 0 24 24"><path d="m7 4 5 5 5-5M7 20l5-5 5 5"/></symbol>
+    <symbol id="icon-session-restore" viewBox="0 0 24 24">
+      <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.8 8M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="icon-session-create" viewBox="0 0 24 24">
+      <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM12 7.5v7M8.5 11h7"/>
+    </symbol>
     <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-mobile" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 19h4"/></symbol>
+    <symbol id="icon-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></symbol>
+    <symbol id="icon-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="3.5" transform="rotate(-35 12 12)"/></symbol>
+    <symbol id="icon-landscape" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></symbol>
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
     <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
     <symbol id="icon-sidebar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-project-library" viewBox="0 0 24 24">
+      <path d="M2 7V5a1 1 0 0 1 1-1h6l3 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z"/>
+      <path d="M6 11h3m3 0h6M6 15h3m3 0h6"/>
+    </symbol>
+    <symbol id="icon-format-archive" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 2H11V5H9V8H11V11H9V16H15V11H13V8H15V5H13V2H19Q21 2 21 4V20Q21 22 19 22H5Q3 22 3 20V4Q3 2 5 2ZM11 5H13V8H11ZM11 12H13V14H11Z"/></symbol>
+    <symbol id="icon-format-sheet" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 2H19Q22 2 22 5V19Q22 22 19 22H5Q2 22 2 19V5Q2 2 5 2ZM5 8H10V12H5ZM12 8H19V12H12ZM5 14H10V18H5ZM12 14H19V18H12Z"/></symbol>
+    <symbol id="icon-format-slides" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 3H22V17H14L18 22H15L12 18 9 22H6L10 17H2ZM6 13H8V9H6ZM11 13H13V6H11ZM16 13H18V8H16Z"/></symbol>
+    <symbol id="icon-format-pdf" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 2H15L21 8V22H4ZM14 4V9H19ZM6 18L11 9H13L15 14L19 15V17L14 16L12 13L9 18Z"/></symbol>
+    <symbol id="icon-format-sound" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 4L21 2V16A4 4 0 1 1 18 12V7L11 8V18A4 4 0 1 1 8 14V4Z"/></symbol>
+    <symbol id="icon-format-code" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M7 5L1 12 7 19 9 17 4.5 12 9 7ZM17 5L23 12 17 19 15 17 19.5 12 15 7ZM13 3H16L11 21H8Z"/></symbol>
+    <symbol id="icon-format-image" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 3H22V21H2ZM5 18H20L15 10 11 15 8 13ZM8 6A2 2 0 1 0 8 10A2 2 0 1 0 8 6Z"/></symbol>
+    <symbol id="icon-format-file" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 2H15L21 8V20Q21 22 19 22H5Q3 22 3 20V4Q3 2 5 2ZM14 4V9H19Z"/></symbol>
+    <symbol id="icon-project-folder" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 9V6Q2 3 5 3H10L13 6H19Q22 6 22 9ZM2 11H22V18Q22 21 19 21H5Q2 21 2 18ZM14 15V17H19V15Z"/></symbol>
+    <symbol id="icon-rail-people" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 2A5 5 0 1 0 9 12A5 5 0 1 0 9 2ZM1 21Q1 14 9 14Q17 14 17 21ZM16 4A4 4 0 1 1 16 12Q18 8 16 4ZM16 14Q23 14 23 21H19Q19 17 16 14Z"/></symbol>
     <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-group-window" viewBox="0 0 24 24">
+      <path d="M9 9V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-5"/>
+      <rect x="3" y="9" width="12" height="11" rx="1.5"/>
+    </symbol>
+    <symbol id="icon-group-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="rail-plane" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22ZM5.2 11.6l12.1-5.1c.8-.3 1.2.1 1.1.9l-2 10.1c-.1.8-.7 1-1.3.6l-4.3-3.2c-.5-.4-.5-.7.1-1.2l4.3-4.2c.3-.3.1-.5-.2-.3l-6.3 4c-.4.3-.7.3-1.2.1l-2.3-.7q-1.4-.5 0-1Z"/>
+    </symbol>
+    <symbol id="rail-projects" viewBox="0 0 24 24">
+      <path d="M10.6 1.9a3 3 0 0 1 2.8 0l8.4 4.4a1.2 1.2 0 0 1 0 2.2l-8.4 4.4a3 3 0 0 1-2.8 0L2.2 8.5a1.2 1.2 0 0 1 0-2.2Z"/>
+      <path d="m2.8 10.8 7.1 3.7a4.5 4.5 0 0 0 4.2 0l7.1-3.7.7.4a1 1 0 0 1 0 1.9l-8.5 4.4a3 3 0 0 1-2.8 0l-8.5-4.4a1 1 0 0 1 0-1.9Zm0 4.6 7.1 3.7a4.5 4.5 0 0 0 4.2 0l7.1-3.7.7.4a1 1 0 0 1 0 1.9l-8.5 4.4a3 3 0 0 1-2.8 0l-8.5-4.4a1 1 0 0 1 0-1.9Z"/>
+    </symbol>
+    <symbol id="icon-group-plane" viewBox="0 0 24 24">
+      <path d="M2 11 22 3 18 21 9 14 2 11ZM9 14l7-6" fill="none"/>
+    </symbol>
+    <symbol id="icon-group-html" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="icon-open-file" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="icon-copy-path" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10h2"/></symbol>
+    <symbol id="icon-copied-path" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5m-4.1-4a7 7 0 0 1 11.6-4L20 10M4 14l3.5 4a7 7 0 0 0 11.6-4"/></symbol>
     <symbol id="icon-computer" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 3-.8 2.5-2 .9-2.4-1.1-2 3.5 1.8 1.8v2.8l-1.8 1.8 2 3.5 2.4-1.1 2 .9.8 2.5h4l.8-2.5 2-.9 2.4 1.1 2-3.5-1.8-1.8v-2.8l1.8-1.8-2-3.5-2.4 1.1-2-.9L14 3z"/></symbol>
@@ -85,55 +125,87 @@
     <symbol id="icon-group" viewBox="0 0 24 24"><rect x="3" y="5" width="17" height="14" rx="3"/><path d="M8 12h7m-3.5-3.5v7"/></symbol>
     <symbol id="icon-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16"/></symbol>
     <symbol id="icon-focus" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M7 3h10l-1 8 3 4H5l3-4zM12 15v6"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="icon-reopen" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0M12 14v3"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
     <symbol id="icon-more" viewBox="0 0 24 24"><path stroke-width="3" d="M5 12h.1M12 12h.1M19 12h.1"/></symbol>
     <symbol id="icon-ungroup" viewBox="0 0 24 24"><path d="M12 4H4v16h8m-2-8h11m-4-4 4 4-4 4"/></symbol>
     <symbol id="icon-hide" viewBox="0 0 24 24"><path d="M3 6h18v4H3zM5 10v10h14V10M10 14h4"/></symbol>
-    <symbol id="icon-telegram" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="var(--info)" stroke="none"/><path fill="white" stroke="none" d="M5.2 11.6 17.9 6.7c.8-.3 1.1.1 1 .8l-2 9.6c-.1.8-.6 1-1.3.6l-4.3-3.2c-.6-.4-.6-.7-.1-1.2l4.7-4.2c.2-.2.1-.4-.2-.2L9.2 13c-.4.3-.8.3-1.2.2l-2.8-.9c-.5-.1-.5-.5 0-.7Z"/></symbol>
+    <symbol id="icon-telegram" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="var(--ink)" stroke="none"/><path fill="var(--inverse)" stroke="none" d="M5.2 11.6 17.9 6.7c.8-.3 1.1.1 1 .8l-2 9.6c-.1.8-.6 1-1.3.6l-4.3-3.2c-.6-.4-.6-.7-.1-1.2l4.7-4.2c.2-.2.1-.4-.2-.2L9.2 13c-.4.3-.8.3-1.2.2l-2.8-.9c-.5-.1-.5-.5 0-.7Z"/></symbol>
     <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1"/></symbol>
     <symbol id="icon-controls" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
-    <symbol id="icon-topic-camera" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M3 9H16L18 11 22 8V20L17 17 15 19H3Z M4 8L2 5 5 2 9 3 10 6 8 8Z M11 7L10 4 13 1 17 3 18 6 15 8Z"/><path fill="#555555" d="M3 9H16L7 14Z M18 11L22 8V17Z M5 2L9 3 7 6Z M13 1L17 3 14 6Z"/><path fill="#2c2c2c" d="M3 19L7 14 16 9 14 17Z"/><path fill="#fff" d="M6 4L8 5 6 7 5 5Z M13 4H15V6H13Z"/></g></symbol>
-    <symbol id="icon-topic-engine" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 1L22 6V17L12 23 2 17V6Z"/><path fill="#555555" d="M12 1L22 6 12 11 2 6Z"/><path fill="#2c2c2c" d="M2 6L12 11V23L2 17Z"/><path fill="#fff" d="M7 9L12 6 17 9 12 12Z M11 13L12 12 13 13 12 20Z"/></g></symbol>
-    <symbol id="icon-topic-compass" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 2L19 5 22 12 19 19 12 22 5 19 2 12 5 5Z"/><path fill="#555555" d="M12 2L5 19 2 12 5 5Z M12 2L19 5 22 12Z"/><path fill="#2c2c2c" d="M22 12L19 19 12 22 5 19Z"/><path fill="#fff" d="M18 5L14 14 6 19 10 10Z"/></g></symbol>
-    <symbol id="icon-topic-axis" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 1L17 7H14V12L18 14 19 11 23 19H15L16 17 12 15 8 17 9 19H1L5 11 6 14 10 12V7H7Z"/><path fill="#555555" d="M12 1V14L7 7Z M1 19L5 11 6 16Z"/><path fill="#2c2c2c" d="M12 14L23 19 19 11 18 14Z"/></g></symbol>
-    <symbol id="icon-topic-install" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M8 2H16V9H21L12 17 3 9H8Z M2 15H6L8 18H16L18 15H22V22H2Z"/><path fill="#555555" d="M8 2H16L12 14Z M2 15L8 18 2 22Z"/><path fill="#2c2c2c" d="M12 17L16 9H21Z M8 18H16L22 22Z"/></g></symbol>
-    <symbol id="icon-topic-levels" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 1L23 7 12 13 1 7Z M1 12L4 10 12 15 20 10 23 12 12 18Z M1 17L4 15 12 20 20 15 23 17 12 23Z"/><path fill="#555555" d="M12 1V13L1 7Z M1 12L4 10 12 15 12 18Z"/><path fill="#2c2c2c" d="M12 1L23 7H10Z"/></g></symbol>
-    <symbol id="icon-topic-light" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M8 17L7 14 4 10 5 5 9 2H15L19 5 20 10 17 14 16 17Z M8 18H16L15 21 12 23 9 21Z"/><path fill="#555555" d="M9 2L5 5 4 10 10 14 8 7 15 2Z"/><path fill="#2c2c2c" d="M15 2L19 5 20 10 16 16 14 9Z"/><path fill="#fff" d="M13 4L8 11H11V15L16 8H13Z"/></g></symbol>
-    <symbol id="icon-topic-note" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M4 2H14L21 9V22H4Z"/><path fill="#555555" d="M14 2V9H21Z M4 2L9 6 4 22Z"/><path fill="#2c2c2c" d="M4 22L21 13V22Z"/><path fill="#fff" d="M8 11H17V12H8Z M8 15H15V16H8Z"/></g></symbol>
-    <symbol id="icon-topic-replay" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M8 2V5L16 4 21 8 22 15 17 21 10 22 5 18 3 13H7L10 17 15 17 18 13 16 9 8 9V12L1 7Z"/><path fill="#555555" d="M8 2V5L16 4 21 8 8 7 1 7Z"/><path fill="#2c2c2c" d="M22 15L17 21 10 22 15 17Z"/></g></symbol>
-    <symbol id="icon-topic-mail" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M2 5H22V20H2Z"/><path fill="#555555" d="M2 5H22L12 13Z"/><path fill="#2c2c2c" d="M2 20L10 12 12 14 14 12 22 20Z"/><path fill="#fff" d="M2 5L12 12 22 5 12 15Z"/></g></symbol>
-    <symbol id="icon-topic-files" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M1 4H10L13 7H21V10H23L20 21H2Z"/><path fill="#555555" d="M1 4H10L13 7 4 10 2 21Z"/><path fill="#2c2c2c" d="M2 21L5 10H23Z"/><path fill="#fff" d="M5 8H20V10H5Z"/></g></symbol>
-    <symbol id="icon-topic-promise" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 22L2 12 1 7 5 3 9 3 12 6 15 3H20L23 8 21 13Z"/><path fill="#555555" d="M5 3H9L12 6 6 12 1 7Z"/><path fill="#2c2c2c" d="M12 6L15 3 21 13 12 22Z"/><path fill="#fff" d="M6 11L10 13 17 7 10 17Z"/></g></symbol>
-    <symbol id="icon-topic-shop" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M4 8H7L8 4 12 2 16 4 17 8H20L22 22H2Z"/><path fill="#555555" d="M4 8H10L2 22Z M7 8L8 4 12 2Z"/><path fill="#2c2c2c" d="M16 8L22 22H17Z"/><path fill="#fff" d="M9 8L10 5 12 4 14 5 15 8Z"/></g></symbol>
-    <symbol id="icon-topic-deca" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M2 4H16L22 10 20 17 15 21H2L6 15H14L16 11 13 9H6Z"/><path fill="#555555" d="M2 4H16L13 9H6Z"/><path fill="#2c2c2c" d="M16 4L22 10 16 11 13 9Z M2 21L14 15 15 21Z"/></g></symbol>
-    <symbol id="icon-topic-chat" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M2 3H22V17H11L4 22 5 17H2Z"/><path fill="#555555" d="M2 3H22L6 10Z"/><path fill="#2c2c2c" d="M22 3V17H11Z"/><path fill="#fff" d="M6 10H8V12H6Z M11 10H13V12H11Z M16 10H18V12H16Z"/></g></symbol>
-    <symbol id="icon-topic-doll" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 1L18 4 19 9 16 12 21 21 12 23 3 21 8 12 5 9 6 4Z"/><path fill="#555555" d="M12 1L6 4 5 9 12 12 9 6Z M3 21L8 12 12 22Z"/><path fill="#2c2c2c" d="M16 12L12 22 21 21Z"/><path fill="#fff" d="M8 7L12 5 16 7 15 10 12 11 9 10Z"/></g></symbol>
-    <symbol id="icon-topic-star" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z M20 1L21 4 24 5 21 6 20 9 19 6 16 5 19 4Z"/><path fill="#555555" d="M12 1V12H1L9 9Z"/><path fill="#2c2c2c" d="M23 12H12V23L15 15Z"/></g></symbol>
-    <symbol id="icon-topic-plane" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M1 10L23 2 17 22 10 15 6 19V13Z"/><path fill="#555555" d="M1 10L23 2 6 13Z"/><path fill="#2c2c2c" d="M6 13L23 2 10 15 6 19Z"/></g></symbol>
-    <symbol id="icon-topic-peak" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M1 20L9 3 13 10 16 6 23 20Z"/><path fill="#555555" d="M9 3L6 20H1Z M16 6L14 13 13 10Z"/><path fill="#2c2c2c" d="M9 3L20 20H14Z"/><path fill="#fff" d="M7 9L9 4 12 10 9 8Z"/></g></symbol>
-    <symbol id="icon-topic-gem" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M2 9L7 3H17L22 9 12 22Z"/><path fill="#555555" d="M7 3H17L12 9H2Z"/><path fill="#2c2c2c" d="M7 9H17L12 22Z M17 3L22 9H17Z"/></g></symbol>
-    <symbol id="icon-topic-boat" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M2 14H23L17 21H7Z M4 12L12 2V12Z M14 4L21 12H14Z"/><path fill="#555555" d="M2 14H15L7 21Z M4 12L12 2 9 12Z"/><path fill="#2c2c2c" d="M14 4L21 12H17Z"/></g></symbol>
-    <symbol id="icon-topic-one" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M9 4L13 2V20L9 22Z"/><path fill="#555555" d="M9 4L13 2 9 18Z"/></g></symbol>
-    <symbol id="icon-topic-two" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M6 4L10 2V20L6 22Z M12 4L16 2V20L12 22Z"/><path fill="#555555" d="M6 4L10 2 6 18Z M12 4L16 2 12 18Z"/></g></symbol>
-    <symbol id="icon-topic-three" viewBox="0 0 24 24"><g stroke="none"><path fill="#101010" d="M3 4L7 2V20L3 22Z M9 4L13 2V20L9 22Z M15 4L19 2V20L15 22Z"/><path fill="#555555" d="M3 4L7 2 3 18Z M9 4L13 2 9 18Z M15 4L19 2 15 18Z"/></g></symbol>
+    <symbol id="icon-topic-camera" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 5H14Q17 5 17 8V16Q17 19 14 19H4Q1 19 1 16V8Q1 5 4 5ZM19 9L22 7Q23 6 23 8V16Q23 18 22 17L19 15ZM4 8V10H9V8Z"/></symbol>
+    <symbol id="icon-topic-engine" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1L22 6.5 12 12 2 6.5ZM2 8.5L11 13.5V23L2 17.5ZM22 8.5L13 13.5V23L22 17.5Z"/></symbol>
+    <symbol id="icon-topic-compass" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1A11 11 0 1 0 12 23A11 11 0 1 0 12 1ZM6 18L9.5 9.5 18 6 14.5 14.5ZM12 10.5A1.5 1.5 0 1 0 12 13.5A1.5 1.5 0 1 0 12 10.5Z"/></symbol>
+    <symbol id="icon-topic-axis" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1L17 7H13.5V12L18 15 20 12 23 20 15 21 16.5 18 12 15 7.5 18 9 21 1 20 4 12 6 15 10.5 12V7H7Z"/></symbol>
+    <symbol id="icon-topic-install" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 2H14V10H19L12 17 5 10H10ZM2 15H5V19H19V15H22V20Q22 22 20 22H4Q2 22 2 20Z"/></symbol>
+    <symbol id="icon-topic-levels" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 15H7V22H2ZM9.5 9H14.5V22H9.5ZM17 2H22V22H17Z"/></symbol>
+    <symbol id="icon-topic-light" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M9 17C9 14 4 13 4 9A8 8 0 1 1 20 9C20 13 15 14 15 17ZM9 19H15Q15 23 12 23T9 19ZM7 9H9Q9 6 12 6V4Q7 4 7 9Z"/></symbol>
+    <symbol id="icon-topic-note" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 2H15L21 8V19Q21 22 18 22H6Q3 22 3 19V5Q3 2 6 2ZM14 4V9H19ZM7 12V14H17V12ZM7 16V18H14V16Z"/></symbol>
+    <symbol id="icon-topic-replay" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 4A10 10 0 1 1 2 14H5A7 7 0 1 0 8 6L11 9H2V1ZM10 8L16 12 10 16Z"/></symbol>
+    <symbol id="icon-topic-mail" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 6Q2 4 5 4H19Q22 4 22 6L12 13ZM2 8.5L12 15.5 22 8.5V17Q22 20 19 20H5Q2 20 2 17Z"/></symbol>
+    <symbol id="icon-topic-files" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 4Q3 2 5 2H12V5H8Q6 5 6 7V18H3ZM10 7H19Q21 7 21 9V20Q21 22 19 22H10Q8 22 8 20V9Q8 7 10 7ZM11 11V13H18V11ZM11 15V17H16V15Z"/></symbol>
+    <symbol id="icon-topic-promise" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1A11 11 0 1 0 12 23A11 11 0 1 0 12 1ZM5 12L7 10 10.5 13.5 17 7 19 9 10.5 17.5Z"/></symbol>
+    <symbol id="icon-topic-shop" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M4 7H7A5 5 0 0 1 17 7H20L22 19Q22 22 19 22H5Q2 22 2 19ZM9 7H15A3 3 0 0 0 9 7Z"/></symbol>
+    <symbol id="icon-topic-deca" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3 2H12A10 10 0 0 1 12 22H3V13L7 10V18H12A6 6 0 0 0 12 6H3ZM3 8H7L3 11Z"/></symbol>
+    <symbol id="icon-topic-chat" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 3H18Q23 3 23 8V14Q23 19 18 19H11L5 23V19Q1 18 1 14V8Q1 3 6 3ZM6 8V10H18V8ZM6 12V14H14V12Z"/></symbol>
+    <symbol id="icon-topic-doll" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M6 9A6 6 0 1 1 18 9Q24 16 20 21Q12 24 4 21Q0 16 6 9ZM12 4A3 3 0 1 0 12 10A3 3 0 1 0 12 4ZM12 13L9 16 12 19 15 16Z"/></symbol>
+    <symbol id="icon-topic-star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 2Q12 11 20 12Q12 14 10 23Q8 14 1 12Q8 11 10 2ZM19 1Q20 5 23 5Q20 6 19 10Q18 6 15 5Q18 5 19 1Z"/></symbol>
+    <symbol id="icon-topic-plane" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1 11L23 2 19 22 11 16 18 8 8 14Z"/></symbol>
+    <symbol id="icon-topic-peak" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M1 21L10 3Q11 1 12 3L16 11 18 8 24 21ZM8 12L11 10 14 12 11 6Z"/></symbol>
+    <symbol id="icon-topic-gem" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M2 9L7 3H9L7 9ZM9 9L11 3H13L15 9ZM17 9L15 3H17L22 9ZM2 11H7L10 21ZM9 11H15L12 23ZM17 11H22L14 21Z"/></symbol>
+    <symbol id="icon-topic-boat" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M11 1V16H2ZM13 5L22 16H13ZM1 18H23L19 22H5Z"/></symbol>
+    <symbol id="icon-topic-one" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M10 3H15V21H10V9L6 11V6Z"/></symbol>
+    <symbol id="icon-topic-two" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 8Q5 2 12 2C21 2 21 10 15 14L11 17H19V21H5V17L13 10Q17 6 12 6Q9 6 9 8Z"/></symbol>
+    <symbol id="icon-topic-three" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5 3H19V7L14 10C22 10 22 22 12 22Q5 22 5 16H9C9 19 16 19 16 15Q16 13 10 13V10L14 7H5Z"/></symbol>
+    <symbol id="icon-unpin-bin" viewBox="0 0 24 24">
+      <path d="M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-projects-paper" viewBox="0 0 24 24">
+      <g stroke="none">
+        <rect width="24" height="24" rx="5.5" fill="#fff"/>
+        <path fill="#101010" d="M3 8 12 3 17 5.8V10.2L12 13Z M3 12 5 10.9 12 14.8 19 10.9 21 12 12 17Z M3 16 5 14.9 12 18.8 19 14.9 21 16 12 21Z"/>
+        <path fill="#2c2c2c" d="M3 8 12 3V13Z M3 12 5 10.9 12 14.8V17Z M3 16 5 14.9 12 18.8V21Z"/>
+        <path fill="#555" d="M3 8 12 3 17 5.8Z M18 6.3 21 8 18 9.7Z"/>
+      </g>
+    </symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
   </svg>
+  <div id="window-motion" aria-hidden="true" hidden></div>
+  <div id="window-tint-layer" aria-hidden="true"></div>
   <div class="workspace" id="workspace">
     <nav id="sidebar" aria-label="Workspace">
+      <div class="rail-logo" role="img" aria-label="DECA">
+        <svg viewBox="6 6 48 48" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 11h17a19 19 0 0 1 0 38H12V32l8-5v14h9a11 11 0 0 0 0-22H12z"/>
+          <path fill="currentColor" stroke="none" d="M12 23h8l-8 5z"/>
+        </svg>
+        <span class="rail-name" aria-hidden="true"><span>ECA</span></span>
+      </div>
+      <div class="rail-viewport rail-actions">
       <div class="sidebar-actions">
         <div class="sidebar-brand">
-          <span class="brand"><svg aria-hidden="true"><use href="#icon-mark"/></svg>DECA</span>
+          <span class="brand"><img src="/assets/deca-icon.png" alt="" width="26" height="26">DECA</span>
           <button id="search-toggle" class="icon" aria-label="Search projects and sessions" aria-controls="workspace-search" aria-expanded="false" title="Search projects and sessions (Ctrl+K)"><svg aria-hidden="true"><use href="#icon-search"/></svg></button>
         </div>
         <input id="workspace-search" type="search" placeholder="Search projects and sessions" aria-label="Search projects and sessions" hidden>
         <button id="new-agent" class="primary new-agent"><svg aria-hidden="true"><use href="#icon-plus"/></svg> New agent</button>
       </div>
+      </div>
       <div class="sidebar-browser">
-        <div id="sidebar-modes">
-          <button id="telegram-toggle" title="Telegram" aria-label="Telegram" aria-controls="telegram-section"><svg><use href="#icon-telegram"/></svg></button>
-          <button id="projects-mode" title="Projects" aria-label="Projects" aria-controls="project-browser"><svg><use href="#icon-grid"/></svg></button>
+        <div class="sidebar-rail">
+          <div id="sidebar-modes">
+            <button id="telegram-toggle" title="Telegram" aria-label="Telegram" aria-controls="telegram-section"><svg><use href="#rail-plane"/></svg></button>
+            <button id="projects-mode" title="Projects" aria-label="Projects" aria-controls="project-browser"><svg><use href="#rail-projects"/></svg></button>
+          </div>
+          <div id="account-rings" role="group" aria-label="Account limits" hidden></div>
         </div>
+        <div class="rail-viewport rail-pages">
         <section id="telegram-section" hidden>
-          <div id="telegram-groups"></div>
+          <div id="telegram-groups"><div id="telegram-profile-host"></div><div id="telegram-rows"></div></div>
           <div id="telegram-panel" hidden>
             <div class="group-header">
               <button id="telegram-back" class="icon" title="Back to groups" aria-label="Back to groups"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -143,29 +215,57 @@
             <div id="telegram-list" class="session-list"></div>
           </div>
         </section>
-        <div class="sidebar-scroll" id="project-browser">
-        <div class="sidebar-heading" id="projects-heading">
-          <button id="projects-toggle" class="nav-button section-toggle" aria-expanded="true" aria-controls="session-list"><span class="tree-icon" aria-hidden="true"><svg><use href="#icon-grid"/></svg><svg class="tree-arrow"><use href="#icon-disclosure"/></svg></span> Projects</button>
-          <button id="projects-page" class="icon" aria-label="Manage projects" title="Manage projects"><svg aria-hidden="true"><use href="#icon-controls"/></svg></button>
-          <span id="project-count"></span>
+        <div id="project-browser">
+        <div class="sidebar-scroll" id="project-groups">
+        <div class="sidebar-heading rail-heading" id="projects-heading">
+          <div class="rail-identity">
+            <span id="project-count"></span>
+            <strong id="projects-toggle" class="row-title">Projects</strong>
+          </div>
           <button id="project-add" class="icon" title="Add project" aria-label="Add project"><svg aria-hidden="true"><use href="#icon-plus"/></svg></button>
-          <button id="refresh" class="icon" title="Refresh workspace" aria-label="Refresh workspace"><svg aria-hidden="true"><use href="#icon-refresh"/></svg></button>
+          <button id="projects-page" class="icon" aria-label="Manage projects" title="Manage projects"><svg aria-hidden="true"><use href="#icon-project-library"/></svg></button>
         </div>
         <div id="session-list" class="session-list"></div>
+        </div>
+        <section id="project-panel" hidden>
+          <div class="group-header project-inside">
+            <button type="button" class="icon" id="project-back" title="Projects" aria-label="Projects"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <strong class="row-title" id="inside-title"></strong>
+            <button type="button" class="icon" id="inside-edit" title="Folders and icon" aria-label="Folders and icon"><svg><use href="#icon-controls"/></svg></button>
+          </div>
+          <div id="project-sessions" class="session-list"></div>
+        </section>
       </div>
       </div>
+      </div>
+      <div id="pin-bin" hidden><svg><use href="#icon-unpin-bin"/></svg><span>Unpin from sidebar</span></div>
+      <div class="rail-viewport rail-tools">
       <footer class="sidebar-footer">
         <span id="connection" class="connection" role="status">Connecting</span>
         <label class="machine-picker"><span class="sr-only">Computer</span><select id="target"></select></label>
         <button id="computers-page" class="icon" title="Computers" aria-label="Computers"><svg aria-hidden="true"><use href="#icon-computer"/></svg></button>
-        <button id="settings-page" class="icon" title="Settings" aria-label="Settings"><svg aria-hidden="true"><use href="#icon-settings"/></svg></button>
+        <button id="settings-page" class="icon" title="Settings" aria-label="Settings" aria-controls="settings-view"><svg aria-hidden="true"><use href="#icon-settings"/></svg></button>
       </footer>
+      </div>
+      <div id="sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Sidebar width" tabindex="0"></div>
     </nav>
     <div class="work-area">
       <header class="topbar">
         <button id="toggle-nav" class="icon" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar"><svg aria-hidden="true"><use href="#icon-sidebar"/></svg></button>
         <div id="group-lane" aria-label="Tab groups"></div>
+        <button id="create-tab-group" class="icon" title="New group" aria-label="New group"><svg aria-hidden="true"><use href="#icon-plus"/></svg></button>
+        <span id="group-warning" role="status" hidden></span>
         <div class="drag-region" data-window-drag><span class="compact-brand">DECA</span></div>
+        <button id="updates-button" class="icon" title="Update history" aria-label="Update history" popovertarget="updates-feed" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 6.5a1 1 0 0 1-1 1.5H4a1 1 0 0 1-1-1.5C4 15 5 13 5 10ZM10 21a3 3 0 0 0 4 0M12 2v1"/>
+          </svg>
+        </button>
+        <button id="unreal-button" class="icon" type="button" title="Unreal Engine" aria-label="Unreal Engine" popovertarget="unreal-feed" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path fill="currentColor" stroke="none" d="M5 16Q8 9 15 7Q12 10 13 12V20L16 22L19 20V12L17 11L23 7L22 11V19L25 18L20 24L18 22L15 25L8 21L9 19V13Z"/></svg>
+          <span id="unreal-badge" hidden></span>
+        </button>
         <button id="clickup-button" type="button" class="icon" title="ClickUp" aria-label="ClickUp" popovertarget="clickup-feed" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
             <path d="M3 15q9 12 18 0" stroke="#9966ff" stroke-width="4"/>
@@ -173,7 +273,6 @@
           </svg>
           <span id="clickup-count" hidden></span>
         </button>
-        <div id="account-rings" role="group" aria-label="Account limits" hidden></div>
         <span id="work-count" class="work-count" role="status" hidden><svg aria-hidden="true"><use href="#icon-pulse"/></svg><span id="work-value"></span></span>
         <button id="theme-toggle" class="icon" type="button" aria-label="Theme" title="Theme"></button>
         <button id="appearance-button" class="icon appearance-button" type="button" aria-label="Window appearance" title="Window appearance" popovertarget="window-appearance" data-native-only>
@@ -182,10 +281,11 @@
         <button id="toggle-inspector" class="icon" type="button" aria-label="Toggle right sidebar" aria-controls="inspector" aria-expanded="false" title="Toggle right sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button>
         <div class="window-controls" data-native-only>
           <button type="button" class="window-button" data-window-action="minimize" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12h10"/></svg></button>
-          <button type="button" class="window-button" data-window-action="maximize" aria-label="Maximize or restore" title="Maximize or restore"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1"/></svg></button>
+          <button type="button" class="window-button" data-window-action="maximize" aria-label="Maximize or restore" title="Maximize or restore"><svg viewBox="0 0 20 20" aria-hidden="true"><rect class="maximize-mark" x="5" y="5" width="10" height="10" rx="1"/><path class="restore-mark" d="M7 6V4h9v9h-2M4 7h9v9H4z"/></svg></button>
           <button type="button" class="window-button window-close" data-window-action="close" aria-label="Close window" title="Close window"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
         </div>
       </header>
+      <div id="group-frame" aria-hidden="true"></div>
       <div id="chat-deck" class="chat-deck" hidden>
         <div id="chat-tabs" class="chat-tabs" aria-label="Tabs"></div>
         <div id="chat-groups" class="chat-groups" aria-label="Tab groups"></div>
@@ -214,13 +314,14 @@
               <use href="#band" x="-24" y="-20"/><use href="#band"/><use href="#band" x="24" y="20"/>
               <use href="#band" x="48" y="40"/><use href="#band" x="72" y="60"/><use href="#band" x="96" y="80"/>
             </svg>
-            <div class="brand"><svg aria-hidden="true"><use href="#icon-mark"/></svg>DECA</div>
+            <div class="brand"><img src="/assets/deca-icon.png" alt="" width="26" height="26">DECA</div>
             <h1>Agent workspace</h1>
             <p id="welcome-text">Open a session from the sidebar or start an agent in a project folder.</p>
             <div class="welcome-actions">
               <button id="welcome-agent" class="primary"><svg aria-hidden="true"><use href="#icon-plus"/></svg> New agent</button>
               <button id="welcome-sessions" hidden><svg aria-hidden="true"><use href="#icon-search"/></svg> Browse sessions</button>
               <button id="retry" hidden>Reconnect</button>
+              <button id="setup-guide" hidden>Setup guide</button>
             </div>
           </div>
           <section id="recent" hidden>
@@ -240,7 +341,6 @@
         </header>
         <div id="chat-view" class="chat-view">
           <div class="reading-bar">
-            <button type="button" id="fold-operations" disabled><svg aria-hidden="true"><use href="#icon-fold"/></svg> Collapse operations</button>
             <button type="button" id="jump-latest" hidden>Latest messages ↓</button>
           </div>
           <div id="history" class="history" aria-label="Session messages">
@@ -251,7 +351,6 @@
             <label class="sr-only" for="chat-input">Message</label>
             <textarea id="chat-input" name="text" rows="1" placeholder="Send a message…" required></textarea>
             <button class="primary" title="Send" aria-label="Send"><svg aria-hidden="true"><use href="#icon-send"/></svg></button>
-            <button type="button" id="post-nexus" hidden>Post to topic</button>
           </form>
           <p id="chat-status" class="surface-status" role="status"></p>
         </div>
@@ -261,9 +360,16 @@
         </div>
         </div>
       </section>
+      <section id="html-page" hidden></section>
+      <section id="telegram-view" aria-label="Telegram" hidden></section>
+      <section id="settings-view" class="manage-page" aria-label="Settings" hidden></section>
       <section id="manage-page" class="manage-page" hidden>
         <header><h1 id="manage-title"></h1></header>
-        <div id="manage-content"></div>
+        <div id="manage-content" class="tool-content"></div>
+      </section>
+      <section id="computers-view" class="manage-page tool-view" hidden>
+        <header><h1></h1></header>
+        <div class="tool-content"></div>
       </section>
       </main>
       <aside id="inspector" class="inspector" aria-label="Inspector" hidden>
@@ -275,10 +381,26 @@
       </div>
     </div>
   </div>
+  <section id="updates-feed" popover role="dialog" aria-labelledby="updates-title">
+    <strong id="updates-title">Update history</strong>
+  </section>
+  <section id="unreal-feed" popover role="dialog" aria-label="Unreal Engine">
+    <strong>Unreal Engine</strong>
+    <div id="unreal-status" role="status"></div>
+    <div id="unreal-items"></div>
+  </section>
   <section id="clickup-feed" popover role="dialog" aria-label="ClickUp">
-    <header><strong>ClickUp</strong><button id="clickup-read" type="button">Mark all as read</button></header>
-    <p id="clickup-state" class="subtle"></p>
-    <div id="clickup-items"></div>
+    <header>
+      <div><strong>ClickUp</strong><button id="clickup-read" type="button">Mark all as read</button></div>
+      <div class="cu-tabs" role="tablist" aria-label="ClickUp">
+        <button id="cu-inbox" role="tab" aria-selected="true" aria-controls="clickup-items"><span>Inbox</span><b>0</b></button>
+        <button id="cu-archive" role="tab" aria-selected="false" tabindex="-1" aria-controls="clickup-items"><span>Read notifications</span><b>0</b></button>
+      </div>
+    </header>
+    <div id="clickup-scroll">
+      <p id="clickup-state" class="subtle"></p>
+      <div id="clickup-items" role="tabpanel" aria-labelledby="cu-inbox"></div>
+    </div>
   </section>
   <section id="window-appearance" class="appearance-popover" popover role="dialog" aria-labelledby="appearance-heading" data-native-only>
     <h2 id="appearance-heading">Window appearance</h2>
@@ -288,15 +410,6 @@
       <output id="transparency-percent" for="appearance-transparency" aria-hidden="true">10%</output>
       <input id="appearance-transparency" type="range" min="0" max="100" value="10">
     </div>
-    <fieldset class="appearance-blur">
-      <legend>Blur strength</legend>
-      <div>
-        <label><input type="radio" name="window-blur" value="off">Off</label>
-        <label><input type="radio" name="window-blur" value="soft">Soft</label>
-        <label><input type="radio" name="window-blur" value="strong" checked>Strong</label>
-      </div>
-    </fieldset>
-    <div id="window-palette"></div>
   </section>
   <dialog id="agent-preview" aria-labelledby="agent-preview-title">
     <form method="dialog">
@@ -330,12 +443,13 @@
       <header class="dialog-head"><h2>New agent</h2><button type="button" class="icon close" aria-label="Close dialog">×</button></header>
       <div class="dialog-fields">
         <div id="agent-types" class="theme-picker"></div>
-        <select id="backend" hidden name="backend"><option value="claude">Claude Code</option><option value="kimi">Kimi</option><option value="codex">Codex</option></select>
+        <select id="backend" hidden name="backend"><option value="claude">Claude Code</option><option value="kimi">Kimi</option><option value="codex">Codex</option><option value="antigravity">Antigravity</option></select>
         <div class="form-grid">
           <label id="model-field">Model<select id="model" name="model"></select></label>
           <label id="effort-field">Effort<select id="effort" name="effort"></select></label>
         </div>
         <p id="backend-status" class="hint" role="status"></p>
+        <button id="agy-login" type="button" hidden>Sign in with Google</button>
         <div class="form-grid">
           <label>Computer<select id="launch-machine"></select></label>
           <label>Project<select id="launch-project"></select></label>
@@ -357,6 +471,24 @@
       <footer class="dialog-footer"><button type="button" class="close">Cancel</button><button class="primary" id="launch-submit">Start agent</button></footer>
     </form>
   </dialog>
+  <dialog id="topic-dialog" aria-labelledby="topic-heading">
+    <form id="topic-form">
+      <header class="dialog-head"><h2 id="topic-heading"></h2></header>
+      <div class="dialog-fields">
+        <p id="topic-summary"></p>
+        <div id="topic-options">
+          <label>Session<select id="topic-session"></select></label>
+          <label>Telegram group<select id="topic-chat"></select></label>
+          <label>Topic<select id="topic-thread"></select></label>
+          <label id="topic-label">Topic name<input id="topic-title" maxlength="128"></label>
+          <label id="topic-replace" hidden><input type="checkbox">Replace current manager</label>
+        </div>
+        <p id="topic-note" class="subtle"></p>
+        <p id="topic-error" role="alert"></p>
+      </div>
+      <footer class="dialog-footer"><button id="topic-cancel" type="button">Cancel</button><button id="topic-save" class="primary"></button></footer>
+    </form>
+  </dialog>
   <dialog id="chat-group-dialog" aria-labelledby="chat-group-title">
     <form id="chat-group-form">
       <header class="dialog-head"><h2 id="chat-group-title">Tab groups</h2></header>
@@ -373,7 +505,7 @@
           </div>
         </div>
       </div>
-      <footer class="dialog-footer"><button id="chat-group-cancel" type="button">Cancel</button><button class="primary">Done</button></footer>
+      <footer class="dialog-footer"><button id="open-html" type="button" hidden>Open HTML</button><button id="chat-group-cancel" type="button">Cancel</button><button class="primary">Done</button></footer>
     </form>
   </dialog>
 </body>

@@ -555,6 +555,8 @@ func TestMigration0080IsTheFence(t *testing.T) {
 		`DROP TABLE telegram_nexus_materials`,
 		// 0120
 		`DROP TABLE telegram_nexus_requests`, `DROP TABLE telegram_nexus_watches`,
+		// 0121
+		`ALTER TABLE queued_messages DROP COLUMN steer_claude`,
 	} {
 		if _, err := st.DB().Exec(q); err != nil {
 			t.Fatal(err)

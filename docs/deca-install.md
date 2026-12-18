@@ -6,6 +6,18 @@ the target OS, a fresh DECA data directory and one Telegram holder before
 making changes. Ask the owner for access to their own provider and bot
 accounts when credentials or an interactive sign-in are required.
 
+## Windows desktop setup
+
+Use the [Windows installer](https://github.com/asholk/deca/releases/latest/download/DECA-Setup.exe)
+for a per-user installation. Run the package, choose Install Orbit Core to
+run local sessions, then select an agent. Sign in directly with the provider.
+The remaining steps are optional. Reopen the guide in Settings > Plugins
+or on the disconnected screen. Each plugin explains what it does and which
+credentials it needs. Never transfer an existing profile or credentials to a
+different computer as part of setup.
+
+The following sections cover source builds and server administration.
+
 ## 1. Inventory and prerequisites
 
 - Go 1.26 or newer in the 1.26 series, Git, and Node.js 24 with npm.
@@ -59,8 +71,8 @@ cargo build --locked --release --manifest-path caprock-rust/Cargo.toml
 
 Check the compiled daemon with `deca-daemon --help` and `deca-daemon
 context --help`. Keep the terminal and hook helpers alongside the daemon.
-For a Windows installer, build the desktop first and invoke
-`caprock-rust/installer/build-windows.ps1 -Daemon bin/deca-daemon.exe`.
+For a Windows installer, build Orbit Core and both Orbit tools using
+the [Windows packaging commands](../caprock-rust/installer/README.md#build).
 Run `DECA-Setup.exe --verify` to validate the embedded resources. The
 [installer notes](../caprock-rust/installer/README.md) describe quiet install
 and removal. A headless server needs the daemon and terminal helper only.

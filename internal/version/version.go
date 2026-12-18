@@ -7,13 +7,17 @@ var Version = "dev"
 // Product selects a deployment identity without changing the mobile protocol.
 var Product = "Caprock"
 
+// CoreCommand is the executable name for Orbit builds. The DECA wire
+// identity stays stable so existing clients and paired devices reconnect.
+var CoreCommand = "deca-daemon"
+
 const DECA = "DECA"
 
 func IsDECA() bool { return Product == DECA }
 
 func Command() string {
 	if IsDECA() {
-		return "deca-daemon"
+		return CoreCommand
 	}
 	return "caprock"
 }

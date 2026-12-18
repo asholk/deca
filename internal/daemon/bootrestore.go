@@ -70,8 +70,22 @@ func (d *Daemon) recoverDECAOnBoot(ctx context.Context) {
 	defer tick.Stop()
 	retryAfter := make(map[string]time.Time)
 	const stableFor = 30 * time.Second
+	var prepared bool
+	var updates bootTools
 	for ctx.Err() == nil {
-		if write() && len(inventory.Pending) > 0 {
+		if !write() {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+				continue
+			}
+		}
+		if !prepared {
+			prepared = true
+			updates = d.prepareBootTools(ctx, inventory.Pending)
+		}
+		if len(inventory.Pending) > 0 {
 			pending := inventory.Pending[:0]
 			now := time.Now()
 			launches := 0
@@ -95,7 +109,7 @@ func (d *Daemon) recoverDECAOnBoot(ctx context.Context) {
 				}
 				pending = append(pending, id)
 				// Avoid starting every agent concurrently during Windows login.
-				if launches >= 2 || now.Before(retryAfter[id]) {
+				if launches >= 2 || now.Before(retryAfter[id]) || updates.waiting(id) {
 					continue
 				}
 				launches++

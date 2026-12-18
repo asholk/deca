@@ -39,7 +39,7 @@ func TestQueueRetriesTelegramSteeringOnlyAtCleanComposer(t *testing.T) {
 	set(f, f.prompt, id, false)
 	q.recoverQueuedSession(t.Context(), id)
 	q.recoverQueuedSession(t.Context(), id)
-	if writes := f.writesOf(id); len(writes) != 2 || writes[0].data != messageBytes("First Telegram request", true) || writes[1].data != claudeSendImmediately {
+	if writes := f.writesOf(id); len(writes) != len(submitWrites())+1 || writes[0].data != messageBytes("First Telegram request", true) || !matchesSubmitWrites(writes[1:]) {
 		t.Fatalf("expected exactly one safe delivery: %+v", writes)
 	}
 	msgs, err := store.ListQueued(t.Context(), d.store.DB(), id)

@@ -1,0 +1,373 @@
+{
+  "kind": "video",
+  "description": "Образцы запросов к video-моделям. request — только параметры из каталога (без model/prompt); image-значения — строки URL. expected_max_cost = ceil(duration * price(resolution)) в микродолларах. error — код ошибки референсного валидатора.",
+  "valid": [
+    {
+      "id": "sd25-default",
+      "model": "seedance-2.5",
+      "request": {},
+      "expected_max_cost": "0.980000",
+      "expected_max_cost_micro": 980000
+    },
+    {
+      "id": "sd25-30s-1080p",
+      "model": "seedance-2.5",
+      "request": {
+        "duration": 30,
+        "resolution": "1080p",
+        "aspect_ratio": "16:9"
+      },
+      "expected_max_cost": "14.490000",
+      "expected_max_cost_micro": 14490000
+    },
+    {
+      "id": "sd25-4s-480p",
+      "model": "seedance-2.5",
+      "request": {
+        "duration": 4,
+        "resolution": "480p"
+      },
+      "expected_max_cost": "0.349600",
+      "expected_max_cost_micro": 349600
+    },
+    {
+      "id": "sd25-first-frame-autoset-adaptive",
+      "model": "seedance-2.5",
+      "request": {
+        "start_image": "https://example.com/ref1.png",
+        "duration": 10
+      },
+      "expected_max_cost": "1.960000",
+      "expected_max_cost_micro": 1960000
+    },
+    {
+      "id": "sd25-first-last-frame",
+      "model": "seedance-2.5",
+      "request": {
+        "start_image": "https://example.com/ref1.png",
+        "end_image": "https://example.com/ref2.png",
+        "aspect_ratio": "adaptive",
+        "duration": 6,
+        "generate_audio": false
+      },
+      "expected_max_cost": "1.176000",
+      "expected_max_cost_micro": 1176000
+    },
+    {
+      "id": "sd20-4k-15s",
+      "model": "seedance-2.0",
+      "request": {
+        "duration": 15,
+        "resolution": "4k"
+      },
+      "expected_max_cost": "9.915000",
+      "expected_max_cost_micro": 9915000
+    },
+    {
+      "id": "sd20-refs-silent-1080p",
+      "model": "seedance-2.0",
+      "request": {
+        "reference_images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png"
+        ],
+        "generate_audio": false,
+        "duration": 4,
+        "resolution": "1080p"
+      },
+      "expected_max_cost": "1.272000",
+      "expected_max_cost_micro": 1272000
+    },
+    {
+      "id": "sd20fast-720p-15s",
+      "model": "seedance-2.0-fast",
+      "request": {
+        "duration": 15,
+        "resolution": "720p"
+      },
+      "expected_max_cost": "1.545000",
+      "expected_max_cost_micro": 1545000
+    },
+    {
+      "id": "sd20mini-480p",
+      "model": "seedance-2.0-mini",
+      "request": {
+        "resolution": "480p"
+      },
+      "expected_max_cost": "0.149500",
+      "expected_max_cost_micro": 149500
+    },
+    {
+      "id": "grokv-default",
+      "model": "grok-imagine-video-1.5",
+      "request": {},
+      "expected_max_cost": "0.256000",
+      "expected_max_cost_micro": 256000
+    },
+    {
+      "id": "grokv-1080p-first-frame",
+      "model": "grok-imagine-video-1.5",
+      "request": {
+        "duration": 15,
+        "resolution": "1080p",
+        "image": "https://example.com/ref1.png"
+      },
+      "expected_max_cost": "1.500000",
+      "expected_max_cost_micro": 1500000
+    },
+    {
+      "id": "grokv-720p-refs",
+      "model": "grok-imagine-video-1.5",
+      "request": {
+        "duration": 10,
+        "resolution": "720p",
+        "reference_images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png"
+        ]
+      },
+      "expected_max_cost": "0.560000",
+      "expected_max_cost_micro": 560000
+    },
+    {
+      "id": "wan3-seed-2s-480p",
+      "model": "wan-3",
+      "request": {
+        "duration": 2,
+        "resolution": "480p",
+        "seed": 42
+      },
+      "expected_max_cost": "0.076000",
+      "expected_max_cost_micro": 76000
+    },
+    {
+      "id": "wan3-30s-1080p-refs",
+      "model": "wan-3",
+      "request": {
+        "duration": 30,
+        "resolution": "1080p",
+        "reference_images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png"
+        ]
+      },
+      "expected_max_cost": "4.500000",
+      "expected_max_cost_micro": 4500000
+    },
+    {
+      "id": "prime-default",
+      "model": "wan-3-prime",
+      "request": {},
+      "expected_max_cost": "0.550000",
+      "expected_max_cost_micro": 550000
+    },
+    {
+      "id": "mmx-default",
+      "model": "minimax-h3",
+      "request": {},
+      "expected_max_cost": "0.195000",
+      "expected_max_cost_micro": 195000
+    },
+    {
+      "id": "mmx-2k-15s",
+      "model": "minimax-h3",
+      "request": {
+        "resolution": "2k",
+        "duration": 15
+      },
+      "expected_max_cost": "0.960000",
+      "expected_max_cost_micro": 960000
+    }
+  ],
+  "invalid": [
+    {
+      "id": "sd25-31s",
+      "model": "seedance-2.5",
+      "request": {
+        "duration": 31
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "sd20-3s",
+      "model": "seedance-2.0",
+      "request": {
+        "duration": 3
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "sd25-5.5s",
+      "model": "seedance-2.5",
+      "request": {
+        "duration": 5.5
+      },
+      "error": "type_mismatch"
+    },
+    {
+      "id": "sd25-4k",
+      "model": "seedance-2.5",
+      "request": {
+        "resolution": "4k"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "fast-1080p",
+      "model": "seedance-2.0-fast",
+      "request": {
+        "resolution": "1080p"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "sd25-start-and-refs",
+      "model": "seedance-2.5",
+      "request": {
+        "start_image": "https://example.com/ref1.png",
+        "reference_images": [
+          "https://example.com/ref1.png"
+        ]
+      },
+      "error": "conflicting_params"
+    },
+    {
+      "id": "sd25-end-without-start",
+      "model": "seedance-2.5",
+      "request": {
+        "end_image": "https://example.com/ref1.png"
+      },
+      "error": "requires_param"
+    },
+    {
+      "id": "sd25-first-frame-fixed-ratio",
+      "model": "seedance-2.5",
+      "request": {
+        "start_image": "https://example.com/ref1.png",
+        "aspect_ratio": "16:9"
+      },
+      "error": "rule_violation"
+    },
+    {
+      "id": "sd20-adaptive-without-frame",
+      "model": "seedance-2.0",
+      "request": {
+        "aspect_ratio": "adaptive"
+      },
+      "error": "rule_violation"
+    },
+    {
+      "id": "sd20-10-refs",
+      "model": "seedance-2.0",
+      "request": {
+        "reference_images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png",
+          "https://example.com/ref4.png",
+          "https://example.com/ref5.png",
+          "https://example.com/ref6.png",
+          "https://example.com/ref7.png",
+          "https://example.com/ref8.png",
+          "https://example.com/ref9.png",
+          "https://example.com/ref10.png"
+        ]
+      },
+      "error": "too_many_items"
+    },
+    {
+      "id": "sd-seed-unsupported",
+      "model": "seedance-2.0",
+      "request": {
+        "seed": 1
+      },
+      "error": "unknown_param"
+    },
+    {
+      "id": "prime-no-start-image",
+      "model": "wan-3-prime",
+      "request": {
+        "start_image": "https://example.com/ref1.png"
+      },
+      "error": "unknown_param"
+    },
+    {
+      "id": "prime-audio-flag",
+      "model": "wan-3-prime",
+      "request": {
+        "generate_audio": false
+      },
+      "error": "unknown_param"
+    },
+    {
+      "id": "prime-2s",
+      "model": "wan-3-prime",
+      "request": {
+        "duration": 2
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "prime-4:3",
+      "model": "wan-3-prime",
+      "request": {
+        "aspect_ratio": "4:3"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "grokv-refs-1080p",
+      "model": "grok-imagine-video-1.5",
+      "request": {
+        "reference_images": [
+          "https://example.com/ref1.png"
+        ],
+        "resolution": "1080p"
+      },
+      "error": "rule_violation"
+    },
+    {
+      "id": "grokv-0s",
+      "model": "grok-imagine-video-1.5",
+      "request": {
+        "duration": 0
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "grokv-start_image-name",
+      "model": "grok-imagine-video-1.5",
+      "request": {
+        "start_image": "https://example.com/ref1.png"
+      },
+      "error": "unknown_param"
+    },
+    {
+      "id": "mmx-4k",
+      "model": "minimax-h3",
+      "request": {
+        "resolution": "4k"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "mmx-first-frame-fixed-ratio",
+      "model": "minimax-h3",
+      "request": {
+        "start_image": "https://example.com/ref1.png",
+        "aspect_ratio": "16:9"
+      },
+      "error": "rule_violation"
+    },
+    {
+      "id": "wan3-seed-too-big",
+      "model": "wan-3",
+      "request": {
+        "seed": 4294967296
+      },
+      "error": "out_of_range"
+    }
+  ]
+}

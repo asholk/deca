@@ -4,6 +4,24 @@ use std::sync::{Arc, Mutex};
 use tokio::net::TcpListener;
 
 #[test]
+fn continue_codex_checks_the_record_and_never_replays_a_prompt() {
+    let mut row = json!({
+        "session_id":"a", "cwd":"D:/test", "agent":"codex", "status":"ended",
+        "resume":{"ok":true}, "owned":false, "prompt":"old text", "command":"ignored",
+        "permission_mode":"bypassPermissions"
+    });
+    assert_eq!(codex_continuation("a", &row).unwrap(), json!({
+        "agent":"codex","resume":"a","fork":false,"cwd":"D:/test","permission_mode":"default"
+    }));
+    assert!(codex_continuation("wrong", &row).is_err());
+    row["status"] = json!("active");
+    assert!(codex_continuation("a", &row).is_err());
+    row["status"] = json!("ended");
+    row["resume"]["ok"] = json!(false);
+    assert!(codex_continuation("a", &row).is_err());
+}
+
+#[test]
 fn alfred_uses_the_local_route_or_latest_accepted_direct_turn() {
     let mut routes = json!({"alfred_turns": {
         "past": {"session":"past", "requested":1, "accepted":true},
@@ -117,6 +135,15 @@ async fn fixture(State(log): State<Requests>, request: Request) -> Response {
         (Method::GET, "/v1/m/test-pc/v1/sessions/test-session/events") => {
             json!([{ "id": 1, "kind": "turn.assistant", "payload": { "text": "Hello." } }])
         }
+        (Method::GET, "/v1/m/test-pc/v1/agents/test-session/queue") => {
+            json!({"messages":[{"id":42}]})
+        }
+        (Method::DELETE, "/v1/m/test-pc/v1/agents/test-session/queue/41") => {
+            json!({"messages":[{"id":42}]})
+        }
+        (Method::POST, "/v1/m/test-pc/v1/agents/test-session/queue/42/send") => {
+            json!({"messages":[]})
+        }
         (Method::POST, "/v1/m/test-pc/v1/agents/test-session/queue") => json!({ "sent": true }),
         (Method::GET, "/v1/agents/external/term") => return StatusCode::CONFLICT.into_response(),
         (_, "/v1/settings") => json!({ "memory": true, "license_key": "fixture-private" }),
@@ -167,6 +194,30 @@ async fn fixture_workspace(daemon: Daemon, access: Option<Access>) -> String {
     );
     tokio::spawn(async move { axum::serve(socket, routes).await.unwrap() });
     format!("http://{address}")
+}
+
+#[cfg(windows)]
+#[tokio::test]
+async fn local_html_requires_a_native_grant_and_an_isolated_frame() {
+    let (daemon, _) = fixture_server().await;
+    let owner = fixture_workspace(daemon.clone(), None).await;
+    let phone = fixture_workspace(daemon, Some(Access::phone("https://fixture.example").unwrap())).await;
+    let client = reqwest::Client::new();
+    let key = "test-html-preview";
+    let path = std::env::current_dir().unwrap().join("web/index.html");
+    assert!(html::stage(key.into(), &path.with_extension("js")).is_none());
+    assert!(html::stage(key.into(), &path).is_some());
+    let url = format!("{owner}/html-preview/{key}");
+    assert_eq!(client.get(&url).send().await.unwrap().status(), StatusCode::FORBIDDEN);
+    let frame = |url| client.get(url).header("sec-fetch-dest", "iframe").send();
+    assert_eq!(frame(format!("{phone}/html-preview/{key}")).await.unwrap().status(), StatusCode::FORBIDDEN);
+    let res = frame(url.clone()).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let policy = res.headers()[header::CONTENT_SECURITY_POLICY].to_str().unwrap();
+    assert!(policy.contains("sandbox allow-scripts;") && policy.contains("default-src 'none'"));
+    assert!(!policy.contains("allow-same-origin"));
+    assert!(res.text().await.unwrap().contains("<title>DECA</title>"));
+    assert_eq!(frame(url).await.unwrap().status(), StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
@@ -426,6 +477,36 @@ async fn linked_computer_launch_chat_and_terminal() {
         transcript.json::<Value>().await.unwrap()[0]["payload"]["text"],
         "Hello."
     );
+    let tail = get_json("target/test-pc/sessions/test-session/reply-tail")
+        .await
+        .unwrap();
+    assert_eq!(tail.json::<Value>().await.unwrap()[0]["kind"], "turn.assistant");
+    let queue = "target/test-pc/sessions/test-session/queue";
+    assert_eq!(
+        get_json(queue)
+            .await
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap()["messages"][0]["id"],
+        42
+    );
+    let cancelled = request(Method::DELETE, &format!("{queue}/41"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    assert_eq!(
+        cancelled.json::<Value>().await.unwrap()["messages"][0]["id"],
+        42
+    );
+    let sent = request(Method::POST, &format!("{queue}/42/send"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(sent.json::<Value>().await.unwrap()["messages"], json!([]));
     request(Method::POST, "target/test-pc/sessions/test-session/message")
         .json(&json!({"text":"Fixture message"}))
         .send()
@@ -577,6 +658,13 @@ async fn browser_boundary_and_paired_role_are_enforced() {
         .await
         .unwrap();
     assert_eq!(paired["role"], "viewer");
+    let denied = api(Method::POST, "target/local/nexus/unlink")
+        .header(DEVICE, token)
+        .json(&json!({"chat":"-123","thread":42,"session":"a","binding":"fixture"}))
+        .send()
+        .await
+        .unwrap();
+    assert!(matches!(denied.status(), StatusCode::NOT_FOUND | StatusCode::FORBIDDEN));
     let subs = api(Method::GET, "target/local/subscriptions")
         .header(DEVICE, token)
         .send()
@@ -622,4 +710,38 @@ async fn browser_boundary_and_paired_role_are_enforced() {
         .await
         .unwrap();
     assert_eq!(denied.status(), StatusCode::NOT_FOUND);
+}
+
+#[test]
+fn gallery_excerpt_limits_text_and_rejects_unsafe_paths() {
+    let dir = std::env::temp_dir().join(format!("deca-excerpt-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let root = dir.to_str().unwrap();
+    std::fs::write(dir.join("notes.md"), "x".repeat(9000)).unwrap();
+    assert_eq!(super::gallery_excerpt(root, "notes.md").unwrap().len(), 360);
+    std::fs::write(dir.join("notes.md"), b"abc\0binary").unwrap();
+    assert!(super::gallery_excerpt(root, "notes.md").is_none());
+    for name in ["../notes.md", "C:/notes.md", "x:alt.txt", ".git/settings.json",
+                 "auth.json", "secrets.txt", "a.zip", "a.pdf", "//host/a.md"] {
+        assert!(!super::gallery_text_path(name), "{name}");
+    }
+    std::fs::remove_file(dir.join("notes.md")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn clipboard_upload_uses_known_image_types_and_generated_names() {
+    for (mime, data, ext) in [
+        ("image/png", "iVBORw0KGgo=", "png"),
+        ("image/jpeg", "/9j/AA==", "jpg"),
+        ("image/gif", "R0lGODlh", "gif"),
+        ("image/webp", "UklGRiIAAABXRUJQ", "webp"),
+    ] {
+        let image = super::PastedImage { mime: mime.into(), data: data.into() };
+        assert_eq!(image.payload().unwrap()["name"], format!("clipboard.{ext}"));
+    }
+    for mime in ["image/png", "application/octet-stream", "image/svg+xml"] {
+        let image = super::PastedImage { mime: mime.into(), data: "PHN2Zz4=".into() };
+        assert!(image.payload().is_err());
+    }
 }

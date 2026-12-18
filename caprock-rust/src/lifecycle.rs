@@ -96,7 +96,7 @@ async fn start(daemon: &Daemon, dir: &Path) -> Result<(), Failure> {
     ))
 }
 
-fn daemon_executable(dir: &Path) -> Result<PathBuf, Failure> {
+pub(crate) fn daemon_executable(dir: &Path) -> Result<PathBuf, Failure> {
     if let Some(path) =
         env::var_os("DECA_DAEMON_BIN").or_else(|| env::var_os("CAPROCK_RUST_DAEMON_BIN"))
     {
@@ -109,26 +109,28 @@ fn daemon_executable(dir: &Path) -> Result<PathBuf, Failure> {
             ))
         };
     }
-    let name = if cfg!(windows) {
-        "deca-daemon.exe"
-    } else {
-        "deca-daemon"
-    };
+    let name = format!("deca-daemon{}", env::consts::EXE_SUFFIX);
     let installed = env::var_os("LOCALAPPDATA").map(|path| PathBuf::from(path).join("DECA"));
     let standard = crate::daemon::standard_config_dir().map(|path| path.join("bin"));
     let beside = env::current_exe()
         .ok()
         .and_then(|path| path.parent().map(Path::to_owned));
     let on_path = env::var_os("PATH").unwrap_or_default();
+    // Keep legacy profile and desktop binaries ahead of the optional Orbit
+    // installation. Fresh installs need to work before a PATH refresh.
+    let orbit = env::var_os("USERPROFILE")
+        .filter(|_| cfg!(windows))
+        .map(|path| PathBuf::from(path).join(".local/bin/orbit-core.exe"));
     [Some(dir.join("bin")), standard, installed, beside]
         .into_iter()
         .flatten()
-        .chain(env::split_paths(&on_path))
+        .map(|path| path.join(&name))
+        .chain(orbit)
+        .chain(env::split_paths(&on_path).map(|path| path.join(&name)))
         .filter(|path| path.is_absolute())
-        .map(|path| path.join(name))
         .find(|path| path.is_file())
         .ok_or_else(|| {
-            lifecycle_error("Install deca-daemon or set DECA_DAEMON_BIN to its absolute path.")
+            lifecycle_error("Install Orbit Core or set DECA_DAEMON_BIN to the daemon executable.")
         })
 }
 

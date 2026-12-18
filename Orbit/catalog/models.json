@@ -1,0 +1,2471 @@
+{
+  "$schema": "./schema.json",
+  "version": "2026-12-15",
+  "currency": "USD",
+  "models": [
+    {
+      "id": "gpt-image-2",
+      "title": "GPT Image 2",
+      "vendor": "OpenAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Универсальная модель генерации и правки изображений; размер задаётся в пикселях, цена зависит от большей стороны.",
+      "params": [
+        {
+          "name": "size",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+          "presets": [
+            {
+              "value": "1024x1024",
+              "label": "1:1 · 1K"
+            },
+            {
+              "value": "1440x1440",
+              "label": "1:1 · 2K"
+            },
+            {
+              "value": "2160x2160",
+              "label": "1:1 · 4K"
+            },
+            {
+              "value": "768x1024",
+              "label": "3:4 · 1K"
+            },
+            {
+              "value": "1440x1920",
+              "label": "3:4 · 2K"
+            },
+            {
+              "value": "2160x2880",
+              "label": "3:4 · 4K"
+            },
+            {
+              "value": "1024x768",
+              "label": "4:3 · 1K"
+            },
+            {
+              "value": "1920x1440",
+              "label": "4:3 · 2K"
+            },
+            {
+              "value": "2880x2160",
+              "label": "4:3 · 4K"
+            },
+            {
+              "value": "682x1024",
+              "label": "2:3 · 1K"
+            },
+            {
+              "value": "1152x1728",
+              "label": "2:3 · 2K"
+            },
+            {
+              "value": "2160x3240",
+              "label": "2:3 · 4K"
+            },
+            {
+              "value": "1024x682",
+              "label": "3:2 · 1K"
+            },
+            {
+              "value": "1728x1152",
+              "label": "3:2 · 2K"
+            },
+            {
+              "value": "3240x2160",
+              "label": "3:2 · 4K"
+            },
+            {
+              "value": "576x1024",
+              "label": "9:16 · 1K"
+            },
+            {
+              "value": "1152x2048",
+              "label": "9:16 · 2K"
+            },
+            {
+              "value": "2160x3840",
+              "label": "9:16 · 4K"
+            },
+            {
+              "value": "1024x576",
+              "label": "16:9 · 1K"
+            },
+            {
+              "value": "2048x1152",
+              "label": "16:9 · 2K"
+            },
+            {
+              "value": "3840x2160",
+              "label": "16:9 · 4K"
+            },
+            {
+              "value": "1024x439",
+              "label": "21:9 · 1K"
+            },
+            {
+              "value": "2048x878",
+              "label": "21:9 · 2K"
+            },
+            {
+              "value": "3840x1646",
+              "label": "21:9 · 4K"
+            },
+            {
+              "value": "1024x410",
+              "label": "5:2 · 1K"
+            },
+            {
+              "value": "2048x819",
+              "label": "5:2 · 2K"
+            },
+            {
+              "value": "3840x1536",
+              "label": "5:2 · 4K"
+            }
+          ],
+          "label_ru": "Размер (ШxВ, px)",
+          "hint_ru": "Только реальные пиксели, например 1024x1024. Не '2K' и не соотношение. Тариф — по большей стороне. Если не задан, для оценки берётся максимальный тариф."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 7. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 16,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 16 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015",
+          "4k": "0.02"
+        },
+        "tierRule": "longest_edge",
+        "tierParam": "size",
+        "edgeThresholds": {
+          "1k": 1024,
+          "2k": 2048
+        }
+      },
+      "limits": {
+        "maxN": 7,
+        "maxReferenceImages": 16,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "gpt-image-2.5-flare",
+      "title": "GPT Image 2.5 Flare",
+      "vendor": "OpenAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Обновлённая GPT Image 2.5 (вариант Flare): те же параметры и тарифы, что у GPT Image 2.",
+      "params": [
+        {
+          "name": "size",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+          "presets": [
+            {
+              "value": "1024x1024",
+              "label": "1:1 · 1K"
+            },
+            {
+              "value": "1440x1440",
+              "label": "1:1 · 2K"
+            },
+            {
+              "value": "2160x2160",
+              "label": "1:1 · 4K"
+            },
+            {
+              "value": "768x1024",
+              "label": "3:4 · 1K"
+            },
+            {
+              "value": "1440x1920",
+              "label": "3:4 · 2K"
+            },
+            {
+              "value": "2160x2880",
+              "label": "3:4 · 4K"
+            },
+            {
+              "value": "1024x768",
+              "label": "4:3 · 1K"
+            },
+            {
+              "value": "1920x1440",
+              "label": "4:3 · 2K"
+            },
+            {
+              "value": "2880x2160",
+              "label": "4:3 · 4K"
+            },
+            {
+              "value": "682x1024",
+              "label": "2:3 · 1K"
+            },
+            {
+              "value": "1152x1728",
+              "label": "2:3 · 2K"
+            },
+            {
+              "value": "2160x3240",
+              "label": "2:3 · 4K"
+            },
+            {
+              "value": "1024x682",
+              "label": "3:2 · 1K"
+            },
+            {
+              "value": "1728x1152",
+              "label": "3:2 · 2K"
+            },
+            {
+              "value": "3240x2160",
+              "label": "3:2 · 4K"
+            },
+            {
+              "value": "576x1024",
+              "label": "9:16 · 1K"
+            },
+            {
+              "value": "1152x2048",
+              "label": "9:16 · 2K"
+            },
+            {
+              "value": "2160x3840",
+              "label": "9:16 · 4K"
+            },
+            {
+              "value": "1024x576",
+              "label": "16:9 · 1K"
+            },
+            {
+              "value": "2048x1152",
+              "label": "16:9 · 2K"
+            },
+            {
+              "value": "3840x2160",
+              "label": "16:9 · 4K"
+            },
+            {
+              "value": "1024x439",
+              "label": "21:9 · 1K"
+            },
+            {
+              "value": "2048x878",
+              "label": "21:9 · 2K"
+            },
+            {
+              "value": "3840x1646",
+              "label": "21:9 · 4K"
+            },
+            {
+              "value": "1024x410",
+              "label": "5:2 · 1K"
+            },
+            {
+              "value": "2048x819",
+              "label": "5:2 · 2K"
+            },
+            {
+              "value": "3840x1536",
+              "label": "5:2 · 4K"
+            }
+          ],
+          "label_ru": "Размер (ШxВ, px)",
+          "hint_ru": "Только реальные пиксели, например 1024x1024. Не '2K' и не соотношение. Тариф — по большей стороне. Если не задан, для оценки берётся максимальный тариф."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 7. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 16,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 16 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015",
+          "4k": "0.02"
+        },
+        "tierRule": "longest_edge",
+        "tierParam": "size",
+        "edgeThresholds": {
+          "1k": 1024,
+          "2k": 2048
+        }
+      },
+      "limits": {
+        "maxN": 7,
+        "maxReferenceImages": 16,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "gpt-image-2.5-sunburst",
+      "title": "GPT Image 2.5 Sunburst",
+      "vendor": "OpenAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Обновлённая GPT Image 2.5 (вариант Sunburst): те же параметры и тарифы, что у GPT Image 2.",
+      "params": [
+        {
+          "name": "size",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+          "presets": [
+            {
+              "value": "1024x1024",
+              "label": "1:1 · 1K"
+            },
+            {
+              "value": "1440x1440",
+              "label": "1:1 · 2K"
+            },
+            {
+              "value": "2160x2160",
+              "label": "1:1 · 4K"
+            },
+            {
+              "value": "768x1024",
+              "label": "3:4 · 1K"
+            },
+            {
+              "value": "1440x1920",
+              "label": "3:4 · 2K"
+            },
+            {
+              "value": "2160x2880",
+              "label": "3:4 · 4K"
+            },
+            {
+              "value": "1024x768",
+              "label": "4:3 · 1K"
+            },
+            {
+              "value": "1920x1440",
+              "label": "4:3 · 2K"
+            },
+            {
+              "value": "2880x2160",
+              "label": "4:3 · 4K"
+            },
+            {
+              "value": "682x1024",
+              "label": "2:3 · 1K"
+            },
+            {
+              "value": "1152x1728",
+              "label": "2:3 · 2K"
+            },
+            {
+              "value": "2160x3240",
+              "label": "2:3 · 4K"
+            },
+            {
+              "value": "1024x682",
+              "label": "3:2 · 1K"
+            },
+            {
+              "value": "1728x1152",
+              "label": "3:2 · 2K"
+            },
+            {
+              "value": "3240x2160",
+              "label": "3:2 · 4K"
+            },
+            {
+              "value": "576x1024",
+              "label": "9:16 · 1K"
+            },
+            {
+              "value": "1152x2048",
+              "label": "9:16 · 2K"
+            },
+            {
+              "value": "2160x3840",
+              "label": "9:16 · 4K"
+            },
+            {
+              "value": "1024x576",
+              "label": "16:9 · 1K"
+            },
+            {
+              "value": "2048x1152",
+              "label": "16:9 · 2K"
+            },
+            {
+              "value": "3840x2160",
+              "label": "16:9 · 4K"
+            },
+            {
+              "value": "1024x439",
+              "label": "21:9 · 1K"
+            },
+            {
+              "value": "2048x878",
+              "label": "21:9 · 2K"
+            },
+            {
+              "value": "3840x1646",
+              "label": "21:9 · 4K"
+            },
+            {
+              "value": "1024x410",
+              "label": "5:2 · 1K"
+            },
+            {
+              "value": "2048x819",
+              "label": "5:2 · 2K"
+            },
+            {
+              "value": "3840x1536",
+              "label": "5:2 · 4K"
+            }
+          ],
+          "label_ru": "Размер (ШxВ, px)",
+          "hint_ru": "Только реальные пиксели, например 1024x1024. Не '2K' и не соотношение. Тариф — по большей стороне. Если не задан, для оценки берётся максимальный тариф."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 7. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 16,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 16 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015",
+          "4k": "0.02"
+        },
+        "tierRule": "longest_edge",
+        "tierParam": "size",
+        "edgeThresholds": {
+          "1k": 1024,
+          "2k": 2048
+        }
+      },
+      "limits": {
+        "maxN": 7,
+        "maxReferenceImages": 16,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "grok-imagine-image-2.0",
+      "title": "Grok Imagine Image 2.0",
+      "vendor": "xAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Быстрая генерация и правка изображений Grok; до 10 изображений за запрос и до 3 референсов.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "2:1",
+            "1:2",
+            "19.5:9",
+            "9:19.5",
+            "20:9",
+            "9:20",
+            "21:9",
+            "5:2",
+            "auto"
+          ],
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "В правках без значения сохраняется кадр первого референса."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k"
+          ],
+          "label_ru": "Разрешение",
+          "hint_ru": "API знает ещё 1.5k, но цена для него не опубликована, поэтому в каталоге его нет."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "auto"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 10. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 3,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 3 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 10,
+        "maxReferenceImages": 3,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "nano-banana-pro",
+      "title": "Nano Banana Pro",
+      "vendor": "Google",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Топовая модель Nano Banana: одинаковая цена на 1K/2K/4K, до 14 референсов.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "21:9"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "default": "1k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 4. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 14,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 14 штук. Если переданы — запрос уходит в images.edits (правка). Суммарно не более 14 МБ."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.03",
+          "2k": "0.03",
+          "4k": "0.03"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 4,
+        "maxReferenceImages": 14,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "nano-banana-2",
+      "title": "Nano Banana 2",
+      "vendor": "Google",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Nano Banana 2: быстрая генерация, расширенный набор соотношений сторон (включая 1:4, 4:1, 1:8, 8:1).",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "21:9",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "default": "1k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 4. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 14,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 14 штук. Если переданы — запрос уходит в images.edits (правка). Суммарно не более 14 МБ."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.02",
+          "2k": "0.02",
+          "4k": "0.025"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 4,
+        "maxReferenceImages": 14,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "nano-banana-2.1",
+      "title": "Nano Banana 2.1",
+      "vendor": "Google",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Nano Banana 2.1: те же цены, что у 2; экстремальные соотношения (1:4, 4:1, 1:8, 8:1) только в 1K; генерация медленнее.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "21:9",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "1:4, 4:1, 1:8 и 8:1 доступны только с resolution 1k."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k",
+            "4k"
+          ],
+          "default": "1k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 4. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 14,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 14 штук. Если переданы — запрос уходит в images.edits (правка). Суммарно не более 14 МБ."
+        }
+      ],
+      "rules": [
+        {
+          "id": "extreme-ratio-1k-only",
+          "when": {
+            "param": "aspect_ratio",
+            "in": [
+              "1:4",
+              "4:1",
+              "1:8",
+              "8:1"
+            ]
+          },
+          "then": {
+            "param": "resolution",
+            "in": [
+              "1k"
+            ]
+          },
+          "message_ru": "Соотношения 1:4, 4:1, 1:8 и 8:1 доступны только в разрешении 1k."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.02",
+          "2k": "0.02",
+          "4k": "0.025"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 4,
+        "maxReferenceImages": 14,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "nano-banana-2-lite",
+      "title": "Nano Banana 2 Lite",
+      "vendor": "Google",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Самая дешёвая Nano Banana: только 1K, 0.01 USD за изображение.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "21:9"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k"
+          ],
+          "default": "1k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 4. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 14,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 14 штук. Если переданы — запрос уходит в images.edits (правка). Суммарно не более 14 МБ."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.01"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 4,
+        "maxReferenceImages": 14,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "nano-banana-3",
+      "title": "Nano Banana 3",
+      "vendor": "Google",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Nano Banana 3: генерация и правка изображений с референсами. Разрешение от 1K до 8K.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "21:9",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k",
+            "4k",
+            "8k"
+          ],
+          "default": "1k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 4,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 4. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 14,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 14 штук. Если переданы — запрос уходит в images.edits (правка). Суммарно не более 14 МБ."
+        }
+      ],
+      "rules": [],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.02",
+          "2k": "0.02",
+          "4k": "0.025",
+          "8k": "0.03"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 4,
+        "maxReferenceImages": 14,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "gpt-image-2.6-flare",
+      "title": "GPT Image 2.6 Flare",
+      "vendor": "OpenAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "GPT Image 2.6: генерация и правка изображений с референсами. Фиксированный тариф за возвращённое изображение.",
+      "params": [
+        {
+          "name": "size",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+          "presets": [
+            {
+              "value": "1024x1024",
+              "label": "1:1 · 1K"
+            },
+            {
+              "value": "1440x1440",
+              "label": "1:1 · 2K"
+            },
+            {
+              "value": "2160x2160",
+              "label": "1:1 · 4K"
+            },
+            {
+              "value": "768x1024",
+              "label": "3:4 · 1K"
+            },
+            {
+              "value": "1440x1920",
+              "label": "3:4 · 2K"
+            },
+            {
+              "value": "2160x2880",
+              "label": "3:4 · 4K"
+            },
+            {
+              "value": "1024x768",
+              "label": "4:3 · 1K"
+            },
+            {
+              "value": "1920x1440",
+              "label": "4:3 · 2K"
+            },
+            {
+              "value": "2880x2160",
+              "label": "4:3 · 4K"
+            },
+            {
+              "value": "682x1024",
+              "label": "2:3 · 1K"
+            },
+            {
+              "value": "1152x1728",
+              "label": "2:3 · 2K"
+            },
+            {
+              "value": "2160x3240",
+              "label": "2:3 · 4K"
+            },
+            {
+              "value": "1024x682",
+              "label": "3:2 · 1K"
+            },
+            {
+              "value": "1728x1152",
+              "label": "3:2 · 2K"
+            },
+            {
+              "value": "3240x2160",
+              "label": "3:2 · 4K"
+            },
+            {
+              "value": "576x1024",
+              "label": "9:16 · 1K"
+            },
+            {
+              "value": "1152x2048",
+              "label": "9:16 · 2K"
+            },
+            {
+              "value": "2160x3840",
+              "label": "9:16 · 4K"
+            },
+            {
+              "value": "1024x576",
+              "label": "16:9 · 1K"
+            },
+            {
+              "value": "2048x1152",
+              "label": "16:9 · 2K"
+            },
+            {
+              "value": "3840x2160",
+              "label": "16:9 · 4K"
+            },
+            {
+              "value": "1024x439",
+              "label": "21:9 · 1K"
+            },
+            {
+              "value": "2048x878",
+              "label": "21:9 · 2K"
+            },
+            {
+              "value": "3840x1646",
+              "label": "21:9 · 4K"
+            },
+            {
+              "value": "1024x410",
+              "label": "5:2 · 1K"
+            },
+            {
+              "value": "2048x819",
+              "label": "5:2 · 2K"
+            },
+            {
+              "value": "3840x1536",
+              "label": "5:2 · 4K"
+            }
+          ],
+          "label_ru": "Размер (ШxВ, px)",
+          "hint_ru": "Только реальные пиксели, например 1024x1024. Не '2K' и не соотношение. Тариф — по большей стороне. Если не задан, для оценки берётся максимальный тариф."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 7. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 16,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 16 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015",
+          "4k": "0.015"
+        },
+        "tierRule": "longest_edge",
+        "tierParam": "size",
+        "edgeThresholds": {
+          "1k": 1024,
+          "2k": 2048
+        }
+      },
+      "limits": {
+        "maxN": 7,
+        "maxReferenceImages": 16,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "gpt-image-2.6-sunburst",
+      "title": "GPT Image 2.6 Sunburst",
+      "vendor": "OpenAI",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "GPT Image 2.6: генерация и правка изображений с референсами. Фиксированный тариф за возвращённое изображение.",
+      "params": [
+        {
+          "name": "size",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+          "presets": [
+            {
+              "value": "1024x1024",
+              "label": "1:1 · 1K"
+            },
+            {
+              "value": "1440x1440",
+              "label": "1:1 · 2K"
+            },
+            {
+              "value": "2160x2160",
+              "label": "1:1 · 4K"
+            },
+            {
+              "value": "768x1024",
+              "label": "3:4 · 1K"
+            },
+            {
+              "value": "1440x1920",
+              "label": "3:4 · 2K"
+            },
+            {
+              "value": "2160x2880",
+              "label": "3:4 · 4K"
+            },
+            {
+              "value": "1024x768",
+              "label": "4:3 · 1K"
+            },
+            {
+              "value": "1920x1440",
+              "label": "4:3 · 2K"
+            },
+            {
+              "value": "2880x2160",
+              "label": "4:3 · 4K"
+            },
+            {
+              "value": "682x1024",
+              "label": "2:3 · 1K"
+            },
+            {
+              "value": "1152x1728",
+              "label": "2:3 · 2K"
+            },
+            {
+              "value": "2160x3240",
+              "label": "2:3 · 4K"
+            },
+            {
+              "value": "1024x682",
+              "label": "3:2 · 1K"
+            },
+            {
+              "value": "1728x1152",
+              "label": "3:2 · 2K"
+            },
+            {
+              "value": "3240x2160",
+              "label": "3:2 · 4K"
+            },
+            {
+              "value": "576x1024",
+              "label": "9:16 · 1K"
+            },
+            {
+              "value": "1152x2048",
+              "label": "9:16 · 2K"
+            },
+            {
+              "value": "2160x3840",
+              "label": "9:16 · 4K"
+            },
+            {
+              "value": "1024x576",
+              "label": "16:9 · 1K"
+            },
+            {
+              "value": "2048x1152",
+              "label": "16:9 · 2K"
+            },
+            {
+              "value": "3840x2160",
+              "label": "16:9 · 4K"
+            },
+            {
+              "value": "1024x439",
+              "label": "21:9 · 1K"
+            },
+            {
+              "value": "2048x878",
+              "label": "21:9 · 2K"
+            },
+            {
+              "value": "3840x1646",
+              "label": "21:9 · 4K"
+            },
+            {
+              "value": "1024x410",
+              "label": "5:2 · 1K"
+            },
+            {
+              "value": "2048x819",
+              "label": "5:2 · 2K"
+            },
+            {
+              "value": "3840x1536",
+              "label": "5:2 · 4K"
+            }
+          ],
+          "label_ru": "Размер (ШxВ, px)",
+          "hint_ru": "Только реальные пиксели, например 1024x1024. Не '2K' и не соотношение. Тариф — по большей стороне. Если не задан, для оценки берётся максимальный тариф."
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "label_ru": "Качество",
+          "hint_ru": "На цену не влияет."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "От 1 до 7. Каждое возвращённое изображение оплачивается отдельно."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 16,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 16 штук. Если переданы — запрос уходит в images.edits (правка)."
+        }
+      ],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.015",
+          "2k": "0.015",
+          "4k": "0.015"
+        },
+        "tierRule": "longest_edge",
+        "tierParam": "size",
+        "edgeThresholds": {
+          "1k": 1024,
+          "2k": 2048
+        }
+      },
+      "limits": {
+        "maxN": 7,
+        "maxReferenceImages": 16,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "seedream-5.0-flash",
+      "title": "Seedream 5.0 Flash",
+      "vendor": "ByteDance Seed",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Seedream 5.0: одно изображение за запрос, до восьми референсов.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "21:9",
+            "2:1",
+            "1:2",
+            "9:21"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k"
+          ],
+          "default": "2k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 1,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "Одно изображение в запросе."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 8,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До восьми референсов. Суммарно не более 14 МБ в шлюзе."
+        }
+      ],
+      "rules": [],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.009",
+          "2k": "0.009"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 1,
+        "maxReferenceImages": 8,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "seedream-5.0-pro",
+      "title": "Seedream 5.0 Pro",
+      "vendor": "ByteDance Seed",
+      "kind": "image",
+      "endpoint": "images.generations",
+      "description_ru": "Seedream 5.0: одно изображение за запрос, до восьми референсов.",
+      "params": [
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "21:9",
+            "2:1",
+            "1:2",
+            "9:21"
+          ],
+          "default": "1:1",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "1k",
+            "2k"
+          ],
+          "default": "2k",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет тариф за изображение."
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "min": 1,
+          "max": 1,
+          "default": 1,
+          "label_ru": "Количество изображений",
+          "hint_ru": "Одно изображение в запросе."
+        },
+        {
+          "name": "images",
+          "type": "image[]",
+          "maxItems": 8,
+          "switchesEndpoint": "images.edits",
+          "wire": "json:[{image_url}] | multipart:image[]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До восьми референсов. Суммарно не более 14 МБ в шлюзе."
+        }
+      ],
+      "rules": [],
+      "pricing": {
+        "unit": "image",
+        "tiers": {
+          "1k": "0.03",
+          "2k": "0.03"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution"
+      },
+      "limits": {
+        "maxN": 1,
+        "maxReferenceImages": 8,
+        "maxReferenceBytesTotal": 14000000,
+        "requestTimeoutSeconds": 600
+      }
+    },
+    {
+      "id": "seedance-2.5",
+      "title": "Seedance 2.5",
+      "vendor": "ByteDance",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Флагман Seedance: длительность 4–30 с, 480p–1080p, звук, первый/последний кадр и до 30 референсных изображений.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 30,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 30."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "adaptive — только с первым кадром (соотношение берётся по кадру)."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 30,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 30 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "in": [
+              "adaptive"
+            ],
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром соотношение сторон должно быть adaptive."
+        },
+        {
+          "id": "adaptive-needs-first-frame",
+          "when": {
+            "param": "aspect_ratio",
+            "equals": "adaptive"
+          },
+          "then": {
+            "param": "start_image",
+            "present": true
+          },
+          "message_ru": "Значение adaptive допустимо только вместе с первым кадром."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.0874",
+          "720p": "0.196",
+          "1080p": "0.483"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 30,
+        "maxReferenceImages": 30,
+        "maxPromptBytes": 40000
+      }
+    },
+    {
+      "id": "seedance-2.0",
+      "title": "Seedance 2.0",
+      "vendor": "ByteDance",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Seedance 2.0: 4–15 с, от 480p до 4K, звук, кадры и до 9 референсных изображений.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 15,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 15."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "adaptive — только с первым кадром (соотношение берётся по кадру)."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 9,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 9 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive-default",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром по умолчанию берётся adaptive (иначе кадр обрезается)."
+        },
+        {
+          "id": "adaptive-needs-first-frame",
+          "when": {
+            "param": "aspect_ratio",
+            "equals": "adaptive"
+          },
+          "then": {
+            "param": "start_image",
+            "present": true
+          },
+          "message_ru": "Значение adaptive допустимо только вместе с первым кадром."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.0598",
+          "720p": "0.129",
+          "1080p": "0.318",
+          "4k": "0.661"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 15,
+        "maxReferenceImages": 9,
+        "maxPromptBytes": 40000
+      }
+    },
+    {
+      "id": "seedance-2.0-fast",
+      "title": "Seedance 2.0 Fast",
+      "vendor": "ByteDance",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Ускоренная и более дешёвая Seedance 2.0: 4–15 с, 480p и 720p.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 15,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 15."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "adaptive — только с первым кадром (соотношение берётся по кадру)."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 9,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 9 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive-default",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром по умолчанию берётся adaptive (иначе кадр обрезается)."
+        },
+        {
+          "id": "adaptive-needs-first-frame",
+          "when": {
+            "param": "aspect_ratio",
+            "equals": "adaptive"
+          },
+          "then": {
+            "param": "start_image",
+            "present": true
+          },
+          "message_ru": "Значение adaptive допустимо только вместе с первым кадром."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.0478",
+          "720p": "0.103"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 15,
+        "maxReferenceImages": 9,
+        "maxPromptBytes": 40000
+      }
+    },
+    {
+      "id": "seedance-2.0-mini",
+      "title": "Seedance 2.0 Mini",
+      "vendor": "ByteDance",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Самая дешёвая Seedance: 4–15 с, 480p и 720p.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 15,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 15."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "adaptive — только с первым кадром (соотношение берётся по кадру)."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 9,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 9 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive-default",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром по умолчанию берётся adaptive (иначе кадр обрезается)."
+        },
+        {
+          "id": "adaptive-needs-first-frame",
+          "when": {
+            "param": "aspect_ratio",
+            "equals": "adaptive"
+          },
+          "then": {
+            "param": "start_image",
+            "present": true
+          },
+          "message_ru": "Значение adaptive допустимо только вместе с первым кадром."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.0299",
+          "720p": "0.0643"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 15,
+        "maxReferenceImages": 9,
+        "maxPromptBytes": 40000
+      }
+    },
+    {
+      "id": "grok-imagine-video-1.5",
+      "title": "Grok Imagine Video 1.5",
+      "vendor": "xAI",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Grok Imagine Video 1.5: 1–15 с, 480p–1080p, звук; первый кадр передаётся полем image.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 1,
+          "max": 15,
+          "default": 8,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 1 до 15."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "default": "480p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "С первым кадром берётся рамка самой картинки."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Поле image в API Grok. Нельзя сочетать с reference_images (консервативно)."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "notWith": [
+            "image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "Максимум в документации не указан. С референсами максимум 720p."
+        }
+      ],
+      "rules": [
+        {
+          "id": "refs-max-720p",
+          "when": {
+            "param": "reference_images",
+            "present": true
+          },
+          "then": {
+            "param": "resolution",
+            "in": [
+              "480p",
+              "720p"
+            ]
+          },
+          "message_ru": "С референсными изображениями доступно максимум 720p."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.032",
+          "720p": "0.056",
+          "1080p": "0.1"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": false
+      },
+      "limits": {
+        "minDurationSeconds": 1,
+        "maxDurationSeconds": 15
+      }
+    },
+    {
+      "id": "wan-3",
+      "title": "Wan 3",
+      "vendor": "Alibaba",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Wan 3: 2–30 с, 480p–1080p, звук, seed, кадры и до 10 референсных изображений.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 2,
+          "max": 30,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 2 до 30."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "adaptive берёт соотношение по первому кадру."
+        },
+        {
+          "name": "generate_audio",
+          "type": "boolean",
+          "default": true,
+          "label_ru": "Генерировать звук",
+          "hint_ru": "false — беззвучное видео."
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "min": 0,
+          "max": 4294967295,
+          "label_ru": "Seed",
+          "hint_ru": "Одинаковый seed и запрос дают одинаковое видео."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 10,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 10 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive-default",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром по умолчанию берётся adaptive (иначе кадр обрезается)."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.038",
+          "720p": "0.075",
+          "1080p": "0.15"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 2,
+        "maxDurationSeconds": 30,
+        "maxReferenceImages": 10,
+        "maxPromptChars": 20000
+      }
+    },
+    {
+      "id": "wan-3-prime",
+      "title": "Wan 3 Prime",
+      "vendor": "Alibaba",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "Wan 3 Prime: 4–30 с, 480p–1080p, всегда со звуком, без первого кадра; до 10 референсных изображений.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 30,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 30."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "default": "720p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "16:9",
+            "1:1",
+            "9:16"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон"
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 10,
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 10 штук."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "480p": "0.051",
+          "720p": "0.11",
+          "1080p": "0.21"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 30,
+        "maxReferenceImages": 10,
+        "maxPromptChars": 20000,
+        "audioAlwaysOn": true
+      }
+    },
+    {
+      "id": "minimax-h3",
+      "title": "MiniMax H3",
+      "vendor": "MiniMax",
+      "kind": "video",
+      "endpoint": "videos",
+      "description_ru": "MiniMax H3: 4–15 с, 768p или 2K, всегда со звуком, первый/последний кадр, до 9 референсных изображений.",
+      "params": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "min": 4,
+          "max": 15,
+          "default": 5,
+          "label_ru": "Длительность, сек",
+          "hint_ru": "Целое число секунд от 4 до 15."
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "enum": [
+            "768p",
+            "2k"
+          ],
+          "default": "768p",
+          "label_ru": "Разрешение",
+          "hint_ru": "Определяет цену за секунду."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "adaptive"
+          ],
+          "default": "16:9",
+          "label_ru": "Соотношение сторон",
+          "hint_ru": "С первым кадром используйте adaptive."
+        },
+        {
+          "name": "start_image",
+          "type": "image",
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Первый кадр",
+          "hint_ru": "Первый кадр видео. Нельзя сочетать с reference_images."
+        },
+        {
+          "name": "end_image",
+          "type": "image",
+          "onlyWith": [
+            "start_image"
+          ],
+          "notWith": [
+            "reference_images"
+          ],
+          "wire": "object:{url}",
+          "label_ru": "Последний кадр",
+          "hint_ru": "Требует первого кадра."
+        },
+        {
+          "name": "reference_images",
+          "type": "image[]",
+          "maxItems": 9,
+          "notWith": [
+            "start_image",
+            "end_image"
+          ],
+          "wire": "array:[{url}]",
+          "label_ru": "Референсные изображения",
+          "hint_ru": "До 9 штук."
+        }
+      ],
+      "rules": [
+        {
+          "id": "first-frame-adaptive",
+          "when": {
+            "param": "start_image",
+            "present": true
+          },
+          "then": {
+            "param": "aspect_ratio",
+            "in": [
+              "adaptive"
+            ],
+            "defaultTo": "adaptive"
+          },
+          "message_ru": "С первым кадром соотношение сторон должно быть adaptive."
+        }
+      ],
+      "pricing": {
+        "unit": "second",
+        "tiers": {
+          "768p": "0.039",
+          "2k": "0.064"
+        },
+        "tierRule": "resolution_param",
+        "tierParam": "resolution",
+        "referenceVideoBilled": true
+      },
+      "limits": {
+        "minDurationSeconds": 4,
+        "maxDurationSeconds": 15,
+        "maxReferenceImages": 9,
+        "maxPromptChars": 7000,
+        "audioAlwaysOn": true
+      }
+    }
+  ]
+}

@@ -27,7 +27,13 @@ fn valid_destination(host: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || b"@._-".contains(&c))
 }
 
-fn read(destination: &str, after: u64) -> Option<Vec<Value>> {
+enum Operation {
+    Inbox(u64),
+    Reply(Value),
+    Destination(Option<Value>),
+}
+
+fn run(destination: &str, operation: Operation) -> Option<Value> {
     if !valid_destination(destination) {
         return None;
     }
@@ -55,17 +61,36 @@ fn read(destination: &str, after: u64) -> Option<Vec<Value>> {
             "python3",
             "-B",
             "-",
-            &after.to_string(),
         ])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    let written = child
-        .stdin
-        .take()?
-        .write_all(include_bytes!("clickup_reader.py"));
+    let (source, function, payload) = match operation {
+        Operation::Inbox(after) => (include_str!("clickup_reader.py"), "inbox", json!(after)),
+        Operation::Reply(data) => (include_str!("clickup_reader.py"), "send", data),
+        Operation::Destination(data) => (
+            include_str!("clickup_destination.py"),
+            "destination",
+            json!(data),
+        ),
+    };
+    let mut script = source.to_owned();
+    {
+        // Only hex digits enter the input literal. No user text in shell arguments.
+        use std::fmt::Write as _;
+        write!(
+            &mut script,
+            "\nprint(json.dumps({function}(json.loads(bytes.fromhex('"
+        )
+        .ok()?;
+        for byte in payload.to_string().bytes() {
+            write!(&mut script, "{byte:02x}").ok()?;
+        }
+        script.push_str("')))))\n");
+    }
+    let written = child.stdin.take()?.write_all(script.as_bytes());
     let out = child.wait_with_output().ok()?;
     if written.is_err() || !out.status.success() {
         return None;
@@ -85,21 +110,112 @@ impl Feed {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReplyRequest {
+    id: u64,
+    token: String,
+    text: String,
+}
+
+pub(super) async fn reply(State(app): State<App>, request: Request) -> Reply {
+    if !cfg!(windows) || app.access.phone || !request.headers().contains_key(header::ORIGIN) {
+        return Err(not_found());
+    }
+    let input: ReplyRequest = body(request).await?;
+    if input.id == 0
+        || input.text.trim().is_empty()
+        || input.text.chars().count() > 4000
+        || input.token.len() != 64
+        || !input.token.bytes().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err(Failure::bad("Invalid reply"));
+    }
+    let profile = profile().await.ok_or_else(not_found)?;
+    let payload = json!({"id":input.id,"token":input.token,"text":input.text});
+    let result =
+        tokio::task::spawn_blocking(move || run(&profile.destination, Operation::Reply(payload)))
+            .await
+            .ok()
+            .flatten()
+            .ok_or_else(|| Failure::new(StatusCode::BAD_GATEWAY, "Delivery unconfirmed"))?;
+    Ok(Json(result))
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct TopicChange {
+    chat: String,
+    previous: i32,
+    thread: i32,
+}
+
+impl TopicChange {
+    fn valid(&self) -> bool {
+        self.thread > 1
+            && self.previous > 1
+            && self
+                .chat
+                .parse::<i64>()
+                .is_ok_and(|id| id < 0 && id.to_string() == self.chat)
+    }
+}
+
+pub(super) async fn destination(State(app): State<App>, request: Request) -> Reply {
+    if app.access.phone || !cfg!(windows) {
+        return Err(not_found());
+    }
+    let profile = profile().await.ok_or_else(not_found)?;
+    let change = if request.method() == Method::POST {
+        if !request.headers().contains_key(header::ORIGIN) {
+            return Err(not_found());
+        }
+        let next: TopicChange = body(request).await?;
+        if !next.valid() {
+            return Err(Failure::bad("Invalid topic"));
+        }
+        if !timeout(
+            Duration::from_secs(14),
+            orbit::topic_is_open(&next.chat, next.thread),
+        )
+        .await
+        .unwrap_or(false)
+        {
+            return Err(Failure::bad("Topic unavailable"));
+        }
+        Some(json!(next))
+    } else {
+        None
+    };
+    let result = tokio::task::spawn_blocking(move || {
+        run(&profile.destination, Operation::Destination(change))
+    })
+    .await
+    .ok()
+    .flatten()
+    .ok_or_else(|| Failure::new(StatusCode::BAD_GATEWAY, "ClickUp relay unavailable"))?;
+    if result["conflict"] == true {
+        return Err(Failure::new(
+            StatusCode::CONFLICT,
+            "Refresh the ClickUp destination",
+        ));
+    }
+    Ok(Json(result))
+}
+
+async fn profile() -> Option<Profile> {
+    let dir = std::env::var_os("LOCALAPPDATA")?;
+    let path = std::path::PathBuf::from(dir)
+        .join("Caprock Rust")
+        .join("clickup.json");
+    serde_json::from_slice(&tokio::fs::read(path).await.ok()?).ok()
+}
+
 pub(super) async fn notifications(State(app): State<App>) -> Reply {
     if app.access.phone || !cfg!(windows) {
         return Err(not_found());
     }
-    let Some(dir) = std::env::var_os("LOCALAPPDATA") else {
-        return Err(not_found());
-    };
-    let path = std::path::PathBuf::from(dir)
-        .join("Caprock Rust")
-        .join("clickup.json");
-    let Some(profile) = tokio::fs::read(path)
-        .await
-        .ok()
-        .and_then(|b| serde_json::from_slice::<Profile>(&b).ok())
-    else {
+    let Some(profile) = profile().await else {
         return Ok(Json(json!({"configured":false})));
     };
     static CACHE: OnceLock<tokio::sync::Mutex<Feed>> = OnceLock::new();
@@ -113,10 +229,13 @@ pub(super) async fn notifications(State(app): State<App>) -> Reply {
             .first()
             .and_then(|v| v["id"].as_u64())
             .unwrap_or_default();
-        let data = tokio::task::spawn_blocking(move || read(&profile.destination, after))
-            .await
-            .ok()
-            .flatten();
+        let data = tokio::task::spawn_blocking(move || {
+            run(&profile.destination, Operation::Inbox(after))
+                .and_then(|v| serde_json::from_value::<Vec<Value>>(v).ok())
+        })
+        .await
+        .ok()
+        .flatten();
         cache.offline = data.is_none();
         if let Some(rows) = data {
             cache.merge(rows);

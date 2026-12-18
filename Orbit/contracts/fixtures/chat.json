@@ -1,0 +1,524 @@
+{
+  "cases": [
+    {
+      "name": "chat",
+      "schema": "chat.schema.json",
+      "valid": true,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC"
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "Кот в космосе, акварель",
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            },
+            "references": [
+              "Images/cat.png"
+            ],
+            "referenceFields": [
+              "image"
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "replyTo": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0004",
+            "role": "assistant",
+            "ts": 1793102500000,
+            "text": "",
+            "model": "seedance-2.5",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "kind": "video",
+            "status": "failed",
+            "errorCode": "insufficient_balance",
+            "errorMessage": "Недостаточно средств на балансе компании."
+          }
+        ]
+      }
+    },
+    {
+      "name": "new chat",
+      "schema": "chat.schema.json",
+      "valid": true,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e6",
+        "defaults": {
+          "model": null,
+          "params": {}
+        },
+        "messages": []
+      }
+    },
+    {
+      "name": "unknown fields preserved",
+      "schema": "chat.schema.json",
+      "valid": true,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC",
+          "extra": true
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "Кот в космосе, акварель",
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            },
+            "references": [
+              "Images/cat.png"
+            ],
+            "reactions": [
+              "👍"
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                "caption": "x"
+              }
+            ]
+          }
+        ],
+        "futureField": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "name": "future version is not v1",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 2,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC"
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "Кот в космосе, акварель",
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            },
+            "references": [
+              "Images/cat.png"
+            ],
+            "referenceFields": [
+              "image"
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "replyTo": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0004",
+            "role": "assistant",
+            "ts": 1793102500000,
+            "text": "",
+            "model": "seedance-2.5",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "kind": "video",
+            "status": "failed",
+            "errorCode": "insufficient_balance",
+            "errorMessage": "Недостаточно средств на балансе компании."
+          }
+        ]
+      }
+    },
+    {
+      "name": "future version probe",
+      "schema": "chat.schema.json#/$defs/VersionProbe",
+      "valid": true,
+      "data": {
+        "version": 2,
+        "whatever": []
+      }
+    },
+    {
+      "name": "message without role",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC"
+        },
+        "messages": [
+          {
+            "id": "a1",
+            "ts": 1,
+            "text": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money as number",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC"
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": 0.15,
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "status from server enum",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "cursor": "e1:5",
+          "projectName": "Обложки",
+          "hostname": "HOME-PC"
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "succeeded",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "binding without sessionId",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "title": "Кот в космосе",
+        "createdAt": 1793102300000,
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "argolink": {
+          "machineId": "0123456789abcdef",
+          "hostId": "local"
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "Кот в космосе, акварель",
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            },
+            "references": [
+              "Images/cat.png"
+            ],
+            "referenceFields": [
+              "image"
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "replyTo": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "results": [
+              {
+                "path": "ArgoLink/Чаты/Обложки/attachments/job_01JBXK6Z8Q4T3M2N1P0R9S0001-0.png",
+                "kind": "image",
+                "n": 0,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0004",
+            "role": "assistant",
+            "ts": 1793102500000,
+            "text": "",
+            "model": "seedance-2.5",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "kind": "video",
+            "status": "failed",
+            "errorCode": "insufficient_balance",
+            "errorMessage": "Недостаточно средств на балансе компании."
+          }
+        ]
+      }
+    },
+    {
+      "name": "referenceFields with a non-field value",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "defaults": {
+          "model": null,
+          "params": {}
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "x",
+            "references": [
+              "Images/cat.png"
+            ],
+            "referenceFields": [
+              "Start Image"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "replyTo is not a message id",
+      "schema": "chat.schema.json",
+      "valid": false,
+      "data": {
+        "version": 1,
+        "chatId": "k3j9x0a1b2c3d4e5",
+        "defaults": {
+          "model": null,
+          "params": {}
+        },
+        "messages": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "role": "assistant",
+            "ts": 1793102400000,
+            "text": "",
+            "replyTo": "bad id!"
+          }
+        ]
+      }
+    }
+  ]
+}

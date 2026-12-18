@@ -154,6 +154,16 @@ func (d *Daemon) alertLoop(ctx context.Context, sub *bus.Subscriber) {
 			for _, a := range rules.Observe(ev, d.rec.Now()) {
 				go d.deliverAlert(ctx, a)
 			}
+			if paths := store.ReplyMediaPaths(ev); len(paths) != 0 {
+				d.goBg(func() {
+					for _, path := range paths {
+						if ctx.Err() != nil {
+							return
+						}
+						_ = store.CaptureReplyMedia(d.opt.DataDir, ev.SessionID, path)
+					}
+				})
+			}
 			d.observeConversation(ctx, ev)
 		case m := <-d.queueDoneC:
 			for _, a := range rules.QueuedDone(m.ev, m.text, d.rec.Now()) {

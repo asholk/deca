@@ -87,6 +87,9 @@ func TestClaudeComposerEmpty(t *testing.T) {
 		screen []string
 		empty  bool
 	}{
+		{"queue hint", []string{"\u2500\u2500\u2500", "\u276f Press up to edit queued messages", "\u2500\u2500\u2500", "Queued - ctrl+x ctrl+s to send now"}, true},
+		{"draft despite hint", []string{"\u2500\u2500\u2500", "\u276f Press up to edit queued messages now", "\u2500\u2500\u2500", "Queued - ctrl+x ctrl+s to send now"}, false},
+		{"missing footer", []string{"\u2500\u2500\u2500", "\u276f Press up to edit queued messages", "\u2500\u2500\u2500"}, false},
 		{"busy", []string{"✻ Working (esc to interrupt)", "────", "❯ ", "────", "  esc to interrupt"}, true},
 		{"draft", []string{"────", "❯ owned draft", "────"}, false},
 		{"confirm", []string{"────", "❯ ", "────", "  Enter to submit · Esc to cancel"}, false},
@@ -97,5 +100,23 @@ func TestClaudeComposerEmpty(t *testing.T) {
 				t.Fatalf("got %t, want %t", got, c.empty)
 			}
 		})
+	}
+}
+
+func TestClaudePartialRedraw(t *testing.T) {
+	grid := []string{"Working", "", "\u276f\u00a0", "", "esc to interrupt"}
+	if !claudeBareComposer(grid, 2, 2) || claudeBareComposer(grid, 1, 2) {
+		t.Fatal("caret check")
+	}
+	for _, draft := range []string{"draft", "   draft", "1. Yes"} {
+		grid[2] = "\u276f " + draft
+		if claudeBareComposer(grid, 2, 2) {
+			t.Fatal("accepted draft")
+		}
+	}
+	grid[2] = "\u276f"
+	grid[4] = "Enter to submit · Esc to cancel"
+	if claudeBareComposer(grid, 2, 2) {
+		t.Fatal("accepted dialog")
 	}
 }

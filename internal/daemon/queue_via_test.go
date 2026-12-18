@@ -152,7 +152,7 @@ func TestQueueSteersOwnerTelegramTextInBusyClaude(t *testing.T) {
 				}
 				return
 			}
-			if res.Queued != nil || len(writes) != 2 || writes[0].data != messageBytes(c.text, true) || writes[1].data != claudeSendImmediately {
+			if res.Queued != nil || len(writes) != len(submitWrites())+1 || writes[0].data != messageBytes(c.text, true) || !matchesSubmitWrites(writes[1:]) {
 				t.Fatalf("expected an immediate Claude submission: %+v, %+v", res, writes)
 			}
 		})

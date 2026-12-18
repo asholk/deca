@@ -1,6 +1,12 @@
-export function hotkeys({ node, button, stored, t, desktop }) {
+export function hotkeys({ node, button, stored, t, desktop, stepGroup, dismiss, reopen, nextUnread }) {
   const key = 'deca.hotkeys.v1'
   const commands = [
+    ['unread', 'Latest unread reply', 'Q'],
+    ['previousGroup', 'Previous group', 'Ctrl+←'],
+    ['nextGroup', 'Next group', 'Ctrl+→'],
+    ['closeChat', 'Close tab', 'Ctrl+Q'],
+    ['closeGroup', 'Close group', 'Ctrl+Shift+Q'],
+    ['reopen', 'Reopen closed tab or group', 'Ctrl+Shift+T'],
     ['voice', 'Voice input', 'Ctrl+T'],
     ['write', 'Focus message field', 'Ctrl+Shift+M'],
     ['left', 'Toggle sidebar', 'Ctrl+B'],
@@ -13,7 +19,7 @@ export function hotkeys({ node, button, stored, t, desktop }) {
     const saved = JSON.parse(stored(key))
     const used = new Set()
     for (const [id] of commands) {
-      const chord = saved[id]
+      const chord = saved[id] ?? bindings[id]
       if (chord !== '' && (!choices.includes(chord) || used.has(chord))) throw Error()
       used.add(chord)
       bindings[id] = chord
@@ -21,14 +27,39 @@ export function hotkeys({ node, button, stored, t, desktop }) {
   } catch { bindings = defaults() }
 
   document.addEventListener('keydown', event => {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented || event.isComposing ||
-        !desktop() || document.querySelector('dialog[open], :popover-open') ||
+    if (event.altKey || event.metaKey || event.defaultPrevented || event.isComposing ||
+        !desktop() || document.querySelector('dialog[open]:not(.tool-form), :popover-open') ||
         event.target.closest?.('.terminal, .xterm, select, [contenteditable=true]')) return
     const code = event.code || ('Key' + event.key.toUpperCase())
-    if (!/^Key[A-Z]$/.test(code)) return
-    const chord = 'Ctrl+' + (event.shiftKey ? 'Shift+' : '') + code.slice(-1)
+    const arrow = { ArrowLeft: '←', ArrowRight: '→' }[event.code || event.key]
+    if (!arrow && !/^Key[A-Z]$/.test(code)) return
+    if (!event.ctrlKey && (code !== 'KeyQ' || event.shiftKey ||
+        event.target.closest?.('input, textarea, [contenteditable], [role=textbox], .terminal, .xterm') ||
+        document.querySelector('.voice-panel:not(.closing)'))) return
+    const chord = (event.ctrlKey ? 'Ctrl+' : '') + (event.shiftKey ? 'Shift+' : '') + (arrow || code.slice(-1))
     const id = commands.find(([id]) => bindings[id] === chord)?.[0]
     if (!id) return
+    if (id === 'reopen') {
+      event.preventDefault()
+      if (!event.repeat) reopen()
+      return
+    }
+    if (id === 'closeChat' || id === 'closeGroup') {
+      event.preventDefault()
+      if (!event.repeat) dismiss(id === 'closeGroup')
+      return
+    }
+    if (id === 'unread') {
+      event.preventDefault()
+      if (!event.repeat) void nextUnread()
+      return
+    }
+    if (id === 'previousGroup' || id === 'nextGroup') {
+      if (event.target.closest?.('input, textarea:not(.composer textarea)')) return
+      event.preventDefault()
+      if (!event.repeat) stepGroup(id === 'nextGroup' ? 1 : -1)
+      return
+    }
     const panel = document.querySelector('#session-page > .is-current')
     const form = panel?.querySelector('.composer')
     const chat = id === 'write' || id === 'voice'
@@ -70,7 +101,7 @@ export function hotkeys({ node, button, stored, t, desktop }) {
         stored(key, JSON.stringify(bindings))
         render()
       }), node('h3', t('Built-in shortcuts')))
-      for (const [title, chord] of [['Search projects and sessions', 'Ctrl+K'], ['Send text', 'Enter'], ['New line', 'Shift+Enter'], ['Send voice', 'Ctrl+Enter'], ['Pause / cancel recording', 'Esc']]) {
+      for (const [title, chord] of [['Open HTML', 'Ctrl+O'], ['Search projects and sessions', 'Ctrl+K'], ['Send text', 'Enter'], ['New line', 'Shift+Enter'], ['Send voice', 'Ctrl+Enter'], ['Pause / cancel recording', 'Esc']]) {
         const row = node('div', t(title), 'shortcut-row')
         row.append(node('kbd', chord))
         section.append(row)

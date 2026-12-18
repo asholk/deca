@@ -176,6 +176,28 @@ impl Daemon {
         url.query_pairs_mut().extend_pairs(query);
         let mut headers = HeaderMap::new();
         credentials.apply(&mut headers);
+        // Only the local owner's exact unlink route needs runtime authority.
+        // Never attach it to a configured address, peer, or redirect.
+        if path == "/v1/telegram/nexus/unlink" {
+            let runtime = self
+                .managed_dir()
+                .and_then(|dir| fs::read(dir.join("runtime.json")).ok())
+                .filter(|raw| managed_port(raw) == url.port_or_known_default())
+                .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok());
+            let secret = runtime
+                .as_ref()
+                .and_then(|v| v["token"].as_str())
+                .filter(|s| {
+                    !s.is_empty()
+                        && method == Method::POST
+                        && matches!(credentials, Credentials::Owner)
+                })
+                .ok_or_else(|| Failure::bad("Use the managed desktop to unlink a topic."))?;
+            let mut auth = HeaderValue::from_str(&format!("Bearer {secret}"))
+                .map_err(|_| Failure::bad("Invalid runtime credential."))?;
+            auth.set_sensitive(true);
+            headers.insert(axum::http::header::AUTHORIZATION, auth);
+        }
         let mut request = self.client.request(method, url).headers(headers);
         if let Some(body) = body {
             request = request.json(body);
@@ -282,11 +304,13 @@ pub enum Backend {
     Claude,
     Kimi,
     Codex,
+    Antigravity,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Launch {
+    project_folders: Option<Vec<String>>,
     backend: Backend,
     subscription: Option<String>,
     cwd: String,
@@ -331,6 +355,30 @@ impl Launch {
         if self.cwd.trim().is_empty() {
             return Err(Failure::bad("Choose a working folder."));
         }
+        if self.project_folders.is_some() && (phone || matches!(self.backend, Backend::Antigravity)) {
+            return Err(Failure::bad("Project protection requires desktop Claude Code or Codex."));
+        }
+        if matches!(self.backend, Backend::Antigravity) {
+            if phone
+                || [
+                    &self.model,
+                    &self.permission_mode,
+                    &self.subscription,
+                    &self.effort,
+                    &self.subagent_model,
+                ]
+                .iter()
+                .any(|field| nonempty(field.as_deref()).is_some())
+            {
+                return Err(Failure::bad("Use Antigravity CLI settings on the desktop."));
+            }
+            return Ok(serde_json::json!({
+                "agent": "custom:antigravity",
+                "cwd": self.cwd.trim(),
+                "name": nonempty(self.name.as_deref()).unwrap_or("Antigravity"),
+                "prompt": nonempty(self.prompt.as_deref()).unwrap_or_default(),
+            }));
+        }
         let selected = nonempty(self.subscription.as_deref()).unwrap_or("default");
         if !sign_in_id(selected)
             || (selected != "default" && (phone || matches!(self.backend, Backend::Kimi)))
@@ -341,6 +389,7 @@ impl Launch {
             Backend::Claude => ("claude", selected),
             Backend::Kimi => ("claude", "kimi"),
             Backend::Codex => ("codex", selected),
+            Backend::Antigravity => unreachable!(),
         };
         let permission_mode = nonempty(self.permission_mode.as_deref());
         let effort = nonempty(self.effort.as_deref());
@@ -370,7 +419,7 @@ impl Launch {
         {
             return Err(Failure::bad("Choose a Kimi model."));
         }
-        Ok(serde_json::to_value(Spawn {
+        let mut payload = serde_json::to_value(Spawn {
             agent,
             subscription,
             cwd: self.cwd.trim(),
@@ -381,7 +430,45 @@ impl Launch {
             subagent_model,
             prompt: nonempty(self.prompt.as_deref()),
         })
-        .expect("spawn is serializable"))
+        .expect("spawn is serializable");
+        if let Some(folders) = &self.project_folders {
+            if permission_mode != Some("acceptEdits") || folders.is_empty() || folders.len() > 32 {
+                return Err(Failure::bad("Invalid project permissions."));
+            }
+            let validate = |s: &str| {
+                let path = Path::new(s);
+                if !path.is_absolute() || !path.is_dir() || s.chars().any(char::is_control) {
+                    return Err(Failure::bad("Choose an existing project folder."));
+                }
+                path.canonicalize().ok().filter(|p| p.parent().is_some())
+                    .ok_or_else(|| Failure::bad("Choose an existing project folder."))
+            };
+            let cwd = validate(self.cwd.trim())?;
+            let mut roots = Vec::new();
+            let mut args: Vec<String> = if agent == "codex" {
+                payload["permission_mode"] = "default".into();
+                ["--sandbox", "workspace-write", "--ask-for-approval", "never",
+                 "-c", "sandbox_workspace_write.exclude_tmpdir_env_var=true",
+                 "-c", "sandbox_workspace_write.exclude_slash_tmp=true",
+                 "-c", "sandbox_workspace_write.network_access=false",
+                 "-c", "sandbox_workspace_write.writable_roots=[]"]
+                    .into_iter().map(String::from).collect()
+            } else {
+                vec!["--restricted".into(), "--strict-mcp-config".into(), "--disallowedTools=mcp__caprock".into()]
+            };
+            for dir in folders {
+                let root = validate(dir)?;
+                if root != cwd && !roots.contains(&root) {
+                    args.push(format!("--add-dir={dir}"));
+                }
+                roots.push(root);
+            }
+            if !roots.contains(&cwd) {
+                return Err(Failure::bad("Select a folder in this project."));
+            }
+            payload["args"] = serde_json::json!(args);
+        }
+        Ok(payload)
     }
 }
 
@@ -392,6 +479,44 @@ fn nonempty(value: Option<&str>) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn project_launch_scopes_native_tools() {
+        let cwd = std::env::current_dir().unwrap();
+        let extra = cwd.join("web");
+        for backend in ["claude", "codex"] {
+            let mut launch: Launch = serde_json::from_value(serde_json::json!({
+                "backend":backend, "cwd":cwd, "project_folders":[cwd, extra], "permission_mode":"acceptEdits"
+            })).unwrap();
+            let payload = launch.body(false).unwrap();
+            let args = payload["args"].as_array().unwrap();
+            assert!(args.contains(&serde_json::json!(format!("--add-dir={}", extra.display()))));
+            assert!(args.contains(&serde_json::json!(if backend == "codex" { "workspace-write" } else { "--restricted" })));
+            assert!(launch.body(true).is_err());
+            launch.permission_mode = Some("bypassPermissions".into());
+            assert!(launch.body(false).is_err());
+            launch.permission_mode = Some("acceptEdits".into());
+            launch.project_folders = Some(vec![extra.display().to_string()]);
+            assert!(launch.body(false).is_err());
+        }
+    }
+
+    #[test]
+    fn antigravity_uses_only_the_desktop_catalog_command() {
+        let mut launch: Launch = serde_json::from_value(serde_json::json!({
+            "backend": "antigravity", "cwd": "project", "prompt": "check files"
+        }))
+        .unwrap();
+        assert_eq!(
+            launch.body(false).unwrap(),
+            serde_json::json!({
+                "agent":"custom:antigravity", "cwd":"project", "name":"Antigravity", "prompt":"check files"
+            })
+        );
+        assert!(launch.body(true).is_err());
+        launch.permission_mode = Some("bypassPermissions".into());
+        assert!(launch.body(false).is_err());
+    }
 
     #[test]
     fn select_sign_in_for_new_sessions() {

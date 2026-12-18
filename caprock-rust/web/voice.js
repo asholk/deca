@@ -6,6 +6,7 @@ const pool = alphabet.concat(Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm
 const characters = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 const framesByElement = new WeakMap()
+let duckSequence = 0
 
 export function revealText(element, value, immediate = false) {
   const prior = framesByElement.get(element)
@@ -174,7 +175,7 @@ export function insertSpeech(base, start, end, speech) {
   return { value: prefix + after + right, cursor: prefix.length }
 }
 
-export function voiceButton(form, target, send) {
+export function voiceButton(form, target, send, formatAudio = (_, text) => text) {
   const field = form.querySelector(':scope > textarea')
   const mic = element('button')
   mic.className = 'icon voice-mic'
@@ -269,26 +270,17 @@ export function voiceButton(form, target, send) {
     stop.title += ' (Esc)'
     cancel.title += ' (Esc)'
     asVoice.disabled = asText.disabled = stop.disabled = true
-    // Collapse before the last recognition result arrives. Keep the recorder
-    // mounted and recoverable until delivery succeeds.
-    const sending = element('span', 'Sending…')
-    sending.className = 'voice-sending'
-    sending.setAttribute('role', 'status')
-    const primary = form.querySelector('.primary')
-    function collapseForSend() {
-      if (panel.hidden) return
+    // Keep the draft and controls in place through both asynchronous steps.
+    function showProgress(stage) {
       expansion?.cancel()
       audio.pause()
-      panel.hidden = true
-      mic.disabled = primary.disabled = cancel.disabled = true
-      form.prepend(sending)
-    }
-    function restoreRecorder() {
-      if (!panel.hidden) return
-      sending.remove()
-      panel.hidden = false
-      mic.disabled = primary.disabled = cancel.disabled = false
-      text.focus({ preventScroll: true })
+      panel.dataset.progress = stage
+      status.className = ''
+      status.textContent = t(stage === 'transcribing' ? 'Transcribing…' : 'Sending…')
+      if (pendingSend || stage === 'sending') {
+        mic.disabled = cancel.disabled = true
+        text.focus({ preventScroll: true })
+      }
     }
     let pendingSend = null
     let reviewing = false
@@ -329,6 +321,34 @@ export function voiceButton(form, target, send) {
     text.addEventListener('input', updateSend)
     form.addEventListener('keydown', shortcut, true)
     const alive = () => current?.form === form && current?.cancel === close
+    let duckId = 0, cancelDuck
+    function quietPlayback() {
+      if (!window.__CAPROCK_NATIVE__) return Promise.resolve(true)
+      const id = duckId = ++duckSequence
+      window.addEventListener('pagehide', restorePlayback, { once: true })
+      return new Promise(resolve => {
+        const finish = ok => {
+          clearTimeout(timeout)
+          window.removeEventListener('deca-duck', acknowledged)
+          cancelDuck = null
+          resolve(ok)
+        }
+        const acknowledged = e => {
+          if (e.detail?.id === id) finish(e.detail.ok === true)
+        }
+        const timeout = setTimeout(() => finish(false), 5000)
+        cancelDuck = () => finish(false)
+        window.addEventListener('deca-duck', acknowledged)
+        window.ipc.postMessage('voice-begin:' + id)
+      })
+    }
+    function restorePlayback() {
+      if (!duckId) return
+      cancelDuck?.()
+      duckId = 0
+      window.removeEventListener('pagehide', restorePlayback)
+      window.ipc?.postMessage('voice-end')
+    }
     function release() {
       if (!reviewing) transcript(latest, true)
       clearTimeout(watchdog)
@@ -341,6 +361,7 @@ export function voiceButton(form, target, send) {
       stream = null
       if (context && context.state !== 'closed') void context.close()
       context = null
+      restorePlayback()
       delete panel.dataset.recording
       mic.removeAttribute('aria-pressed')
     }
@@ -352,9 +373,7 @@ export function voiceButton(form, target, send) {
       expansion?.cancel()
       form.removeEventListener('keydown', shortcut, true)
       text.removeEventListener('input', updateSend)
-      const restoreFocus = form.contains(document.activeElement) || (panel.hidden && document.activeElement === document.body)
-      sending.remove()
-      if (panel.hidden && !reviewing) primary.disabled = false
+      const restoreFocus = form.contains(document.activeElement)
       clearInterval(timer)
       release()
       worker?.terminate()
@@ -391,10 +410,9 @@ export function voiceButton(form, target, send) {
       finishing = true
       transcript(latest, true)
       delete panel.dataset.recording
-      if (pendingSend) collapseForSend()
-      else text.focus({ preventScroll: true })
+      showProgress('transcribing')
+      if (!pendingSend) text.focus({ preventScroll: true })
       stop.disabled = asVoice.disabled = asText.disabled = true
-      status.textContent = t('Finishing transcript…')
       capture.port.postMessage('stop')
       watchdog = setTimeout(() => failed('Recognition timed out.'), 30000)
     }
@@ -412,7 +430,8 @@ export function voiceButton(form, target, send) {
       reviewControls()
     }
     function reviewControls() {
-      restoreRecorder()
+      delete panel.dataset.progress
+      mic.disabled = cancel.disabled = false
       stop.hidden = true
       resume.hidden = frames >= 9600000
       resume.disabled = false
@@ -463,14 +482,13 @@ export function voiceButton(form, target, send) {
       }
       const now = target()
       if (!now || now.machine !== to.machine || now.id !== to.id) return close()
-      collapseForSend()
+      showProgress('sending')
       resume.disabled = asText.disabled = asVoice.disabled = cancel.disabled = text.readOnly = true
-      status.textContent = t('Sending…')
       try {
         const transcript = text.value.trim()
         let payload
         if (voice) {
-          const utf8 = new TextEncoder().encode(transcript)
+          const utf8 = new TextEncoder().encode(await formatAudio(to, transcript))
           const header = new DataView(new ArrayBuffer(4))
           header.setUint32(0, utf8.length, true)
           payload = new Blob([header, utf8, ...samples], { type: 'application/octet-stream' })
@@ -478,7 +496,7 @@ export function voiceButton(form, target, send) {
         if (await send(to, transcript, payload, text.value)) return close()
         status.textContent = t('Message was not sent.')
       } catch { status.textContent = t('Message was not sent.') }
-      if (alive()) reviewControls()
+      if (alive()) { status.className = 'error'; reviewControls() }
     }
     asVoice.onclick = () => deliver(true)
     asText.onclick = () => deliver(false)
@@ -492,13 +510,24 @@ export function voiceButton(form, target, send) {
     async function record() {
       try {
         status.textContent = t('Waiting for microphone…')
-        const input = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
-        if (!alive()) return input.getTracks().forEach(track => track.stop())
+        const segment = worker
+        const active = () => alive() && segment === worker && !reviewing
+        const quiet = await quietPlayback()
+        if (!active()) return
+        if (!quiet) return failed('Could not lower playback volume. Recording was not started.')
+        // Capture only. The recognizer does not need a physical playback device.
+        context = new AudioContext({ sampleRate: 16000, sinkId: { type: 'none' } })
+        await context.resume()
+        if (!active()) return
+        await context.audioWorklet.addModule('/assets/voice-capture.js')
+        if (!active()) return
+        const input = await navigator.mediaDevices.getUserMedia({ audio: {
+          channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false
+        } })
+        if (!active()) return input.getTracks().forEach(track => track.stop())
         stream = input
         stream.getAudioTracks()[0].onended = stopCapture
-        await context.audioWorklet.addModule('/assets/voice-capture.js')
-        if (!alive()) return
-        capture = new AudioWorkletNode(context, 'deca-capture')
+        capture = new AudioWorkletNode(context, 'deca-capture', { numberOfInputs: 1, numberOfOutputs: 0 })
         capture.port.onmessage = ({ data }) => {
           if (!alive()) return
           if (data === 'end') {
@@ -516,7 +545,7 @@ export function voiceButton(form, target, send) {
           worker.postMessage(data, [data.buffer])
           if (frames >= 9600000) stopCapture()
         }
-        context.createMediaStreamSource(stream).connect(capture).connect(context.destination)
+        context.createMediaStreamSource(stream).connect(capture)
         panel.dataset.recording = 'true'
         status.textContent = t('Listening')
         mic.title = t('Pause recording')
@@ -527,8 +556,6 @@ export function voiceButton(form, target, send) {
     }
     function startSegment() {
       try {
-        context = new AudioContext({ sampleRate: 16000 })
-        void context.resume()
         worker = new Worker('/assets/voice-worker.js')
         const segment = worker
         worker.onerror = () => { if (segment === worker && !reviewing) failed('Voice plugin unavailable.') }

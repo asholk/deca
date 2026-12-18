@@ -1,0 +1,391 @@
+{
+  "kind": "image",
+  "description": "Образцы запросов к image-моделям. request — только параметры из каталога (без model/prompt); image-значения — строки URL. expected_max_cost = hold по формуле из README. error — код ошибки референсного валидатора.",
+  "valid": [
+    {
+      "id": "gpt2-1k",
+      "model": "gpt-image-2",
+      "request": {
+        "size": "1024x1024",
+        "quality": "auto"
+      },
+      "expected_max_cost": "0.015000",
+      "expected_max_cost_micro": 15000,
+      "expected_endpoint": "images.generations"
+    },
+    {
+      "id": "gpt2-4k-n2",
+      "model": "gpt-image-2",
+      "request": {
+        "size": "3840x2160",
+        "n": 2
+      },
+      "expected_max_cost": "0.040000",
+      "expected_max_cost_micro": 40000
+    },
+    {
+      "id": "gpt2-no-size-n7-max-tier",
+      "model": "gpt-image-2",
+      "request": {
+        "n": 7
+      },
+      "expected_max_cost": "0.140000",
+      "expected_max_cost_micro": 140000
+    },
+    {
+      "id": "flare-edge2048-n3",
+      "model": "gpt-image-2.5-flare",
+      "request": {
+        "size": "2048x1152",
+        "n": 3,
+        "quality": "high"
+      },
+      "expected_max_cost": "0.045000",
+      "expected_max_cost_micro": 45000
+    },
+    {
+      "id": "sunburst-edge2049-4k",
+      "model": "gpt-image-2.5-sunburst",
+      "request": {
+        "size": "2049x1152"
+      },
+      "expected_max_cost": "0.020000",
+      "expected_max_cost_micro": 20000
+    },
+    {
+      "id": "sunburst-edit-2k-n2",
+      "model": "gpt-image-2.5-sunburst",
+      "request": {
+        "size": "1440x1440",
+        "n": 2,
+        "images": [
+          "https://example.com/ref1.png"
+        ]
+      },
+      "expected_max_cost": "0.030000",
+      "expected_max_cost_micro": 30000,
+      "expected_endpoint": "images.edits"
+    },
+    {
+      "id": "grok-default",
+      "model": "grok-imagine-image-2.0",
+      "request": {},
+      "expected_max_cost": "0.015000",
+      "expected_max_cost_micro": 15000
+    },
+    {
+      "id": "grok-2k-n10",
+      "model": "grok-imagine-image-2.0",
+      "request": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "n": 10,
+        "quality": "medium"
+      },
+      "expected_max_cost": "0.150000",
+      "expected_max_cost_micro": 150000
+    },
+    {
+      "id": "grok-edit-3-refs",
+      "model": "grok-imagine-image-2.0",
+      "request": {
+        "images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png"
+        ]
+      },
+      "expected_max_cost": "0.015000",
+      "expected_max_cost_micro": 15000,
+      "expected_endpoint": "images.edits"
+    },
+    {
+      "id": "pro-4k-n4",
+      "model": "nano-banana-pro",
+      "request": {
+        "resolution": "4k",
+        "n": 4
+      },
+      "expected_max_cost": "0.120000",
+      "expected_max_cost_micro": 120000
+    },
+    {
+      "id": "pro-default",
+      "model": "nano-banana-pro",
+      "request": {},
+      "expected_max_cost": "0.030000",
+      "expected_max_cost_micro": 30000
+    },
+    {
+      "id": "nb2-4k-n4-extreme",
+      "model": "nano-banana-2",
+      "request": {
+        "aspect_ratio": "1:8",
+        "resolution": "4k",
+        "n": 4
+      },
+      "expected_max_cost": "0.100000",
+      "expected_max_cost_micro": 100000
+    },
+    {
+      "id": "nb2-edit-14-refs",
+      "model": "nano-banana-2",
+      "request": {
+        "images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png",
+          "https://example.com/ref4.png",
+          "https://example.com/ref5.png",
+          "https://example.com/ref6.png",
+          "https://example.com/ref7.png",
+          "https://example.com/ref8.png",
+          "https://example.com/ref9.png",
+          "https://example.com/ref10.png",
+          "https://example.com/ref11.png",
+          "https://example.com/ref12.png",
+          "https://example.com/ref13.png",
+          "https://example.com/ref14.png"
+        ],
+        "resolution": "2k"
+      },
+      "expected_max_cost": "0.020000",
+      "expected_max_cost_micro": 20000,
+      "expected_endpoint": "images.edits"
+    },
+    {
+      "id": "nb21-2k-n2",
+      "model": "nano-banana-2.1",
+      "request": {
+        "aspect_ratio": "21:9",
+        "resolution": "2k",
+        "n": 2
+      },
+      "expected_max_cost": "0.040000",
+      "expected_max_cost_micro": 40000
+    },
+    {
+      "id": "nb21-extreme-1k",
+      "model": "nano-banana-2.1",
+      "request": {
+        "aspect_ratio": "8:1",
+        "resolution": "1k"
+      },
+      "expected_max_cost": "0.020000",
+      "expected_max_cost_micro": 20000
+    },
+    {
+      "id": "lite-n4",
+      "model": "nano-banana-2-lite",
+      "request": {
+        "n": 4
+      },
+      "expected_max_cost": "0.040000",
+      "expected_max_cost_micro": 40000
+    },
+    {
+      "id": "banana3-8k-n4",
+      "model": "nano-banana-3",
+      "request": {
+        "resolution": "8k",
+        "n": 4
+      },
+      "expected_max_cost": "0.120000",
+      "expected_max_cost_micro": 120000,
+      "expected_endpoint": "images.generations"
+    },
+    {
+      "id": "banana3-edit",
+      "model": "nano-banana-3",
+      "request": {
+        "resolution": "1k",
+        "images": [
+          "https://example.com/ref.png"
+        ]
+      },
+      "expected_max_cost": "0.020000",
+      "expected_max_cost_micro": 20000,
+      "expected_endpoint": "images.edits"
+    },
+    {
+      "id": "flare26-4k",
+      "model": "gpt-image-2.6-flare",
+      "request": {
+        "size": "3840x2160",
+        "n": 2
+      },
+      "expected_max_cost": "0.030000",
+      "expected_max_cost_micro": 30000,
+      "expected_endpoint": "images.generations"
+    },
+    {
+      "id": "sunburst26-4k",
+      "model": "gpt-image-2.6-sunburst",
+      "request": {
+        "size": "3840x2160"
+      },
+      "expected_max_cost": "0.015000",
+      "expected_max_cost_micro": 15000,
+      "expected_endpoint": "images.generations"
+    },
+    {
+      "id": "seedream50-flash",
+      "model": "seedream-5.0-flash",
+      "request": {
+        "resolution": "2k"
+      },
+      "expected_max_cost": "0.009000",
+      "expected_max_cost_micro": 9000,
+      "expected_endpoint": "images.generations"
+    },
+    {
+      "id": "seedream50-pro-edit",
+      "model": "seedream-5.0-pro",
+      "request": {
+        "resolution": "1k",
+        "images": [
+          "https://example.com/ref.png"
+        ]
+      },
+      "expected_max_cost": "0.030000",
+      "expected_max_cost_micro": 30000,
+      "expected_endpoint": "images.edits"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "unknown-model",
+      "model": "nano-banana-9",
+      "request": {},
+      "error": "unknown_model"
+    },
+    {
+      "id": "gpt-size-tier-word",
+      "model": "gpt-image-2",
+      "request": {
+        "size": "2K"
+      },
+      "error": "pattern_mismatch"
+    },
+    {
+      "id": "gpt-n-8",
+      "model": "gpt-image-2",
+      "request": {
+        "n": 8
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "gpt-17-refs",
+      "model": "gpt-image-2",
+      "request": {
+        "images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png",
+          "https://example.com/ref4.png",
+          "https://example.com/ref5.png",
+          "https://example.com/ref6.png",
+          "https://example.com/ref7.png",
+          "https://example.com/ref8.png",
+          "https://example.com/ref9.png",
+          "https://example.com/ref10.png",
+          "https://example.com/ref11.png",
+          "https://example.com/ref12.png",
+          "https://example.com/ref13.png",
+          "https://example.com/ref14.png",
+          "https://example.com/ref15.png",
+          "https://example.com/ref16.png",
+          "https://example.com/ref17.png"
+        ]
+      },
+      "error": "too_many_items"
+    },
+    {
+      "id": "gpt-bad-quality",
+      "model": "gpt-image-2.5-flare",
+      "request": {
+        "quality": "ultra"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "n-zero",
+      "model": "nano-banana-pro",
+      "request": {
+        "n": 0
+      },
+      "error": "out_of_range"
+    },
+    {
+      "id": "n-string",
+      "model": "nano-banana-pro",
+      "request": {
+        "n": "2"
+      },
+      "error": "type_mismatch"
+    },
+    {
+      "id": "pro-extreme-ratio",
+      "model": "nano-banana-pro",
+      "request": {
+        "aspect_ratio": "1:4"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "pro-unknown-param",
+      "model": "nano-banana-pro",
+      "request": {
+        "seed": 1
+      },
+      "error": "unknown_param"
+    },
+    {
+      "id": "nb21-extreme-2k",
+      "model": "nano-banana-2.1",
+      "request": {
+        "aspect_ratio": "1:8",
+        "resolution": "2k"
+      },
+      "error": "rule_violation"
+    },
+    {
+      "id": "lite-2k",
+      "model": "nano-banana-2-lite",
+      "request": {
+        "resolution": "2k"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "grok-quality-high",
+      "model": "grok-imagine-image-2.0",
+      "request": {
+        "quality": "high"
+      },
+      "error": "not_in_enum"
+    },
+    {
+      "id": "grok-4-refs",
+      "model": "grok-imagine-image-2.0",
+      "request": {
+        "images": [
+          "https://example.com/ref1.png",
+          "https://example.com/ref2.png",
+          "https://example.com/ref3.png",
+          "https://example.com/ref4.png"
+        ]
+      },
+      "error": "too_many_items"
+    },
+    {
+      "id": "grok-1.5k",
+      "model": "grok-imagine-image-2.0",
+      "request": {
+        "resolution": "1.5k"
+      },
+      "error": "not_in_enum"
+    }
+  ]
+}

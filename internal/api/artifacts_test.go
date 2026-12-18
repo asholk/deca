@@ -142,3 +142,52 @@ func TestSessionArtifactOpensAndSendsOnlyWithinItsFolder(t *testing.T) {
 		t.Fatalf("folder: %d %s %s", res.Code, res.Body, revealed)
 	}
 }
+
+func TestSessionArtifactArchivesRecordedScratchpadMedia(t *testing.T) {
+	temp := t.TempDir()
+	t.Setenv("TMP", temp)
+	t.Setenv("TEMP", temp)
+	t.Setenv("TMPDIR", temp)
+	e, _ := chatEnv(t)
+	source := filepath.Join(temp, "claude", "s", "123", "scratchpad", "game capture.jpg")
+	if err := os.MkdirAll(filepath.Dir(source), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	const content = "capture bytes"
+	if err := os.WriteFile(source, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	route := "/artifact?path=" + url.QueryEscape(filepath.ToSlash(source))
+	// The file exists, but an unrelated session or an unrecorded reference
+	// cannot reach the scratchpad through the preview endpoint.
+	if code := e.get(t, "/v1/sessions/c1"+route, nil); code != http.StatusBadRequest {
+		t.Fatalf("unrecorded preview: %d", code)
+	}
+	payload, _ := json.Marshal(map[string]string{"text": "Result: " + "\x60" + source + "\x60"})
+	ev := &event.Event{SessionID: "c1", Source: event.SourceTranscript, Kind: event.KindTurnAssistant,
+		Ts: e.now.Add(2 * time.Second), Key: "scratchpad-preview", Payload: payload}
+	if _, err := e.rec.Record(t.Context(), ev, rollup.SessionInfo{}); err != nil {
+		t.Fatal(err)
+	}
+	check := func() {
+		t.Helper()
+		res, err := http.Get(e.srv.URL + "/v1/sessions/c1" + route)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		body, err := io.ReadAll(res.Body)
+		if err != nil || res.StatusCode != http.StatusOK || string(body) != content ||
+			res.Header.Get("Content-Type") != "image/jpeg" {
+			t.Fatalf("scratchpad preview: %v %v %q", res.Status, err, body)
+		}
+	}
+	check()
+	if err := os.Remove(source); err != nil {
+		t.Fatal(err)
+	}
+	check()
+	if code := e.get(t, "/v1/sessions/w1"+route, nil); code != http.StatusBadRequest {
+		t.Fatalf("other session's preview: %d", code)
+	}
+}

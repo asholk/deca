@@ -14,18 +14,57 @@ function safeLink(value) {
   } catch { return '' }
 }
 
+export function htmlPath(raw) {
+  let path = raw.startsWith('<') && raw.endsWith('>') ? raw.slice(1, -1) : raw
+  if (/^file:\/\/\//i.test(path)) {
+    try {
+      const url = new URL(path)
+      if (url.host || url.search || url.hash) return ''
+      path = decodeURIComponent(url.pathname.slice(1))
+    } catch { return '' }
+  }
+  path = path.replaceAll('\\', '/')
+  if (!/^[a-z]:\/[^<>:"|?*\x00-\x1f]+\.html?$/i.test(path) ||
+      path.slice(3).split('/').some(part => !part || part === '.' || part === '..')) return ''
+  return path
+}
+
+function htmlLink(target, path, title) {
+  const link = el('a', title || path.split('/').pop())
+  link.href = '#html-preview'
+  link.dataset.htmlPath = path
+  link.title = path
+  target.append(link)
+}
+
+function plain(target, text) {
+  if (!window.__CAPROCK_NATIVE__) return target.append(text)
+  let end = 0
+  for (const match of text.matchAll(/(?:^|[\s("'<>])((?:file:\/\/\/)?[A-Za-z]:[\\/][^\n<>"|?*]*?\.html?)(?=$|[\s),.;:'"<>!?])/gi)) {
+    const path = htmlPath(match[1])
+    if (!path) continue
+    const start = match.index + match[0].length - match[1].length
+    target.append(text.slice(end, start))
+    htmlLink(target, path, match[1])
+    end = start + match[1].length
+  }
+  target.append(text.slice(end))
+}
+
 function inline(target, text) {
-  const tokens = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|!?\[([^\]\n]+)\]\((<[^<>\r\n]+>|[^\s)]+)\)/g
+  const tokens = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|!?\[([^\]\n]*)\]\((<[^<>\r\n]+>|(?:file:\/\/\/)?[a-zA-Z]:[\\/](?:[^()\n]|\([^()\n]*\))*?\.html?|[^\s)]+)\)/gi
   let end = 0
   for (const match of text.matchAll(tokens)) {
-    target.append(text.slice(end, match.index))
+    plain(target, text.slice(end, match.index))
     const [value, code, strong, emphasis, title, rawURL] = match
     if (code) target.append(el('code', code.slice(1, -1)))
     else if (strong) target.append(el('strong', strong.slice(2, -2)))
     else if (emphasis) target.append(el('em', emphasis.slice(1, -1)))
     else {
+      const path = window.__CAPROCK_NATIVE__ && htmlPath(rawURL)
       const url = safeLink(rawURL)
-      if (url) {
+      if (path) htmlLink(target, path, title)
+      else if (url) {
         const a = el('a', title)
         a.href = url
         a.target = '_blank'
@@ -41,7 +80,7 @@ function inline(target, text) {
     }
     end = match.index + value.length
   }
-  target.append(text.slice(end))
+  plain(target, text.slice(end))
   return target
 }
 
@@ -243,7 +282,103 @@ function markdownTable(lines, start) {
   return { scroll, end }
 }
 
-export function prose(value) {
+// Match standalone links only, so prose links and existing media previews keep their layout.
+const fileLine = /^\s*\[([^\]\n]+)\]\(\s*(<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+?)\s*\)\s*$/
+const copyPathLine = /^\s*`([^`\n]+)`\s*$/
+const documentExtensions = /^(?:pdf|md|markdown|txt|csv|tsv|json|log|docx?|xlsx?|pptx?|odt|ods|odp|rtf|mp3|wav|m4a|flac|ogg|zip|7z|rar)$/i
+
+export function documentPath(raw) {
+  let path = raw.trim().replace(/^<(.+)>$/, '$1')
+  if (/^file:\/\/\//i.test(path)) {
+    try {
+      const url = new URL(path)
+      if (url.host || url.search || url.hash) return ''
+      path = decodeURIComponent(url.pathname)
+    } catch { return '' }
+  } else {
+    try { path = decodeURIComponent(path) } catch { /* A literal percent can be part of a filename. */ }
+  }
+  path = path.replaceAll('\\', '/').replace(/^\/([a-z]:\/)/i, '$1')
+  const rest = path.replace(/^[a-z]:\//i, '')
+  if (!rest || /[<>:"|?*\x00-\x1f]/.test(rest) ||
+      rest.split('/').some(part => !part || part === '.' || part === '..') ||
+      !documentExtensions.test(/\.([^.\/]+)$/.exec(rest)?.[1] || '')) return ''
+  return path
+}
+
+function documentIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  const use = document.createElementNS(ns, 'use')
+  use.setAttribute('href', '#icon-' + name)
+  svg.append(use)
+  return svg
+}
+
+function documentButton(icon, label, action) {
+  const button = el('button')
+  button.type = 'button'
+  button.title = label
+  button.setAttribute('aria-label', label)
+  if (action) button.dataset.documentAction = action
+  button.append(documentIcon(icon))
+  return button
+}
+
+const copyTimers = new WeakMap()
+
+export function showFileCopied(button) {
+  window.clearTimeout(copyTimers.get(button))
+  button.dataset.copied = ''
+  copyTimers.set(button, window.setTimeout(() => {
+    delete button.dataset.copied
+    copyTimers.delete(button)
+  }, 2000))
+}
+
+export function documentCard(title, path, copyPath) {
+  const card = el('div')
+  card.className = 'document-card'
+  card.dataset.documentPath = path
+  const format = el('span', path.split('.').pop().toUpperCase())
+  format.className = 'document-format'
+  const label = el('span', title)
+  label.className = 'document-title'
+  const actions = el('div')
+  actions.className = 'document-actions file-actions'
+  const open = documentButton('open-file', t('Open with default app'), 'app')
+  const folder = documentButton('folder', t('Show in Explorer'), 'folder')
+  const copy = documentButton('copy-path', t('Copy file'), 'copy')
+  const pathButton = el('button')
+  pathButton.type = 'button'
+  pathButton.className = 'document-path'
+  pathButton.title = t('Copy path')
+  pathButton.setAttribute('aria-label', t('Copy path') + ': ' + copyPath)
+  const status = el('span')
+  status.setAttribute('role', 'status')
+  for (const button of [copy, pathButton]) {
+    const check = documentIcon('copied-path')
+    check.classList.add('document-copy-check')
+    button.append(check)
+  }
+  pathButton.prepend(el('code', copyPath))
+  pathButton.onclick = async () => {
+    try {
+      await window.navigator.clipboard.writeText(copyPath)
+      status.textContent = ''
+      showFileCopied(pathButton)
+    } catch {
+      status.textContent = t('File action failed')
+    }
+  }
+  actions.append(open, folder, copy)
+  card.append(pathButton, format, label, actions, status)
+  return card
+}
+
+export function prose(value, { documents = false } = {}) {
   const area = el('div')
   area.className = 'prose'
   const lines = String(value).replace(/\r\n?/g, '\n').split('\n')
@@ -259,8 +394,16 @@ export function prose(value) {
     const code = fence.exec(line)
     const title = heading.exec(line)
     const item = bullet.exec(line)
+    const file = documents && fileLine.exec(line)
+    const path = file && documentPath(file[2])
     const table = !code && markdownTable(lines, i)
-    if (table) {
+    if (path) {
+      flush()
+      const adjacent = copyPathLine.exec(lines[i + 1] || '')?.[1]
+      const samePath = adjacent && documentPath(adjacent) === path
+      area.append(documentCard(file[1], path, samePath ? adjacent : path))
+      if (samePath) i++
+    } else if (table) {
       flush()
       area.append(table.scroll)
       i = table.end

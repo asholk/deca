@@ -636,6 +636,7 @@ func (d *Daemon) run(ctx context.Context) error {
 
 	// Owned-session manager (Phase 1).
 	d.mgr = agents.NewManager(d.store, d.opt.DataDir, "", d.log)
+	d.mgr.BootToolUpdates = version.IsDECA() && runtime.GOOS == "windows"
 	// Codex models a session was refused on are remembered here.
 	codex.SetStateDir(d.opt.DataDir)
 	d.link = sessionlink.New(d.store, d.log)

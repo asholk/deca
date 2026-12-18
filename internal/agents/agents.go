@@ -80,8 +80,8 @@ type SpawnRequest struct {
 	// sessions.native_id). Filled by the daemon from the store, never by the
 	// browser.
 	NativeResume string `json:"-"`
-	// EmptySlotID reopens an unused Codex terminal under its existing Caprock ID.
-	// Only the internal Telegram binding recovery may set it.
+	// EmptySlotID reopens an unused terminal under its existing ID.
+	// Only internal boot and Telegram recovery may set it.
 	EmptySlotID string `json:"-"`
 	// Prompt is the first message, sent as the session starts. A relay's
 	// brief: built by Caprock, read and edited by the user, and sent only when
@@ -249,6 +249,8 @@ type Agent struct {
 
 // Manager owns the set of running agents.
 type Manager struct {
+	// BootToolUpdates is set before any launches by the DECA Windows host.
+	BootToolUpdates bool
 	pty     ptyman.Manager
 	hosts   *ptyhost.Manager // set by UseHosts; nil runs sessions in-process
 	store   *store.Store
@@ -666,9 +668,9 @@ func (m *Manager) Spawn(ctx context.Context, req SpawnRequest) (*Agent, error) {
 	}
 	sessionID := m.NewSessionID()
 	if req.EmptySlotID != "" {
-		if req.Agent != AgentCodex || req.Resume != "" || req.Command != "" || req.Prompt != "" ||
+		if (req.Agent != AgentCodex && req.Agent != AgentClaude) || req.Resume != "" || req.Command != "" || req.Prompt != "" ||
 			req.Fork || req.Worktree != "" || req.Create || req.PermissionMode != "default" {
-			return nil, errors.New("invalid empty Codex slot start")
+			return nil, errors.New("invalid empty terminal slot start")
 		}
 		sessionID = req.EmptySlotID
 	}
@@ -797,6 +799,14 @@ func (m *Manager) Spawn(ctx context.Context, req SpawnRequest) (*Agent, error) {
 			return nil, err
 		}
 		l.env = append(l.env, brain.Env...)
+		if m.BootToolUpdates && (req.Resume != "" || req.EmptySlotID != "") {
+			switch agent {
+			case AgentCodex:
+				l.args = append([]string{"-c", "check_for_update_on_startup=false"}, l.args...)
+			case AgentClaude:
+				l.env = append(l.env, "DISABLE_AUTOUPDATER=1")
+			}
+		}
 		command, args, extraEnv, sessionID = m.binary(agent), l.args, l.env, l.sessionID
 		nativeID, typed = l.nativeID, l.typed
 	}

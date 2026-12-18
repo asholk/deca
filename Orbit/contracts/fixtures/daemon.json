@@ -1,0 +1,864 @@
+{
+  "cases": [
+    {
+      "name": "config",
+      "schema": "daemon.schema.json#/$defs/DaemonConfig",
+      "valid": true,
+      "data": {
+        "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "port": 47851,
+        "bind": "127.0.0.1",
+        "machineId": "0123456789abcdef",
+        "allowRemote": false,
+        "serverUrl": "https://gw.example.com"
+      }
+    },
+    {
+      "name": "config short token",
+      "schema": "daemon.schema.json#/$defs/DaemonConfig",
+      "valid": false,
+      "data": {
+        "token": "abc",
+        "port": 47851,
+        "bind": "127.0.0.1",
+        "machineId": "0123456789abcdef",
+        "allowRemote": false
+      }
+    },
+    {
+      "name": "health signed in",
+      "schema": "daemon.schema.json#/$defs/Health",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "version": "0.1.0",
+        "apiVersion": 1,
+        "pid": 4242,
+        "machineId": "0123456789abcdef",
+        "hostname": "HOME-PC",
+        "signedIn": true,
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "serverUrl": "https://gw.example.com"
+      }
+    },
+    {
+      "name": "health signed out",
+      "schema": "daemon.schema.json#/$defs/Health",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "version": "0.1.0",
+        "apiVersion": 1,
+        "pid": 4242,
+        "machineId": "0123456789abcdef",
+        "hostname": "HOME-PC",
+        "signedIn": false,
+        "user": null,
+        "serverUrl": null
+      }
+    },
+    {
+      "name": "auth status",
+      "schema": "daemon.schema.json#/$defs/AuthStatus",
+      "valid": true,
+      "data": {
+        "signedIn": true,
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "serverUrl": "https://gw.example.com",
+        "sessionId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "since": "2026-10-27T09:00:00.000Z",
+        "lastError": null
+      }
+    },
+    {
+      "name": "auth status revoked",
+      "schema": "daemon.schema.json#/$defs/AuthStatus",
+      "valid": true,
+      "data": {
+        "signedIn": false,
+        "user": null,
+        "serverUrl": "https://gw.example.com",
+        "sessionId": null,
+        "since": null,
+        "lastError": {
+          "code": "invalid_grant",
+          "message": "Сессия отозвана администратором.",
+          "at": "2026-10-27T13:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "handover",
+      "schema": "daemon.schema.json#/$defs/AuthHandoverRequest",
+      "valid": true,
+      "data": {
+        "serverUrl": "https://gw.example.com",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ"
+      }
+    },
+    {
+      "name": "handover with refresh token",
+      "schema": "daemon.schema.json#/$defs/AuthHandoverRequest",
+      "valid": false,
+      "data": {
+        "serverUrl": "https://gw.example.com",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ",
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW"
+      }
+    },
+    {
+      "name": "sign out force",
+      "schema": "daemon.schema.json#/$defs/SignOutQuery",
+      "valid": true,
+      "data": {
+        "force": true
+      }
+    },
+    {
+      "name": "catalog cached",
+      "schema": "daemon.schema.json#/$defs/CatalogCached",
+      "valid": true,
+      "data": {
+        "catalog": {
+          "version": "3f2a9c1d0b7e6a54",
+          "models": [
+            {
+              "id": "nano-banana-pro",
+              "kind": "image",
+              "title": "Nano Banana Pro",
+              "params": {},
+              "pricing": {}
+            },
+            {
+              "id": "seedance-2.5",
+              "kind": "video",
+              "title": "Seedance 2.5",
+              "params": {},
+              "pricing": {}
+            }
+          ]
+        },
+        "fetchedAt": "2026-10-27T11:00:00.000Z",
+        "stale": false
+      }
+    },
+    {
+      "name": "sessions",
+      "schema": "daemon.schema.json#/$defs/SessionList",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "title": "Кот в космосе",
+            "projectName": "Обложки",
+            "defaults": {
+              "model": "nano-banana-pro",
+              "params": {
+                "aspect_ratio": "16:9"
+              }
+            },
+            "createdAt": "2026-10-27T11:00:00.000Z",
+            "updatedAt": "2026-10-27T12:01:00.000Z",
+            "entryCount": 2,
+            "activeJobs": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "create session",
+      "schema": "daemon.schema.json#/$defs/SessionCreateRequest",
+      "valid": true,
+      "data": {
+        "title": "Новый чат",
+        "projectName": null,
+        "defaults": {
+          "model": "seedance-2.5",
+          "params": {
+            "duration": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "create empty",
+      "schema": "daemon.schema.json#/$defs/SessionCreateRequest",
+      "valid": true,
+      "data": {}
+    },
+    {
+      "name": "session",
+      "schema": "daemon.schema.json#/$defs/SessionInfo",
+      "valid": true,
+      "data": {
+        "id": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "title": "Кот в космосе",
+        "projectName": "Обложки",
+        "defaults": {
+          "model": "nano-banana-pro",
+          "params": {
+            "aspect_ratio": "16:9"
+          }
+        },
+        "createdAt": "2026-10-27T11:00:00.000Z",
+        "updatedAt": "2026-10-27T12:01:00.000Z",
+        "entryCount": 2,
+        "activeJobs": 1
+      }
+    },
+    {
+      "name": "rename",
+      "schema": "daemon.schema.json#/$defs/SessionUpdateRequest",
+      "valid": true,
+      "data": {
+        "title": "Кот 2"
+      }
+    },
+    {
+      "name": "empty update",
+      "schema": "daemon.schema.json#/$defs/SessionUpdateRequest",
+      "valid": false,
+      "data": {}
+    },
+    {
+      "name": "delete keep assets",
+      "schema": "daemon.schema.json#/$defs/SessionDeleteQuery",
+      "valid": true,
+      "data": {
+        "deleteAssets": false
+      }
+    },
+    {
+      "name": "send with local path",
+      "schema": "daemon.schema.json#/$defs/SendRequest",
+      "valid": true,
+      "data": {
+        "prompt": "Кот в космосе, акварель",
+        "model": "nano-banana-pro",
+        "params": {
+          "aspect_ratio": "16:9"
+        },
+        "references": [
+          {
+            "path": "D:\\Vault\\Images\\cat.png",
+            "vaultPath": "Images/cat.png"
+          }
+        ],
+        "clientRequestId": "req-0001-abcd",
+        "catalogVersion": "3f2a9c1d0b7e6a54"
+      }
+    },
+    {
+      "name": "send with bytes",
+      "schema": "daemon.schema.json#/$defs/SendRequest",
+      "valid": true,
+      "data": {
+        "prompt": "Сделай фон синим",
+        "model": "nano-banana-pro",
+        "references": [
+          {
+            "data": "iVBORw0KGgo=",
+            "mime": "image/png",
+            "name": "cat.png",
+            "vaultPath": "Images/cat.png"
+          }
+        ]
+      }
+    },
+    {
+      "name": "send reference with path and data",
+      "schema": "daemon.schema.json#/$defs/SendRequest",
+      "valid": false,
+      "data": {
+        "prompt": "x",
+        "model": "nano-banana-pro",
+        "references": [
+          {
+            "path": "/tmp/a.png",
+            "data": "iVBORw0KGgo=",
+            "mime": "image/png"
+          }
+        ]
+      }
+    },
+    {
+      "name": "send without model",
+      "schema": "daemon.schema.json#/$defs/SendRequest",
+      "valid": false,
+      "data": {
+        "prompt": "x"
+      }
+    },
+    {
+      "name": "send with first frame and reference fields",
+      "schema": "daemon.schema.json#/$defs/SendRequest",
+      "valid": true,
+      "data": {
+        "prompt": "Волны на закате",
+        "model": "seedance-2.0",
+        "references": [
+          { "path": "D:\\Vault\\Images\\frame.png", "field": "start_image" },
+          { "data": "iVBORw0KGgo=", "mime": "image/png", "field": "reference_images" }
+        ]
+      }
+    },
+    {
+      "name": "send reference with bad field",
+      "schema": "daemon.schema.json#/$defs/SendReference",
+      "valid": false,
+      "data": { "path": "D:\\Vault\\a.png", "field": "Start-Image" }
+    },
+    {
+      "name": "usage query",
+      "schema": "server.schema.json#/$defs/UsageQuery",
+      "valid": true,
+      "data": { "month": "2026-10", "limit": 10 }
+    },
+    {
+      "name": "usage response",
+      "schema": "server.schema.json#/$defs/UsageListResponse",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "userId": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "companyId": "cmp_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "seedance-2.5",
+            "kind": "video",
+            "state": "succeeded",
+            "prompt": "Волны на закате",
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "finishedAt": "2026-10-27T12:04:00.000Z",
+            "estimate": "1.250000",
+            "hold": null,
+            "cost": "1.250000"
+          }
+        ],
+        "nextCursor": null,
+        "totals": { "count": 1, "cost": "1.250000", "held": "0.000000" }
+      }
+    },
+    {
+      "name": "send response",
+      "schema": "daemon.schema.json#/$defs/SendResponse",
+      "valid": true,
+      "data": {
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "userEntryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "assistantEntryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "replayed": false
+      }
+    },
+    {
+      "name": "events query",
+      "schema": "daemon.schema.json#/$defs/EventsQuery",
+      "valid": true,
+      "data": {
+        "after": "e1:42",
+        "limit": 200
+      }
+    },
+    {
+      "name": "events limit too big",
+      "schema": "daemon.schema.json#/$defs/EventsQuery",
+      "valid": false,
+      "data": {
+        "limit": 5000
+      }
+    },
+    {
+      "name": "events page",
+      "schema": "daemon.schema.json#/$defs/EventsPage",
+      "valid": true,
+      "data": {
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "session": {
+          "id": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "title": "Кот в космосе",
+          "projectName": "Обложки",
+          "defaults": {
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            }
+          },
+          "createdAt": "2026-10-27T11:00:00.000Z",
+          "updatedAt": "2026-10-27T12:01:00.000Z",
+          "entryCount": 2,
+          "activeJobs": 1
+        },
+        "entries": [
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "seq": 1,
+            "role": "user",
+            "ts": 1793102400000,
+            "text": "Кот в космосе, акварель",
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            },
+            "references": [
+              {
+                "name": "cat.png",
+                "mime": "image/png",
+                "vaultPath": "Images/cat.png",
+                "ref": "ref-9f86d081884c7d65",
+                "field": "images"
+              }
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "seq": 3,
+            "role": "assistant",
+            "ts": 1793102400050,
+            "text": "",
+            "model": "nano-banana-pro",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "userEntryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "kind": "image",
+            "status": "done",
+            "progress": 100,
+            "etaSeconds": 0,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "downloadState": "done",
+            "results": [
+              {
+                "ref": "job_01JBXK6Z8Q4T3M2N1P0R9S0001-0",
+                "n": 0,
+                "kind": "image",
+                "mime": "image/png",
+                "width": 2048,
+                "height": 1152,
+                "bytes": 3145728,
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+              }
+            ]
+          },
+          {
+            "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0004",
+            "seq": 5,
+            "role": "assistant",
+            "ts": 1793102500000,
+            "text": "",
+            "model": "seedance-2.5",
+            "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "kind": "video",
+            "status": "failed",
+            "errorCode": "insufficient_balance",
+            "errorMessage": "Недостаточно средств на балансе компании."
+          }
+        ],
+        "cursor": "e1:5",
+        "hasMore": false,
+        "reset": false
+      }
+    },
+    {
+      "name": "events reset empty",
+      "schema": "daemon.schema.json#/$defs/EventsPage",
+      "valid": true,
+      "data": {
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "session": {
+          "id": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "title": "Кот в космосе",
+          "projectName": "Обложки",
+          "defaults": {
+            "model": "nano-banana-pro",
+            "params": {
+              "aspect_ratio": "16:9"
+            }
+          },
+          "createdAt": "2026-10-27T11:00:00.000Z",
+          "updatedAt": "2026-10-27T12:01:00.000Z",
+          "entryCount": 2,
+          "activeJobs": 1
+        },
+        "entries": [],
+        "cursor": "e2:0",
+        "hasMore": false,
+        "reset": true
+      }
+    },
+    {
+      "name": "entry with status running",
+      "schema": "daemon.schema.json#/$defs/Entry",
+      "valid": true,
+      "data": {
+        "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "seq": 3,
+        "role": "assistant",
+        "ts": 1793102400050,
+        "text": "",
+        "model": "nano-banana-pro",
+        "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "kind": "image",
+        "status": "running",
+        "progress": 40,
+        "etaSeconds": 0,
+        "estimate": "0.150000",
+        "downloadState": "none",
+        "results": []
+      }
+    },
+    {
+      "name": "entry bad status",
+      "schema": "daemon.schema.json#/$defs/Entry",
+      "valid": false,
+      "data": {
+        "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "seq": 3,
+        "role": "assistant",
+        "ts": 1793102400050,
+        "text": "",
+        "model": "nano-banana-pro",
+        "localJobId": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "jobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "kind": "image",
+        "status": "succeeded",
+        "progress": 100,
+        "etaSeconds": 0,
+        "estimate": "0.150000",
+        "cost": "0.150000",
+        "downloadState": "done",
+        "results": [
+          {
+            "ref": "job_01JBXK6Z8Q4T3M2N1P0R9S0001-0",
+            "n": 0,
+            "kind": "image",
+            "mime": "image/png",
+            "width": 2048,
+            "height": 1152,
+            "bytes": 3145728,
+            "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        ]
+      }
+    },
+    {
+      "name": "entry ts as string",
+      "schema": "daemon.schema.json#/$defs/Entry",
+      "valid": false,
+      "data": {
+        "id": "ent_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "seq": 1,
+        "role": "user",
+        "ts": "2026-10-27T12:00:00.000Z",
+        "text": "Кот в космосе, акварель",
+        "model": "nano-banana-pro",
+        "params": {
+          "aspect_ratio": "16:9"
+        },
+        "references": [
+          {
+            "name": "cat.png",
+            "mime": "image/png",
+            "vaultPath": "Images/cat.png",
+            "ref": "ref-9f86d081884c7d65"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jobs query",
+      "schema": "daemon.schema.json#/$defs/JobsQuery",
+      "valid": true,
+      "data": {
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "active": true
+      }
+    },
+    {
+      "name": "local jobs",
+      "schema": "daemon.schema.json#/$defs/LocalJobList",
+      "valid": true,
+      "data": {
+        "items": [
+          {
+            "id": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "entryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "serverJobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "model": "nano-banana-pro",
+            "kind": "image",
+            "phase": "downloading",
+            "serverState": "succeeded",
+            "active": false,
+            "progress": 100,
+            "etaSeconds": 0,
+            "estimate": "0.150000",
+            "cost": "0.150000",
+            "download": {
+              "state": "failed",
+              "done": 0,
+              "total": 1,
+              "attempts": 5,
+              "error": {
+                "code": "download_failed",
+                "message": "Не удалось скачать результат.",
+                "retryable": true
+              }
+            },
+            "error": null,
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:02:00.000Z"
+          },
+          {
+            "id": "lj_01JBXK6Z8Q4T3M2N1P0R9S0003",
+            "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "entryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+            "serverJobId": null,
+            "model": "nano-banana-pro",
+            "kind": "image",
+            "phase": "submitting",
+            "serverState": null,
+            "active": true,
+            "progress": 0,
+            "etaSeconds": null,
+            "estimate": null,
+            "cost": null,
+            "download": {
+              "state": "none",
+              "done": 0,
+              "total": 0,
+              "attempts": 0,
+              "error": null
+            },
+            "error": null,
+            "createdAt": "2026-10-27T12:00:00.000Z",
+            "updatedAt": "2026-10-27T12:02:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "local job",
+      "schema": "daemon.schema.json#/$defs/LocalJob",
+      "valid": true,
+      "data": {
+        "id": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "entryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "serverJobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "phase": "downloading",
+        "serverState": "succeeded",
+        "active": false,
+        "progress": 100,
+        "etaSeconds": 0,
+        "estimate": "0.150000",
+        "cost": "0.150000",
+        "download": {
+          "state": "failed",
+          "done": 0,
+          "total": 1,
+          "attempts": 5,
+          "error": {
+            "code": "download_failed",
+            "message": "Не удалось скачать результат.",
+            "retryable": true
+          }
+        },
+        "error": null,
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:02:00.000Z"
+      }
+    },
+    {
+      "name": "local job bad phase",
+      "schema": "daemon.schema.json#/$defs/LocalJob",
+      "valid": false,
+      "data": {
+        "id": "lj_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "entryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "serverJobId": "job_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "model": "nano-banana-pro",
+        "kind": "image",
+        "phase": "running",
+        "serverState": "succeeded",
+        "active": false,
+        "progress": 100,
+        "etaSeconds": 0,
+        "estimate": "0.150000",
+        "cost": "0.150000",
+        "download": {
+          "state": "failed",
+          "done": 0,
+          "total": 1,
+          "attempts": 5,
+          "error": {
+            "code": "download_failed",
+            "message": "Не удалось скачать результат.",
+            "retryable": true
+          }
+        },
+        "error": null,
+        "createdAt": "2026-10-27T12:00:00.000Z",
+        "updatedAt": "2026-10-27T12:02:00.000Z"
+      }
+    },
+    {
+      "name": "settings",
+      "schema": "daemon.schema.json#/$defs/Settings",
+      "valid": true,
+      "data": {
+        "allowRemote": false,
+        "bind": "127.0.0.1",
+        "port": 47851,
+        "serverUrl": "https://gw.example.com",
+        "assetsDir": "C:\\Users\\anna\\.argolink\\assets",
+        "version": "0.1.0",
+        "listening": "127.0.0.1:47851"
+      }
+    },
+    {
+      "name": "allow remote",
+      "schema": "daemon.schema.json#/$defs/SettingsUpdate",
+      "valid": true,
+      "data": {
+        "allowRemote": true,
+        "bind": "0.0.0.0"
+      }
+    },
+    {
+      "name": "token not settable",
+      "schema": "daemon.schema.json#/$defs/SettingsUpdate",
+      "valid": false,
+      "data": {
+        "token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "name": "low port",
+      "schema": "daemon.schema.json#/$defs/SettingsUpdate",
+      "valid": false,
+      "data": {
+        "port": 80
+      }
+    },
+    {
+      "name": "settings updated",
+      "schema": "daemon.schema.json#/$defs/SettingsUpdateResponse",
+      "valid": true,
+      "data": {
+        "settings": {
+          "allowRemote": true,
+          "bind": "0.0.0.0",
+          "port": 47851,
+          "serverUrl": "https://gw.example.com",
+          "assetsDir": "C:\\Users\\anna\\.argolink\\assets",
+          "version": "0.1.0",
+          "listening": "127.0.0.1:47851"
+        },
+        "restartRequired": true
+      }
+    },
+    {
+      "name": "ws token",
+      "schema": "daemon.schema.json#/$defs/WsQuery",
+      "valid": true,
+      "data": {
+        "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "ws hello",
+      "schema": "daemon.schema.json#/$defs/WsMessage",
+      "valid": true,
+      "data": {
+        "type": "hello",
+        "version": "0.1.0",
+        "machineId": "0123456789abcdef"
+      }
+    },
+    {
+      "name": "ws session",
+      "schema": "daemon.schema.json#/$defs/WsMessage",
+      "valid": true,
+      "data": {
+        "type": "session.changed",
+        "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001"
+      }
+    },
+    {
+      "name": "ws job",
+      "schema": "daemon.schema.json#/$defs/WsMessage",
+      "valid": true,
+      "data": {
+        "type": "job.changed",
+        "job": {
+          "id": "lj_01JBXK6Z8Q4T3M2N1P0R9S0003",
+          "sessionId": "chs_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "entryId": "ent_01JBXK6Z8Q4T3M2N1P0R9S0002",
+          "serverJobId": null,
+          "model": "nano-banana-pro",
+          "kind": "image",
+          "phase": "submitting",
+          "serverState": null,
+          "active": true,
+          "progress": 0,
+          "etaSeconds": null,
+          "estimate": null,
+          "cost": null,
+          "download": {
+            "state": "none",
+            "done": 0,
+            "total": 0,
+            "attempts": 0,
+            "error": null
+          },
+          "error": null,
+          "createdAt": "2026-10-27T12:00:00.000Z",
+          "updatedAt": "2026-10-27T12:02:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "ws auth",
+      "schema": "daemon.schema.json#/$defs/WsMessage",
+      "valid": true,
+      "data": {
+        "type": "auth.changed",
+        "status": {
+          "signedIn": true,
+          "user": {
+            "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+            "email": "anna@example.com",
+            "name": "Anna"
+          },
+          "serverUrl": "https://gw.example.com",
+          "sessionId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0002",
+          "since": "2026-10-27T09:00:00.000Z",
+          "lastError": null
+        }
+      }
+    },
+    {
+      "name": "ws unknown type",
+      "schema": "daemon.schema.json#/$defs/WsMessage",
+      "valid": false,
+      "data": {
+        "type": "output",
+        "data": "x"
+      }
+    }
+  ]
+}

@@ -352,6 +352,19 @@ func hasKey(env []string, key string) bool {
 // real one, and a binary that test is meant not to find (claude in
 // ~/.local/bin) is then found on that PATH.
 func SetCachedForTest(env []string) (restore func()) {
+	if runtime.GOOS == "windows" {
+		// Cached reads the registry on Windows, even with an isolated PATH.
+		regMu.Lock()
+		old, path, at, err := registryPath, regPath, regAt, regErr
+		registryPath = func() (string, error) { return pathOf(env), nil }
+		regAt = time.Time{}
+		regMu.Unlock()
+		return func() {
+			regMu.Lock()
+			registryPath, regPath, regAt, regErr = old, path, at, err
+			regMu.Unlock()
+		}
+	}
 	mu.Lock()
 	old, oldAt := cached, cachedAt
 	cached, cachedAt = env, time.Now()

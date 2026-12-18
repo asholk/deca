@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -275,6 +276,7 @@ func TestQueueHoldsForPromptsAndContinuedStops(t *testing.T) {
 // Edit keeps the place, cancel drops it, send now types it at once.
 func TestQueueEditCancelSendNow(t *testing.T) {
 	q, f, d := newTestQueue(t)
+	q.sess = claudeSteeringSessions{fakeSessions: f}
 	ctx := context.Background()
 	set(f, f.owned, "s1", agents.AgentClaude)
 	hook(t, q, d, "s1", event.KindTurnUser, nil, false)
@@ -295,11 +297,16 @@ func TestQueueEditCancelSendNow(t *testing.T) {
 	if _, err := q.Cancel(ctx, "s1", b.Queued.ID); !errors.Is(err, store.ErrQueuedNotFound) {
 		t.Fatalf("second cancel: %v", err)
 	}
+	if _, err := q.SendNow(ctx, "s1", c.Queued.ID); !errors.Is(err, api.ErrPromptWaiting) || f.got("s1") != "" {
+		t.Fatalf("must leave a busy composer untouched: %v", err)
+	}
+	q.sess = claudeSteeringSessions{fakeSessions: f, empty: true}
+	set(f, f.holds, "s1", true)
 	v, err := q.SendNow(ctx, "s1", c.Queued.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.got("s1") != "c\r" || len(v.Messages) != 1 || v.Messages[0].Text != "a2" {
+	if f.got("s1") != "c"+claudeSendImmediately || len(v.Messages) != 1 || v.Messages[0].Text != "a2" {
 		t.Fatalf("typed %q, left %+v", f.got("s1"), v.Messages)
 	}
 }
@@ -454,6 +461,22 @@ func TestEnterGapGrowsWithLength(t *testing.T) {
 // When the prompt still holds the message after the Enter, Enter is pressed
 // once more — and only then, only once, never into a menu, and not after the
 // session's hooks said its turn started.
+func TestWindowsClaudeSendNowConfirmation(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("ConPTY shortcut")
+	}
+	_, f, _ := newTestQueue(t)
+	set(f, f.owned, "s1", agents.AgentClaude)
+	set(f, f.holds, "s1", true)
+	if !confirmMessageWithKey(f, "s1", "draft", claudeSendImmediately) || f.got("s1") != "\x18\x13" {
+		t.Fatal("expected Ctrl+X Ctrl+S without retyping the message")
+	}
+	set(f, f.prompt, "s1", true)
+	if confirmMessageWithKey(f, "s1", "draft", claudeSendImmediately) || f.got("s1") != "\x18\x13" {
+		t.Fatal("shortcut sent to a permission dialog")
+	}
+}
+
 func TestQueueConfirmsTheMessageWent(t *testing.T) {
 	ctx := context.Background()
 	enters := func(f *fakeSessions, id string) int {
@@ -553,4 +576,24 @@ func TestTurnWaitingReadsHookEventsOnly(t *testing.T) {
 			}
 		})
 	}
+}
+
+func submitWrites() []string {
+	if claudeSendImmediately == "\x18\x13" {
+		return []string{"\x18", "\x13"}
+	}
+	return []string{claudeSendImmediately}
+}
+
+func matchesSubmitWrites(writes []fakeWrite) bool {
+	expected := submitWrites()
+	if len(expected) != len(writes) {
+		return false
+	}
+	for i, key := range expected {
+		if writes[i].data != key {
+			return false
+		}
+	}
+	return true
 }

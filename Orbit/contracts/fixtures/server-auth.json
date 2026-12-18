@@ -1,0 +1,250 @@
+{
+  "cases": [
+    {
+      "name": "health",
+      "schema": "server.schema.json#/$defs/ServerHealth",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "version": "0.1.0",
+        "time": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "plugin start",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": true,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "client": "plugin"
+      }
+    },
+    {
+      "name": "cli start",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": true,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "client": "cli",
+        "port": 53682
+      }
+    },
+    {
+      "name": "cli without port",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": false,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "client": "cli"
+      }
+    },
+    {
+      "name": "plugin with port",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": false,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "client": "plugin",
+        "port": 53682
+      }
+    },
+    {
+      "name": "plain challenge",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": false,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "abc",
+        "client": "admin"
+      }
+    },
+    {
+      "name": "device is not a browser client",
+      "schema": "server.schema.json#/$defs/AuthStartQuery",
+      "valid": false,
+      "data": {
+        "state": "s-1234567890abcdef",
+        "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "client": "device"
+      }
+    },
+    {
+      "name": "google callback",
+      "schema": "server.schema.json#/$defs/AuthCallbackQuery",
+      "valid": true,
+      "data": {
+        "state": "Zq3k9",
+        "code": "4/0AanRRrt",
+        "scope": "email profile openid",
+        "authuser": "0"
+      }
+    },
+    {
+      "name": "redirect success",
+      "schema": "server.schema.json#/$defs/AuthRedirectParams",
+      "valid": true,
+      "data": {
+        "code": "SplxlOBeZQQYbYS6WxSbIA-SplxlOBeZQQYbYS6WxSb",
+        "state": "s-1234567890abcdef"
+      }
+    },
+    {
+      "name": "redirect error",
+      "schema": "server.schema.json#/$defs/AuthRedirectParams",
+      "valid": true,
+      "data": {
+        "error": "access_denied",
+        "state": "s-1234567890abcdef"
+      }
+    },
+    {
+      "name": "redirect both",
+      "schema": "server.schema.json#/$defs/AuthRedirectParams",
+      "valid": false,
+      "data": {
+        "code": "SplxlOBeZQQYbYS6WxSbIA-SplxlOBeZQQYbYS6WxSb",
+        "error": "access_denied",
+        "state": "s-1234567890abcdef"
+      }
+    },
+    {
+      "name": "dev form",
+      "schema": "server.schema.json#/$defs/DevLoginQuery",
+      "valid": true,
+      "data": {
+        "state": "Zq3k9"
+      }
+    },
+    {
+      "name": "dev submit",
+      "schema": "server.schema.json#/$defs/DevLoginForm",
+      "valid": true,
+      "data": {
+        "state": "Zq3k9",
+        "email": "dev@example.com"
+      }
+    },
+    {
+      "name": "dev bad email",
+      "schema": "server.schema.json#/$defs/DevLoginForm",
+      "valid": false,
+      "data": {
+        "state": "Zq3k9",
+        "email": "dev"
+      }
+    },
+    {
+      "name": "token",
+      "schema": "server.schema.json#/$defs/TokenRequest",
+      "valid": true,
+      "data": {
+        "code": "SplxlOBeZQQYbYS6WxSbIA-SplxlOBeZQQYbYS6WxSb",
+        "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      }
+    },
+    {
+      "name": "short verifier",
+      "schema": "server.schema.json#/$defs/TokenRequest",
+      "valid": false,
+      "data": {
+        "code": "SplxlOBeZQQYbYS6WxSbIA-SplxlOBeZQQYbYS6WxSb",
+        "verifier": "short"
+      }
+    },
+    {
+      "name": "token response plugin",
+      "schema": "server.schema.json#/$defs/TokenResponse",
+      "valid": true,
+      "data": {
+        "tokenType": "Bearer",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ",
+        "expiresIn": 3600,
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW",
+        "refreshExpiresAt": "2027-01-25T12:00:00.000Z",
+        "sessionId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "sessionKind": "plugin",
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "isAdmin": false
+      }
+    },
+    {
+      "name": "token response device",
+      "schema": "server.schema.json#/$defs/TokenResponse",
+      "valid": true,
+      "data": {
+        "tokenType": "Bearer",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ",
+        "expiresIn": 3600,
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW",
+        "refreshExpiresAt": "2027-01-25T12:00:00.000Z",
+        "sessionId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0002",
+        "sessionKind": "device",
+        "user": {
+          "id": "usr_01JBXK6Z8Q4T3M2N1P0R9S0001",
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        "isAdmin": false
+      }
+    },
+    {
+      "name": "token without user",
+      "schema": "server.schema.json#/$defs/TokenResponse",
+      "valid": false,
+      "data": {
+        "tokenType": "Bearer",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ",
+        "expiresIn": 3600,
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW",
+        "refreshExpiresAt": "2027-01-25T12:00:00.000Z",
+        "sessionId": "sid_01JBXK6Z8Q4T3M2N1P0R9S0001",
+        "sessionKind": "cli",
+        "isAdmin": false
+      }
+    },
+    {
+      "name": "refresh",
+      "schema": "server.schema.json#/$defs/RefreshRequest",
+      "valid": true,
+      "data": {
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW"
+      }
+    },
+    {
+      "name": "refresh extra",
+      "schema": "server.schema.json#/$defs/RefreshRequest",
+      "valid": false,
+      "data": {
+        "refreshToken": "tGzv3JOkF0XG5Qx2TlKWIA-tGzv3JOkF0XG5Qx2TlKW",
+        "accessToken": "eyJ1aWQiOiJ1c3JfMDEifQ.c2lnbmF0dXJlLXNpZ25hdHVyZQ"
+      }
+    },
+    {
+      "name": "device",
+      "schema": "server.schema.json#/$defs/DeviceRequest",
+      "valid": true,
+      "data": {
+        "machineId": "0123456789abcdef",
+        "hostname": "HOME-PC",
+        "clientVersion": "0.1.0"
+      }
+    },
+    {
+      "name": "device bad machine",
+      "schema": "server.schema.json#/$defs/DeviceRequest",
+      "valid": false,
+      "data": {
+        "machineId": "XYZ",
+        "hostname": "HOME-PC"
+      }
+    }
+  ]
+}
