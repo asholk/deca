@@ -360,6 +360,7 @@ fn login_console(profile: &std::path::Path, agent: &str, id: &str) -> std::io::R
     };
     let windows = PathBuf::from(env::var_os("SystemRoot").ok_or_else(invalid)?);
     let mut command = Command::new(windows.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"));
+    crate::with_cli_links(&mut command);
     command
         .creation_flags(0x00000010) // CREATE_NEW_CONSOLE
         .current_dir(env::var_os("USERPROFILE").ok_or_else(invalid)?)

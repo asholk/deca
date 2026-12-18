@@ -21,6 +21,23 @@ use daemon::Daemon;
 use server::Access;
 use tokio::net::TcpListener;
 
+// A WinGet install from the guide can finish after DECA inherited its PATH.
+fn with_cli_links(command: &mut std::process::Command) {
+    if cfg!(windows)
+        && let Some(local) = env::var_os("LOCALAPPDATA")
+    {
+        let links = std::path::PathBuf::from(local).join("Microsoft/WinGet/Links");
+        let current = env::var_os("PATH").unwrap_or_default();
+        if links.is_absolute()
+            && links.is_dir()
+            && !env::split_paths(&current).any(|p| p == links)
+            && let Ok(path) = env::join_paths(env::split_paths(&current).chain([links]))
+        {
+            command.env("PATH", path);
+        }
+    }
+}
+
 fn main() {
     #[cfg(windows)]
     if std::env::args_os()

@@ -141,6 +141,7 @@ async fn run_daemon(
 ) -> Result<String, Failure> {
     let output = spawn_blocking(move || {
         let mut command = Command::new(exe);
+        crate::with_cli_links(&mut command);
         command.args(args).env("DECA_DATA_DIR", dir);
         #[cfg(windows)]
         {

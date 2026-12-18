@@ -8119,9 +8119,22 @@ function orbitPanel() {
     const { signedIn, configured, environment } = state
     const argo = card('ArgoLink', signedIn == null ? 'Unavailable' : signedIn ? 'Signed in' : 'Signed out', signedIn)
     if (signedIn && state.account) argo.append(node('small', state.account))
-    if (signedIn != null) argo.append(signedIn ?
-      button(t('Sign out'), async () => { if (await reviewAction(t('Sign out of ArgoLink on this computer?'))) load('logout') }) :
-      button(t('Sign in with browser'), () => load('login')))
+    if (signedIn) {
+      argo.append(button(t('Sign out'), async () => {
+        if (await reviewAction(t('Sign out of ArgoLink on this computer?'))) load('logout')
+      }))
+    } else if (signedIn === false) {
+      const server = input('argo-server')
+      server.type = 'url'
+      server.autocomplete = 'off'
+      server.placeholder = 'https://'
+      argo.append(field(t('ArgoLink server URL for first sign-in'), server),
+        button(t('Sign in with browser'), () => {
+          if (server.reportValidity()) load('login', server.value.trim())
+        }))
+    } else {
+      argo.append(button(t('Start Orbit Media'), () => load('start')))
+    }
     const fal = card('fal.ai', configured == null ? 'Unavailable' : configured ? 'Key configured' : 'Key required', configured)
     if (environment) fal.append(node('small', t('The environment key takes priority.')))
     else if (configured != null) {
@@ -8146,9 +8159,20 @@ function orbitPanel() {
     const studio = card('Tripo Studio', 'Reading connection…', false)
     const badge = studio.querySelector('small')
     const detail = node('small', t('Personal account · Studio credits'))
-    studio.append(detail)
+    const studioLogin = button(t('Sign in to Tripo Studio'), async () => {
+      studioLogin.disabled = true
+      try {
+        const result = await api('orbit-studio', 'POST', {})
+        detail.textContent = t(result.opened ? 'Finish sign-in in the browser, then refresh.' :
+          'Check Orbit and Codex, then refresh.')
+      } catch {
+        detail.textContent = t('Check Orbit and Codex, then refresh.')
+      } finally { studioLogin.disabled = false }
+    })
+    studio.append(detail, studioLogin)
     api('orbit-studio').then(result => {
       if (!studio.isConnected) return
+      studioLogin.hidden = !!result.connected
       badge.textContent = result.connected ? t('Connected') : result.needsLogin ? t('Signed out') : t('Unavailable')
       badge.className = result.connected ? 'orbit-ok' : 'subtle'
       detail.textContent = result.connected

@@ -22,11 +22,13 @@
 }
 .plugins .plugin-dependency > small { font-size: 13px; }
 .plugins .plugin-dependency > a { font-size: 13px; text-underline-offset: 3px; }
-.plugins .plugin-login, .plugins .plugin-start-media { justify-self: start; }
-.plugin-guide .connection-content label:has(input[type=url]) {
+.plugins :is(.plugin-login, .plugin-start-media, .plugin-requirement) { justify-self: start; }
+.plugin-guide .connection-content label {
   display: grid; gap: 6px; min-width: 0; font-size: 13px;
 }
-.plugin-guide input[type=url] { width: 100%; min-width: 0; }
+.plugin-guide .connection-content input { width: 100%; min-width: 0; }
+.plugin-guide .connection-content .connection-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.plugin-guide .connection-content a { font-size: 13px; text-underline-offset: 3px; justify-self: start; }
 .plugin-guide .connection-content small:empty { display: none; }
 dialog.plugin-guide[open] {
   width: min(660px, calc(100vw - 28px)); height: min(740px, calc(100dvh - 28px));
@@ -35,7 +37,7 @@ dialog.plugin-guide[open] {
 .plugin-guide .dialog-head { justify-content: flex-start; flex-wrap: wrap; }
 .plugin-guide .dialog-head svg { height: 22px; width: 22px; }
 .plugin-guide :is(h2,h3,p) { margin: 0; }
-.plugin-guide h3 { font-size: 22px; line-height: 1.25; font-weight: 600; }
+.plugin-guide h3 { font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .plugin-guide h3:focus { outline: none; }
 .plugin-guide .dialog-fields {
   grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px;
@@ -49,12 +51,13 @@ dialog.plugin-guide[open] {
 .plugin-guide :is(.plugin-guide-skip,.plugin-guide-next) { margin-left: auto; }
 .plugin-guide .plugin-guide-next { min-width: 110px; }
 .plugin-guide .orbit-heading button { min-height: 30px; padding: 4px 8px; font-size: 13px; }
-.plugin-guide .orbit-heading small { font-size: 13px; font-variant-numeric: tabular-nums; }
+.plugin-guide .orbit-heading select { flex: 1 1 192px; margin-inline: 5px; }
 .plugin-guide .orbit-card .plugin-dependency { flex-wrap: wrap; }
 .plugin-guide .orbit-card .plugin-dependency button {
   background: var(--ink); color: var(--inverse); margin-left: auto;
 }
 @media (max-width: 520px) {
+  .plugin-guide .orbit-heading select { order: 1; flex-basis: 100%; margin-inline: 0; }
   .plugins .plugin-help { grid-template-columns: 1fr; gap: 4px; }
   .plugins .plugin-help dd + dt { margin-top: 6px; }
   .plugin-guide .dialog-fields { padding: 12px; }

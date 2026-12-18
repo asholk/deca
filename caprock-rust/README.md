@@ -517,6 +517,13 @@ place with the rest of the profile.
   skip optional steps or return to the guide under Settings > Plugins.
   Start Orbit Media opens a dedicated terminal if the local service is
   unreachable and checks the service before reporting success.
+  Orbit CLI, Orbit Media and Codex have separate installation steps.
+  Connect only the providers you need. ArgoLink accepts an HTTPS server
+  address for browser sign-in. The fal.ai step stores a key through Orbit
+  Media and respects environment overrides. Tripo Studio uses Codex OAuth
+  and Studio credits. Its sign-in registers the official MCP endpoint on a
+  fresh computer and preserves conflicting or disabled registrations. The
+  separate Tripo model route through fal.ai uses fal.ai credits.
   Each plugin card has a How it works section with its data and setup
   requirements. See the [installer guide](installer/README.md).
 - **ClickUp.** The bundled widget in `web/clickup.js` owns the inbox,

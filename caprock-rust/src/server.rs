@@ -127,7 +127,7 @@ pub fn app(daemon: Daemon, access: Access) -> Router {
         .route("/preview/{session}", get(preview))
         .route("/api/orbit-telegram", get(orbit::personal_telegram).post(orbit::personal_telegram))
         .route("/api/telegram-tree", axum::routing::post(orbit::telegram_tree))
-        .route("/api/orbit-studio", get(orbit::studio))
+        .route("/api/orbit-studio", get(orbit::studio).post(orbit::studio_login))
         .route("/api/orbit-media", get(orbit::status).post(orbit::change))
         .route("/api/unreal", get(unreal::status))
         .route("/api/clickup", get(clickup::notifications))

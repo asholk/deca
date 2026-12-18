@@ -171,8 +171,15 @@ test('every plugin and Orbit Core explain their usage, requirements and data eve
     toggle.click()
     assert.equal(toggle.getAttribute('aria-expanded'), 'true')
     assert.ok(!help.hidden)
-    assert.deepEqual([...help.querySelectorAll('dt')].map(e => e.textContent), ['What it does', 'What you need', 'Your data'])
-    assert.equal([...help.querySelectorAll('dd')].filter(e => e.textContent).length, 3)
+    const labels = ['What it does', 'What you need', 'Your data']
+    if (card.dataset.plugin === 'orbit') {
+      labels.push('ArgoLink', 'fal.ai', 'Tripo Studio · 3D')
+      assert.match(help.textContent, /OAuth/)
+      assert.match(help.textContent, /API key/)
+      assert.match(help.textContent, /ArgoLink administrator/)
+    }
+    assert.deepEqual([...help.querySelectorAll('dt')].map(e => e.textContent), labels)
+    assert.equal([...help.querySelectorAll('dd')].filter(e => e.textContent).length, labels.length)
   }
   await panel.onSelected()
   assert.match(panel.querySelector('[data-plugin=telegram] .plugin-help').textContent, /API hash/)
@@ -232,10 +239,6 @@ test('first run checks locally, installs only on click, and starts only the chos
   assert.equal(calls.length, 3)
   const reopened = settings(api).querySelector('.plugin-guide-open').onclick()
   assert.equal(current().dataset.plugin, 'agy')
-  next()
-  next()
-  next()
-  next()
   choose('clickup')
   assert.match(current().textContent, /clickup.json/)
   next()
@@ -263,9 +266,17 @@ test('older profiles skip onboarding, interrupted guides resume and external sig
   await current().querySelector('.plugin-start-media').onclick()
   assert.match(current().textContent, /Orbit Media is running/)
   assert.deepEqual(calls.pop(), ['orbit-media', 'POST', { action: 'start' }])
+  assert.equal(current().querySelector('.plugin-login'), null)
+  next()
+  assert.equal(current().dataset.plugin, 'codex')
+  next()
+  assert.equal(current().dataset.plugin, 'argo')
+  current().querySelector('input[type=url]').value = 'https://user@media.example.org/?token=secret'
+  await current().querySelector('.plugin-login').onclick()
+  assert.equal(calls.length, 1)
   current().querySelector('input[type=url]').value = 'https://media.example.org'
   await current().querySelector('.plugin-login').onclick()
-  next()
+  choose('telegram')
   await current().querySelector('.plugin-login').onclick()
   assert.deepEqual(calls.slice(1), [['orbit-media', 'POST', { action: 'login', value: 'https://media.example.org' }], ['orbit-telegram', 'POST', {}]])
   await guide().querySelector('.orbit-heading button').onclick()
@@ -274,4 +285,98 @@ test('older profiles skip onboarding, interrupted guides resume and external sig
   guide().close()
   await finished
   assert.equal(storage.getItem('deca.setup.v1'), 'paused:telegram')
+})
+
+test('one installer per component, with prerequisite links and no provider calls while browsing', async () => {
+  const calls = []
+  const ids = ['daemon', 'orbit', 'argolink', 'codex', 'claude', 'agy', 'telegram', 'voice', 'powershell', 'ssh']
+  const finished = firstRun(controls(async (...args) => {
+    calls.push(args)
+    return { plugins: ids.map(id => ({ id, installed: false, canInstall: true })) }
+  }))
+  await Promise.resolve()
+  const seen = []
+  for (const option of guide().querySelectorAll('option')) {
+    choose(option.value)
+    const installs = current().querySelectorAll('.plugin-dependency button')
+    assert.ok(installs.length <= 1, option.value)
+    if (installs.length) seen.push(installs[0].textContent)
+  }
+  assert.equal(new Set(seen).size, ids.length)
+  assert.equal(seen.length, ids.length)
+  choose('studio')
+  assert.equal(current().querySelector('.plugin-login'), null)
+  current().querySelector('.plugin-requirement').click()
+  assert.equal(current().dataset.plugin, 'cli')
+  next()
+  assert.equal(current().dataset.plugin, 'orbit')
+  next()
+  assert.equal(current().dataset.plugin, 'codex')
+  assert.deepEqual(calls, [['plugins']])
+  guide().close()
+  await finished
+})
+
+test('fal.ai never saves the API key in the browser or overwrites a configured key', async () => {
+  const state = { configured: false, environment: false }
+  const requests = []
+  const finished = firstRun(controls(async (path, method, data) => {
+    if (path === 'plugins') return { plugins: [{ id: 'argolink', installed: true }] }
+    if (method === 'POST') {
+      requests.push([path, data])
+      state.configured = true
+      return { ok: true }
+    }
+    return state
+  }))
+  await Promise.resolve()
+  choose('fal')
+  const input = current().querySelector('input[type=password]')
+  assert.equal(current().querySelector('a').href, 'https://fal.ai/dashboard/keys')
+  input.value = 'discard-me'
+  next()
+  assert.equal(input.value, '')
+  choose('fal')
+  input.value = 'sample-key'
+  await current().querySelector('.plugin-login').onclick()
+  assert.deepEqual(requests, [['orbit-media', { action: 'save-key', value: 'sample-key' }]])
+  assert.match(current().textContent, /Key configured/)
+  assert.ok(current().querySelector('.plugin-login').hidden)
+  assert.equal(input.value, '')
+  assert.ok(!JSON.stringify(storage).includes('sample-key'))
+  state.configured = false
+  await current().querySelector('.plugin-check').onclick()
+  assert.match(current().textContent, /Key required/)
+  state.environment = true
+  input.value = 'ignore-me'
+  await current().querySelector('.plugin-login').onclick()
+  assert.equal(requests.length, 1)
+  assert.match(current().textContent, /environment key takes priority/)
+  assert.equal(input.value, '')
+  guide().close()
+  await finished
+})
+
+test('Studio checks OAuth independently and launches its own terminal only on click', async () => {
+  const calls = []
+  const state = { connected: false, needsLogin: true }
+  const finished = firstRun(controls(async (...args) => {
+    calls.push(args)
+    if (args[0] === 'plugins') return { plugins: ['orbit','codex'].map(id => ({ id, installed: true })) }
+    if (args[1] === 'POST') return { opened: true }
+    return state
+  }))
+  await Promise.resolve()
+  choose('studio')
+  assert.deepEqual(calls, [['plugins']])
+  await current().querySelector('.plugin-check').onclick()
+  assert.match(current().textContent, /Signed out/)
+  await current().querySelector('.plugin-login').onclick()
+  assert.match(current().textContent, /Approve Tripo Studio/)
+  Object.assign(state, { connected: true, needsLogin: false, tools: 9 })
+  await current().querySelector('.plugin-check').onclick()
+  assert.match(current().textContent, /9 tools/)
+  assert.deepEqual(calls.slice(1), [['orbit-studio'], ['orbit-studio','POST',{}], ['orbit-studio']])
+  guide().close()
+  await finished
 })

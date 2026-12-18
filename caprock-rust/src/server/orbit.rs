@@ -64,6 +64,37 @@ pub(super) async fn status(State(app): State<App>) -> Response {
     Json(summary(a, f, folder)).into_response()
 }
 
+// Codex owns the OAuth callback and credentials. Do not replace an existing
+// registration with a different endpoint, or enable a disabled one.
+pub(super) async fn studio_login(State(app): State<App>, request: Request) -> Reply {
+    if !cfg!(windows) || app.access.phone || !request.headers().contains_key(header::ORIGIN) {
+        return Err(not_found());
+    }
+    let data: Value = body(request).await?;
+    if data != json!({}) {
+        return Err(Failure::bad("Unexpected sign-in options"));
+    }
+    let system = std::env::var_os("SystemRoot").ok_or_else(not_found)?;
+    let folder = home().ok_or_else(not_found)?;
+    let mut cmd = std::process::Command::new(
+        PathBuf::from(system).join(r"System32\WindowsPowerShell\v1.0\powershell.exe"),
+    );
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x00000010);
+    }
+    let mut child = cmd
+        .current_dir(folder)
+        .args(["-NoProfile", "-Command", include_str!("studio_login.ps1")])
+        .spawn()
+        .map_err(|_| Failure::bad("Could not start Codex sign-in"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(Json(json!({"opened":true})))
+}
+
 pub(super) async fn studio(State(app): State<App>) -> Response {
     if app.access.phone {
         return StatusCode::FORBIDDEN.into_response();
@@ -72,6 +103,7 @@ pub(super) async fn studio(State(app): State<App>) -> Response {
         use std::process::{Command,Stdio};
         let root=home()?;
         let mut cmd=Command::new(root.join(".local/bin").join(format!("orbit{}",std::env::consts::EXE_SUFFIX)));
+        crate::with_cli_links(&mut cmd);
         #[cfg(windows)]
         {use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
         let out=cmd.current_dir(root).args(["tripo","studio","status"]).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
@@ -95,7 +127,8 @@ fn media_command(serve: bool, server: &str) -> Option<()> {
         cmd.creation_flags(if serve { 0x00000010 } else { 0x08000000 });
     }
     if serve {
-        cmd.args(["serve", "--bind", "127.0.0.1"]).current_dir(home()?);
+        cmd.args(["serve", "--bind", "127.0.0.1"])
+            .current_dir(home()?);
     } else {
         cmd.arg("login")
             .stdin(Stdio::null())
@@ -103,9 +136,13 @@ fn media_command(serve: bool, server: &str) -> Option<()> {
             .stderr(Stdio::null());
         if !server.is_empty() {
             let url = Url::parse(server).ok()?;
-            if url.scheme() != "https" || url.host_str().is_none()
-                || !url.username().is_empty() || url.password().is_some()
-                || url.query().is_some() || url.fragment().is_some() {
+            if url.scheme() != "https"
+                || url.host_str().is_none()
+                || !url.username().is_empty()
+                || url.password().is_some()
+                || url.query().is_some()
+                || url.fragment().is_some()
+            {
                 return None;
             }
             cmd.args(["--server", url.as_str()]);
@@ -130,7 +167,22 @@ pub(super) async fn change(State(app): State<App>, Json(data): Json<Change>) -> 
     }
     let value = data.value.trim();
     let ok = match data.action.as_str() {
-        "login" => media_command(false, value).is_some(),
+        "login" => {
+            if value.is_empty() {
+                let saved = if let Some(root) = home() {
+                    tokio::fs::read(root.join(".argolink/config.json"))
+                        .await
+                        .ok()
+                        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+                        .is_some_and(|cfg| cfg["serverUrl"].as_str().is_some_and(|s| !s.is_empty()))
+                } else {
+                    false
+                };
+                saved && media_command(false, value).is_some()
+            } else {
+                media_command(false, value).is_some()
+            }
+        }
         "start" if cfg!(windows) && value.is_empty() => {
             if call(Method::GET, "auth", None).await.is_some() {
                 true
@@ -142,7 +194,9 @@ pub(super) async fn change(State(app): State<App>, Json(data): Json<Change>) -> 
                             break;
                         }
                     }
-                }).await.is_ok()
+                })
+                .await
+                .is_ok()
             } else {
                 false
             }
@@ -359,7 +413,8 @@ fn valid_bot_batch(chats: &Value) -> bool {
         (1..=12).contains(&ids.len())
             && ids.iter().all(|value| {
                 value.as_str().is_some_and(|id| {
-                    id.parse::<i64>().is_ok_and(|n| n < 0 && n.to_string() == id)
+                    id.parse::<i64>()
+                        .is_ok_and(|n| n < 0 && n.to_string() == id)
                 })
             })
     })
@@ -400,7 +455,9 @@ pub(super) async fn topic_is_open(chat: &str, thread: i32) -> bool {
     let req = json!({"action":"topics", "chat":chat});
     let result = telegram_request(&req, req.to_string()).await;
     result["topics"].as_array().is_some_and(|topics| {
-        topics.iter().any(|topic| topic["thread"] == thread && topic["closed"] == false)
+        topics
+            .iter()
+            .any(|topic| topic["thread"] == thread && topic["closed"] == false)
     })
 }
 
@@ -461,7 +518,13 @@ mod tests {
     #[test]
     fn telegram_batches_only_accept_bounded_group_ids() {
         assert!(valid_bot_batch(&json!(["-5", "-100123"])));
-        for value in [json!([]), json!(["1"]), json!(["-01"]), json!([-5]), json!(vec!["-5"; 13])] {
+        for value in [
+            json!([]),
+            json!(["1"]),
+            json!(["-01"]),
+            json!([-5]),
+            json!(vec!["-5"; 13]),
+        ] {
             assert!(!valid_bot_batch(&value));
         }
     }
